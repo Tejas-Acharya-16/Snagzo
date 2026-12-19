@@ -19,7 +19,7 @@ COPY --from=web /web/dist ./src/main/resources/static
 RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -DskipTests package \
  && java -Djarmode=tools -jar target/ops-service.jar extract --layers --launcher --destination target/extracted
 
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 RUN addgroup -S -g 10001 app && adduser -S -u 10001 -G app -H app
 WORKDIR /app
 # Layers ordered from least to most often changed, so a code change only rebuilds the last one.
