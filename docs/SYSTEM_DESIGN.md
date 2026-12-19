@@ -122,13 +122,53 @@ Past these, the first paid step is Workers Paid at $5 a month.
 | Distributed locks with a total order | `lock_pieces` | ScaleKit |
 | Load test and capacity estimate | `scripts/load-test.mjs`, this page | ScaleKit |
 | CI, approval-gated deploy, one-click rollback | `.github/workflows/` | ScaleKit, WealthSense |
-| Hash-chained, verifiable records | `order_events`, `verifyChain` | ShiftProof |
+| Hash-chained, verifiable records | `order_events`, `verifyChain`, `ChainHasher.java` | ShiftProof |
+| Consumer groups with committed offsets | `EventConsumer.java` | WealthSense (Kafka) |
+| JWT with refresh rotation, RBAC | `ops-service/.../security` | WealthSense (Spring Security) |
+| Containers, Kubernetes, Prometheus | `ops-service/Dockerfile`, `deploy/` | WealthSense, ScaleKit |
 | Honesty rules written down and tested | `CLAUDE.md`, review and listing tests | ShiftProof |
 
-What was deliberately left out: Kafka, Kubernetes, separate microservices, Redis and Prometheus. Each needs servers
-running all day and money every month; at this size they would add failure points without adding safety. The
-patterns above give the same guarantees on managed services. If Snagzo outgrows them, the outbox already has the
-shape Kafka needs: the publisher is the only thing that changes.
+What is deliberately still left out: Kafka and Redis. The storefront runs on managed services with no servers to
+keep alive. The back office (below) adds the Java side of the same patterns: a consumer group over the existing
+event log instead of a Kafka cluster, and per-instance rate limits plus database lockout instead of Redis. Both can
+be swapped in later without changing the order flow, because the log already has the shape Kafka needs.
+
+## Back office (Java)
+
+`ops-service` is a Spring Boot 3.5 service on Java 21; `ops-web` is its React + Redux Toolkit front end, built into
+the same image. It shares the storefront's Postgres and owns only its `ops_*` tables (Flyway, history table
+`ops_schema_history`). The storefront's migrations stay the single owner of the shop tables.
+
+```mermaid
+flowchart TB
+  UI[ops-web: React, Redux Toolkit, RTK Query] -->|JWT, refresh cookie| API[Controllers]
+  API --> SVC[Services: fulfilment, orders, reviews, referrals, users, AI]
+  SVC -->|compare-and-set| ORD[(orders)]
+  SVC --> OPS[(ops_shipments, ops_users, ops_audit_log)]
+  ORD -->|004 trigger| EV[(order_events)]
+  EV --> CONS[EventConsumer: one group, offset row locked per batch]
+  CONS -->|same transaction as the offset| RM[(ops_daily_sales)]
+  SVC -.->|circuit breaker| LLM[Spring AI ChatClient]
+```
+
+| Concern | Decision | Why |
+|---|---|---|
+| Changing order status | `update orders set status = :to where id = :id and status = :from`; 0 rows means 409 | Two packers, one parcel: the database decides, no lock held across a request |
+| What may happen next | `FulfilmentAction` enum lists allowed source states and owner-only actions | One place to read, exhaustively unit tested |
+| Event consumption | Offset row `for update`, apply batch, write offset, commit | Exactly-once effects on the read model with any number of instances; a crash replays the uncommitted batch only |
+| Read side | `ops_daily_sales` per India-time day | The dashboard reads 30 rows instead of scanning orders (CQRS) |
+| Late commits | Consumer reads events at least 10 s old | A transaction that took an id earlier but committed later is not skipped |
+| Repeated payment reports | Migration 006 makes `mark_paid` answer `already` for packed, shipped or delivered orders | Razorpay retries webhooks; a retry after packing must not look like a double payment |
+| Staff sign-in | 15-minute JWT, rotating refresh token (SHA-256 at rest) in an httpOnly SameSite=Strict cookie scoped to `/api/auth`, family revoked on reuse | A stolen refresh token works at most once before both copies die |
+| Removing a packer | Deactivation stops refresh and `/me` at once; an access token already issued lives out its 15 minutes | Checking the database on every request is not worth it at this size; the window is short and logged |
+| Roles | `OWNER`, `PACKER`, method security on every controller | Packers see the board only; refunds are owner-only even in the service layer |
+| AI | `ChatClient` behind Resilience4j; rules decide the price and the grade wins over the model | The model drafts words, never money or approvals |
+| Layering | ArchUnit: controllers never use repositories, crypto is plain Java, no package cycles | Checked on every build, not by convention |
+
+Tests: unit tests, contract tests against `contracts/vectors`, ArchUnit, and Testcontainers integration tests that
+apply the storefront's migrations 001 to 006 to a real Postgres 16 and then run the service against it, including
+a two-thread race on one order. CI also builds the image, starts Compose, loads the demo data and checks that the
+consumer counted it and that a demo order's chain verifies in Java.
 
 ## API
 

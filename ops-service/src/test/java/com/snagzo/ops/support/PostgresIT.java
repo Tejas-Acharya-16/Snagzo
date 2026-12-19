@@ -120,7 +120,7 @@ public abstract class PostgresIT {
     String password = "packing all day long";
     mvc.perform(post("/api/users").header("Authorization", "Bearer " + ownerToken()).contentType(MediaType.APPLICATION_JSON)
             .content(json.writeValueAsString(new NewUser(email, "Ravi", password, "PACKER"))))
-        .andExpect(status().isOk());
+        .andExpect(status().isCreated());
     return login(email, password);
   }
 

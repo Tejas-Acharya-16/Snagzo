@@ -52,8 +52,9 @@ class AuthFlowIT extends PostgresIT {
       assertThat(signIn("wrong password " + i).getResponse().getStatus()).isEqualTo(401);
     }
     assertThat(signIn(OWNER_PASSWORD).getResponse().getStatus()).isEqualTo(401);
-    Integer failures = jdbc.sql("select failed_logins from ops_users where email = :e").param("e", OWNER_EMAIL).query(Integer.class).single();
-    assertThat(failures).isGreaterThanOrEqualTo(5);
+    Boolean locked = jdbc.sql("select locked_until > now() + interval '14 minutes' from ops_users where email = :e")
+        .param("e", OWNER_EMAIL).query(Boolean.class).single();
+    assertThat(locked).as("locked for about 15 minutes").isTrue();
   }
 
   @Test
