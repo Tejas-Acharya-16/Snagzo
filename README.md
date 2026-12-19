@@ -190,6 +190,7 @@ Code: MIT (`LICENSE`). The Snagzo name, logo, photos and shop copy are not licen
 
 - `docs/SYSTEM_DESIGN.md`: architecture, order events, failure handling, encryption, measured capacity, where each pattern came from
 - `ops-service/README.md`: the Java back office: what it does, settings, API, tests, deploy
+- `docs/HOSTING.md`: where each part runs (Cloudflare, Supabase, Cloud Run, email) and the steps to put it online
 - `docs/api/openapi.json`: the API, generated from the request schemas
 - `docs/ARCHITECTURE.md`: short map of pages and routes
 - `docs/DESIGN.md`: the visual system and why it looks the way it does

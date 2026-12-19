@@ -1,0 +1,46 @@
+# Builds the back office image and deploys it to Cloud Run in Mumbai. Run from the repository root in Cloud Shell:
+#   gcloud builds submit --config deploy/cloudrun/cloudbuild.yaml
+# One-time setup (project, registry, secrets, permissions) is in docs/HOSTING.md. No secret is ever in this file:
+# Cloud Run reads them from Secret Manager at start.
+substitutions:
+  _REGION: asia-south1
+  _SERVICE: snagzo-ops
+  _REPO: snagzo
+  _IMAGE: ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/${_SERVICE}
+
+steps:
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    env: ["DOCKER_BUILDKIT=1"]
+    args: ["build", "-f", "ops-service/Dockerfile", "-t", "${_IMAGE}:${BUILD_ID}", "-t", "${_IMAGE}:latest", "."]
+
+  - id: push
+    name: gcr.io/cloud-builders/docker
+    args: ["push", "--all-tags", "${_IMAGE}"]
+
+  - id: deploy
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_SERVICE}
+      - --image=${_IMAGE}:${BUILD_ID}
+      - --region=${_REGION}
+      # The app signs people in itself; Cloud Run's own IAM check would block the browser.
+      - --allow-unauthenticated
+      - --port=8080
+      - --cpu=1
+      - --memory=1Gi
+      - --cpu-boost
+      - --min-instances=0
+      - --max-instances=2
+      - --concurrency=40
+      - --timeout=60
+      # One port on Cloud Run: health on the app port, metrics not exposed to the internet.
+      - --set-env-vars=MANAGEMENT_PORT=8080,MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=health,DATABASE_POOL_SIZE=3,SNAGZO_AI_PROVIDER=none
+      - --set-secrets=DATABASE_URL=ops-database-url:latest,DATABASE_USER=ops-database-user:latest,DATABASE_PASSWORD=ops-database-password:latest,OPS_JWT_SECRET=ops-jwt-secret:latest,OPS_OWNER_EMAIL=ops-owner-email:latest,OPS_OWNER_PASSWORD_HASH=ops-owner-password-hash:latest,PII_KEY=pii-key:latest,PII_HASH_KEY=pii-hash-key:latest
+
+images: ["${_IMAGE}:${BUILD_ID}", "${_IMAGE}:latest"]
+options:
+  logging: CLOUD_LOGGING_ONLY
