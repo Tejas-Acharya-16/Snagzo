@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" width="600" height="720" role="img" aria-hidden="true"><rect x="-1000" y="-1000" width="3000" height="3000" fill="#E5E8DE"/>
+  <path d="M190 125 L410 125 L424 660 L324 660 L300 285 L276 660 L176 660 Z" fill="#2B2E2D" stroke="#0D100E" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M190 92 H410 V128 H190 Z" fill="#2B2E2D" stroke="#0D100E" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M300 128 V250 Q300 275 322 268" fill="none" stroke="#0D100E" stroke-width="3" stroke-dasharray="8 6"/>
+       <path d="M196 132 Q226 215 286 170 M404 132 Q374 215 314 170" fill="none" stroke="#0D100E" stroke-width="3" stroke-dasharray="8 6"/>
+       <circle cx="300" cy="110" r="7" fill="#0D100E"/>
+  <rect x="209" y="86" width="12" height="44" rx="3" fill="#0D100E"/><rect x="256" y="86" width="12" height="44" rx="3" fill="#0D100E"/><rect x="332" y="86" width="12" height="44" rx="3" fill="#0D100E"/><rect x="379" y="86" width="12" height="44" rx="3" fill="#0D100E"/>
+  <path d="M186 636 H280 M320 636 H414" stroke="#0D100E" stroke-width="3" stroke-dasharray="9 7" fill="none"/></svg>

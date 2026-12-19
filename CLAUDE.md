@@ -1,0 +1,42 @@
+# Rules for working on the Snagzo site
+
+Read this before changing anything. Then read `docs/SYSTEM_DESIGN.md` and `docs/DESIGN.md`. The owner's copy also has `private/docs/PRD.md` and `private/docs/DECISIONS.md` (not in the public repo).
+
+## What this is
+A storefront for one-of-a-kind branded clothes with a graded flaw. Next.js App Router, React, TypeScript strict, zod, hand-written CSS (no Tailwind), self-hosted fonts. Hosted on Cloudflare Workers (OpenNext). Checkout with Razorpay and cash on delivery; orders, stock holds and referrals in Supabase. Owner: Tejas.
+
+## Never
+- Never invent reviews, ratings, customer counts, sales numbers, brand partnerships or press. Reviews only from `src/data/reviews.json` with `"consented": true`.
+- Never claim Snagzo is affiliated with, authorised by or partnered with any brand. Brand names only say what a piece is.
+- Never add countdown timers, fake stock counts, "X people are viewing", pre-ticked boxes or any other dark pattern. These are restricted under Indian e-commerce rules and against the brand.
+- Never put secrets in the repo. Never ask the owner to paste a key or password into a chat.
+- Never commit anything from `private/` (business notes). It is git-ignored; keep it that way.
+- Never add a third-party script, font, pixel or analytics without the owner's yes and a consent banner; the CSP blocks them anyway.
+- Never change the pricing rule without the owner's yes: small flaw 70 to 80, medium 75 to 80, large 80 to 90 percent off the tag; the owner picks the exact percent per piece; price rounds DOWN to end in 9 so the buyer always gets at least the stated discount.
+- Never trust the browser for money: the server recomputes every price, offer and coupon from the catalogue and config. Payment is only "paid" after the Razorpay signature or webhook signature checks out.
+- The first photo of a listing is always the clean piece. The flaw is shown later in the gallery and in the flaw box before the buy buttons. Never hide a flaw.
+- Never show a bank offer that is not actually set up.
+- Made-up (AI) model pictures only on banners and on sample listings. No "AI-generated" badges on the page (owner's call, 18 Dec), but sample listings always say "Sample listing. Not for sale." A real listing uses real photos of the real piece and its real flaw, never an AI picture.
+- Brand names on real listings only for brands actually in stock, from the label photo. Never a brand logo, and never a logo drawn or generated onto clothes: the real label photo is how a piece shows its brand.
+- 360° frames stay under 120 KB each and load only after the page (or when the buyer opens the view). Photo 1 stays the clean model photo; cards never load turn frames.
+- Never make a flaw look bigger or smaller than it is: rings tight to the flaw, real size stated, "where it is" shown on photo 1.
+- "Fix it before we ship" is always opt-in (never pre-ticked), priced by the server from `src/config/fixes.ts`, and only offered for fixes the owner can really do.
+- Never change a listed piece's price. If the owner insists, record the change, because the 30-day lowest price line on product pages must stay true.
+- Never list a real piece without a brand-label photo and a size on every flaw note (`npm run validate` enforces this).
+- Never deploy, push or change Cloudflare, Supabase, Razorpay, GitHub or domain settings without the owner's explicit yes. Secrets live only in Cloudflare secrets.
+
+## Always
+- Keep the design system in `docs/DESIGN.md`: ink #0D100E, lime #C8F135, paper #F3F4EF, stone #E5E8DE, flaw red #D92D20 (only for marking flaws); Archivo condensed for headings, Instrument Sans for text; dashed lines mean stitches and flaws. No gradients, glass, glow, emoji, eyebrow labels in caps, or three identical feature cards.
+- Write copy in plain, short sentences from the buyer's side. Sentence case. Buttons say what happens.
+- Every new page: works at 390 px wide, keyboard reachable, visible focus, no layout shift, a real empty state.
+- Treat anything from the address bar or localStorage as untrusted.
+- After a change: `npm run check` must pass. Add or update a test for any behaviour change.
+- Work in small vertical slices: one change, test it, review it, commit it with a clear message.
+- Log any non-obvious choice in `private/docs/DECISIONS.md` (owner's copy) and, if it is technical, in `docs/SYSTEM_DESIGN.md`.
+- Owner decisions (prices, policies, shipping, story text) are drafts until the owner approves them. Mark them so.
+
+## Commands
+`npm run dev`, `npm run check`, `npm run validate`, `npm run launch-check`, `npm run photos -- <id> <files>`, `npm run spin -- <id> <photos in turn order>`.
+
+## Test mode
+`NEXT_PUBLIC_SNAGZO_TEST=1` (or `npm run demo`) opens ordering with sample pieces, test payments and an in-memory store, only for local use and the browser tests. It is built into `.next-test`. `npm run cf:deploy` refuses to deploy with it.

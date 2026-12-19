@@ -1,0 +1,745 @@
+[
+  {
+    "id": "smp-bomber-black",
+    "brand": "Zara",
+    "title": "Oversized bomber jacket, black",
+    "category": "jacket",
+    "fit": "men",
+    "size": "L",
+    "mrp": 4990,
+    "grade": "small",
+    "off": 78,
+    "measurements": {
+      "chest": 62,
+      "length": 66,
+      "shoulder": 52,
+      "sleeve": 62
+    },
+    "material": "Polyester twill, rib-knit cuffs",
+    "origin": "Bangladesh",
+    "sample": true,
+    "defects": [
+      {
+        "x": 50,
+        "y": 48.7,
+        "r": 4.5,
+        "at": {
+          "x": 59,
+          "y": 51
+        },
+        "image": 1,
+        "note": "Snag about 5 mm on the outer side of the left cuff.",
+        "side": "outside",
+        "fix": "snag"
+      }
+    ],
+    "images": [
+      "photos/bomber-black-1.webp",
+      "photos/bomber-black-2.webp"
+    ],
+    "spin": [
+      "spin/bomber-0.webp",
+      "spin/bomber-1.webp",
+      "spin/bomber-2.webp",
+      "spin/bomber-3.webp",
+      "spin/bomber-4.webp",
+      "spin/bomber-5.webp",
+      "spin/bomber-6.webp",
+      "spin/bomber-7.webp"
+    ],
+    "aspect": 1.25,
+    "labelPhoto": null,
+    "status": "available",
+    "addedAt": "2026-12-15T04:30:00.000Z",
+    "note": "Sample listing. It shows how a real listing looks."
+  },
+  {
+    "id": "smp-jeans-ice",
+    "brand": "Levi's",
+    "title": "Wide-leg jeans, light blue",
+    "category": "jeans",
+    "fit": "women",
+    "size": "28",
+    "mrp": 3599,
+    "grade": "medium",
+    "off": 76,
+    "measurements": {
+      "waist": 35,
+      "rise": 32,
+      "inseam": 76,
+      "thigh": 32
+    },
+    "material": "100% cotton denim",
+    "origin": "Bangladesh",
+    "sample": true,
+    "defects": [
+      {
+        "x": 51.2,
+        "y": 48,
+        "r": 7,
+        "at": {
+          "x": 43,
+          "y": 86
+        },
+        "image": 1,
+        "note": "Snag about 1.3 cm just above the right hem.",
+        "side": "outside",
+        "fix": "snag"
+      }
+    ],
+    "images": [
+      "photos/jeans-ice-1.webp",
+      "photos/jeans-ice-2.webp"
+    ],
+    "spin": [
+      "spin/wideleg-0.webp",
+      "spin/wideleg-1.webp",
+      "spin/wideleg-2.webp",
+      "spin/wideleg-3.webp",
+      "spin/wideleg-4.webp",
+      "spin/wideleg-5.webp",
+      "spin/wideleg-6.webp",
+      "spin/wideleg-7.webp"
+    ],
+    "aspect": 1.25,
+    "labelPhoto": null,
+    "status": "available",
+    "addedAt": "2026-12-15T03:30:00.000Z",
+    "note": "Sample listing. It shows how a real listing looks."
+  },
+  {
+    "id": "smp-overshirt-olive",
+    "brand": "Allen Solly",
+    "title": "Cotton overshirt, olive",
+    "category": "shirt",
+    "fit": "men",
+    "size": "L",
+    "mrp": 2999,
+    "grade": "small",
+    "off": 77,
+    "measurements": {
+      "chest": 60,
+      "length": 76,
+      "shoulder": 49,
+      "sleeve": 64
+    },
+    "material": "100% cotton twill",
+    "origin": "India",
+    "sample": true,
+    "defects": [
+      {
+        "x": 51,
+        "y": 49,
+        "r": 7,
+        "at": {
+          "x": 55,
+          "y": 30
+        },
+        "image": 1,
+        "note": "Uneven stitching about 1 cm along the top of the left chest pocket.",
+        "side": "outside",
+        "fix": "stitch"
+      }
+    ],
+    "images": [
+      "photos/overshirt-olive-1.webp",
+      "photos/overshirt-olive-2.webp"
+    ],
+    "spin": [
+      "spin/overshirt-0.webp",
+      "spin/overshirt-1.webp",
+      "spin/overshirt-2.webp",
+      "spin/overshirt-3.webp",
+      "spin/overshirt-4.webp",
+      "spin/overshirt-5.webp",
+      "spin/overshirt-6.webp",
+      "spin/overshirt-7.webp"
+    ],
+    "aspect": 1.25,
+    "labelPhoto": null,
+    "status": "available",
+    "addedAt": "2026-12-15T02:30:00.000Z",
+    "note": "Sample listing. It shows how a real listing looks."
+  },
+  {
+    "id": "smp-shirt-satin",
+    "brand": "Zara",
+    "title": "Satin shirt, champagne",
+    "category": "shirt",
+    "fit": "women",
+    "size": "M",
+    "mrp": 3590,
+    "grade": "small",
+    "off": 75,
+    "measurements": {
+      "bust": 50,
+      "length": 66,
+      "shoulder": 40,
+      "sleeve": 58
+    },
+    "material": "Polyester satin",
+    "origin": "Turkey",
+    "sample": true,
+    "defects": [
+      {
+        "x": 50,
+        "y": 45.5,
+        "r": 4.5,
+        "at": {
+          "x": 37,
+          "y": 34
+        },
+        "image": 1,
+        "note": "Tiny pulled thread about 4 mm beside the third button.",
+        "side": "outside",
+        "fix": "snag"
+      }
+    ],
+    "images": [
+      "photos/shirt-satin-1.webp",
+      "photos/shirt-satin-2.webp"
+    ],
+    "spin": [
+      "spin/satin-0.webp",
+      "spin/satin-1.webp",
+      "spin/satin-2.webp",
+      "spin/satin-3.webp",
+      "spin/satin-4.webp",
+      "spin/satin-5.webp",
+      "spin/satin-6.webp",
+      "spin/satin-7.webp"
+    ],
+    "aspect": 1.25,
+    "labelPhoto": null,
+    "status": "available",
+    "addedAt": "2026-12-15T01:30:00.000Z",
+    "note": "Sample listing. It shows how a real listing looks."
+  },
+  {
+    "id": "smp-jeans-indigo",
+    "brand": "Levi's",
+    "title": "Baggy jeans, dark indigo",
+    "category": "jeans",
+    "fit": "men",
+    "size": "32",
+    "mrp": 3299,
+    "grade": "medium",
+    "off": 79,
+    "measurements": {
+      "waist": 42,
+      "rise": 31,
+      "inseam": 80,
+      "thigh": 35
+    },
+    "material": "100% cotton denim",
+    "origin": "Bangladesh",
+    "sample": true,
+    "defects": [
+      {
+        "x": 48.5,
+        "y": 46.9,
+        "r": 10,
+        "at": {
+          "x": 52,
+          "y": 70
+        },
+        "image": 1,
+        "note": "Small hole about 2 cm on the left knee.",
+        "side": "outside",
+        "fix": "darn"
+      }
+    ],
+    "images": [
+      "photos/jeans-indigo-1.webp",
+      "photos/jeans-indigo-2.webp"
+    ],
+    "spin": [
+      "spin/jeans-baggy-0.webp",
+      "spin/jeans-baggy-1.webp",
+      "spin/jeans-baggy-2.webp",
+      "spin/jeans-baggy-3.webp",
+      "spin/jeans-baggy-4.webp",
+      "spin/jeans-baggy-5.webp",
+      "spin/jeans-baggy-6.webp",
+      "spin/jeans-baggy-7.webp"
+    ],
+    "aspect": 1.25,
+    "labelPhoto": null,
+    "status": "available",
+    "addedAt": "2026-12-15T00:30:00.000Z",
+    "note": "Sample listing. It shows how a real listing looks."
+  },
+  {
+    "id": "smp-tee-grey",
+    "brand": "Puma",
+    "title": "Oversized tee, heather grey",
+    "category": "tee",
+    "fit": "unisex",
+    "size": "M",
+    "mrp": 1499,
+    "grade": "small",
+    "off": 75,
+    "measurements": {
+      "chest": 58,
+      "length": 72,
+      "shoulder": 54
+    },
+    "material": "100% cotton, heavyweight",
+    "origin": "India",
+    "sample": true,
+    "defects": [
+      {
+        "x": 50.6,
+        "y": 40.5,
+        "r": 15,
+        "at": {
+          "x": 51,
+          "y": 19
+        },
+        "image": 1,
+        "note": "Loose thread about 2 cm inside the neckline.",
+        "side": "inside",
+        "fix": "thread"
+      }
+    ],
+    "images": [
+      "photos/tee-grey-1.webp",
+      "photos/tee-grey-2.webp"
+    ],
+    "spin": [
+      "spin/tee-oversized-0.webp",
+      "spin/tee-oversized-1.webp",
+      "spin/tee-oversized-2.webp",
+      "spin/tee-oversized-3.webp",
+      "spin/tee-oversized-4.webp",
+      "spin/tee-oversized-5.webp",
+      "spin/tee-oversized-6.webp",
+      "spin/tee-oversized-7.webp"
+    ],
+    "aspect": 1.25,
+    "labelPhoto": null,
+    "status": "available",
+    "addedAt": "2026-12-14T23:30:00.000Z",
+    "note": "Sample listing. It shows how a real listing looks."
+  },
+  {
+    "id": "smp-shirt-sky",
+    "brand": "U.S. Polo Assn.",
+    "title": "Oxford shirt, sky blue",
+    "category": "shirt",
+    "fit": "men",
+    "size": "L",
+    "mrp": 2299,
+    "grade": "small",
+    "off": 78,
+    "measurements": {
+      "chest": 58,
+      "length": 76,
+      "shoulder": 47,
+      "sleeve": 64
+    },
+    "material": "100% cotton oxford",
+    "origin": "India",
+    "sample": true,
+    "defects": [
+      {
+        "x": 49.1,
+        "y": 47.4,
+        "r": 4.5,
+        "at": {
+          "x": 52,
+          "y": 55
+        },
+        "image": 1,
+        "note": "Snag about 4 mm on the outer side of the left cuff.",
+        "side": "outside",
+        "fix": "snag"
+      }
+    ],
+    "images": [
+      "photos/shirt-sky-1.webp",
+      "photos/shirt-sky-2.webp"
+    ],
+    "spin": null,
+    "aspect": 1.25,
+    "labelPhoto": null,
+    "status": "available",
+    "addedAt": "2026-12-14T22:30:00.000Z",
+    "note": "Sample listing. It shows how a real listing looks."
+  },
+  {
+    "id": "smp-joggers-black",
+    "brand": "Adidas",
+    "title": "Track joggers, black",
+    "category": "joggers",
+    "fit": "men",
+    "size": "M",
+    "mrp": 3299,
+    "grade": "small",
+    "off": 76,
+    "measurements": {
+      "waist": 38,
+      "length": 100,
+      "inseam": 74
+    },
+    "material": "Cotton blend fleece",
+    "origin": "Cambodia",
+    "sample": true,
+    "defects": [
+      {
+        "x": 50.3,
+        "y": 46.1,
+        "r": 4.5,
+        "at": {
+          "x": 45,
+          "y": 66
+        },
+        "image": 1,
+        "note": "Faded spot about 6 mm on the right thigh.",
+        "side": "outside",
+        "fix": null
+      }
+    ],
+    "images": [
+      "photos/joggers-black-1.webp",
+      "photos/joggers-black-2.webp"
+    ],
+    "spin": null,
+    "aspect": 1.25,
+    "labelPhoto": null,
+    "status": "available",
+    "addedAt": "2026-12-14T21:30:00.000Z",
+    "note": "Sample listing. It shows how a real listing looks."
+  },
+  {
+    "id": "smp-top-blush",
+    "brand": "H&M",
+    "title": "Puff-sleeve top, blush pink",
+    "category": "top",
+    "fit": "women",
+    "size": "S",
+    "mrp": 1499,
+    "grade": "small",
+    "off": 76,
+    "measurements": {
+      "bust": 46,
+      "length": 56,
+      "shoulder": 36
+    },
+    "material": "Cotton",
+    "origin": "Bangladesh",
+    "sample": true,
+    "defects": [
+      {
+        "x": 50.6,
+        "y": 53,
+        "r": 16,
+        "at": {
+          "x": 55,
+          "y": 77
+        },
+        "image": 1,
+        "note": "Loose thread about 2 cm inside the bottom hem.",
+        "side": "inside",
+        "fix": "thread"
+      }
+    ],
+    "images": [
+      "photos/top-blush-1.webp",
+      "photos/top-blush-2.webp"
+    ],
+    "spin": null,
+    "aspect": 1.25,
+    "labelPhoto": null,
+    "status": "available",
+    "addedAt": "2026-12-14T20:30:00.000Z",
+    "note": "Sample listing. It shows how a real listing looks."
+  },
+  {
+    "id": "smp-dress-navy",
+    "brand": "Zara",
+    "title": "Polka-dot midi dress, navy",
+    "category": "dress",
+    "fit": "women",
+    "size": "M",
+    "mrp": 3990,
+    "grade": "medium",
+    "off": 78,
+    "measurements": {
+      "bust": 46,
+      "waist": 38,
+      "length": 118
+    },
+    "material": "Polyester crepe",
+    "origin": "Turkey",
+    "sample": true,
+    "defects": [
+      {
+        "x": 50,
+        "y": 46,
+        "r": 5.5,
+        "at": {
+          "x": 50,
+          "y": 22
+        },
+        "image": 1,
+        "note": "Small fabric pull about 9 mm just below the neckline.",
+        "side": "outside",
+        "fix": "snag"
+      }
+    ],
+    "images": [
+      "photos/dress-navy-1.webp",
+      "photos/dress-navy-2.webp"
+    ],
+    "spin": null,
+    "aspect": 1.25,
+    "labelPhoto": null,
+    "status": "available",
+    "addedAt": "2026-12-14T19:30:00.000Z",
+    "note": "Sample listing. It shows how a real listing looks."
+  },
+  {
+    "id": "smp-jeans-indigo-34",
+    "brand": "Levi's",
+    "title": "Baggy jeans, dark indigo",
+    "category": "jeans",
+    "fit": "men",
+    "size": "34",
+    "mrp": 3299,
+    "grade": "medium",
+    "off": 78,
+    "measurements": {
+      "waist": 44,
+      "rise": 32,
+      "inseam": 81,
+      "thigh": 36
+    },
+    "material": "100% cotton denim",
+    "origin": "Bangladesh",
+    "sample": true,
+    "defects": [
+      {
+        "x": 48.5,
+        "y": 46.9,
+        "r": 10,
+        "at": {
+          "x": 52,
+          "y": 70
+        },
+        "image": 1,
+        "note": "Small hole about 2 cm on the left knee.",
+        "side": "outside",
+        "fix": "darn"
+      }
+    ],
+    "images": [
+      "photos/jeans-indigo-1.webp",
+      "photos/jeans-indigo-2.webp"
+    ],
+    "spin": [
+      "spin/jeans-baggy-0.webp",
+      "spin/jeans-baggy-1.webp",
+      "spin/jeans-baggy-2.webp",
+      "spin/jeans-baggy-3.webp",
+      "spin/jeans-baggy-4.webp",
+      "spin/jeans-baggy-5.webp",
+      "spin/jeans-baggy-6.webp",
+      "spin/jeans-baggy-7.webp"
+    ],
+    "aspect": 1.25,
+    "labelPhoto": null,
+    "status": "available",
+    "addedAt": "2026-12-14T17:30:00.000Z",
+    "note": "Sample listing. It shows how a real listing looks."
+  },
+  {
+    "id": "smp-jeans-indigo-30",
+    "brand": "Levi's",
+    "title": "Baggy jeans, dark indigo",
+    "category": "jeans",
+    "fit": "men",
+    "size": "30",
+    "mrp": 3299,
+    "grade": "medium",
+    "off": 80,
+    "measurements": {
+      "waist": 39,
+      "rise": 29,
+      "inseam": 79,
+      "thigh": 33
+    },
+    "material": "100% cotton denim",
+    "origin": "Bangladesh",
+    "sample": true,
+    "defects": [
+      {
+        "x": 48.5,
+        "y": 46.9,
+        "r": 10,
+        "at": {
+          "x": 52,
+          "y": 70
+        },
+        "image": 1,
+        "note": "Small hole about 2 cm on the left knee.",
+        "side": "outside",
+        "fix": "darn"
+      }
+    ],
+    "images": [
+      "photos/jeans-indigo-1.webp",
+      "photos/jeans-indigo-2.webp"
+    ],
+    "spin": [
+      "spin/jeans-baggy-0.webp",
+      "spin/jeans-baggy-1.webp",
+      "spin/jeans-baggy-2.webp",
+      "spin/jeans-baggy-3.webp",
+      "spin/jeans-baggy-4.webp",
+      "spin/jeans-baggy-5.webp",
+      "spin/jeans-baggy-6.webp",
+      "spin/jeans-baggy-7.webp"
+    ],
+    "aspect": 1.25,
+    "labelPhoto": null,
+    "status": "sold",
+    "addedAt": "2026-12-13T03:30:00.000Z",
+    "note": "Sample listing. It shows how a real listing looks."
+  },
+  {
+    "id": "smp-dress-navy-s",
+    "brand": "Zara",
+    "title": "Polka-dot midi dress, navy",
+    "category": "dress",
+    "fit": "women",
+    "size": "S",
+    "mrp": 3990,
+    "grade": "medium",
+    "off": 77,
+    "measurements": {
+      "bust": 43,
+      "waist": 35,
+      "length": 116
+    },
+    "material": "Polyester crepe",
+    "origin": "Turkey",
+    "sample": true,
+    "defects": [
+      {
+        "x": 50,
+        "y": 46,
+        "r": 5.5,
+        "at": {
+          "x": 50,
+          "y": 22
+        },
+        "image": 1,
+        "note": "Small fabric pull about 9 mm just below the neckline.",
+        "side": "outside",
+        "fix": "snag"
+      }
+    ],
+    "images": [
+      "photos/dress-navy-1.webp",
+      "photos/dress-navy-2.webp"
+    ],
+    "spin": null,
+    "aspect": 1.25,
+    "labelPhoto": null,
+    "status": "sold",
+    "addedAt": "2026-12-12T03:30:00.000Z",
+    "note": "Sample listing. It shows how a real listing looks."
+  },
+  {
+    "id": "smp-tee-grey-l",
+    "brand": "Puma",
+    "title": "Oversized tee, heather grey",
+    "category": "tee",
+    "fit": "unisex",
+    "size": "L",
+    "mrp": 1499,
+    "grade": "small",
+    "off": 74,
+    "measurements": {
+      "chest": 61,
+      "length": 74,
+      "shoulder": 56
+    },
+    "material": "100% cotton, heavyweight",
+    "origin": "India",
+    "sample": true,
+    "defects": [
+      {
+        "x": 50.6,
+        "y": 40.5,
+        "r": 15,
+        "at": {
+          "x": 51,
+          "y": 19
+        },
+        "image": 1,
+        "note": "Loose thread about 2 cm inside the neckline.",
+        "side": "inside",
+        "fix": "thread"
+      }
+    ],
+    "images": [
+      "photos/tee-grey-1.webp",
+      "photos/tee-grey-2.webp"
+    ],
+    "spin": [
+      "spin/tee-oversized-0.webp",
+      "spin/tee-oversized-1.webp",
+      "spin/tee-oversized-2.webp",
+      "spin/tee-oversized-3.webp",
+      "spin/tee-oversized-4.webp",
+      "spin/tee-oversized-5.webp",
+      "spin/tee-oversized-6.webp",
+      "spin/tee-oversized-7.webp"
+    ],
+    "aspect": 1.25,
+    "labelPhoto": null,
+    "status": "sold",
+    "addedAt": "2026-12-11T03:30:00.000Z",
+    "note": "Sample listing. It shows how a real listing looks."
+  },
+  {
+    "id": "smp-tee-ink",
+    "sample": true,
+    "title": "Boxy T-shirt, black",
+    "brand": "H&M",
+    "category": "tee",
+    "fit": "men",
+    "size": "S",
+    "measurements": {
+      "chest": 50,
+      "length": 68,
+      "shoulder": 42
+    },
+    "material": "Cotton",
+    "origin": "India",
+    "mrp": 1199,
+    "grade": "small",
+    "off": 72,
+    "defects": [
+      {
+        "x": 50,
+        "y": 50,
+        "image": 2,
+        "note": "Pulled thread about 5 mm on the right sleeve.",
+        "side": "outside"
+      }
+    ],
+    "images": [
+      "tee-ink.svg",
+      "tee-ink-back.svg",
+      "tee-ink-flaw1.svg"
+    ],
+    "aspect": 1.2,
+    "labelPhoto": null,
+    "status": "sold",
+    "addedAt": "2026-12-14T22:30:00.000Z",
+    "note": "Sample piece. Shows how a listing works."
+  }
+]

@@ -1,0 +1,151 @@
+// Structured data (schema.org JSON-LD) and search snippets, built only from real catalogue and config values.
+// Checked against claude-seo's merchant-listing rules (scripts/schema_ecommerce_validate.py) and Google's
+// return-policy documentation. Rules that matter here:
+//  * Sample listings get no Product markup at all: they are not for sale.
+//  * itemCondition is DamagedCondition: every piece has a flaw, and we never hide one.
+//  * Returns are accepted only for our mistakes (wrong piece, flaw not shown). Google's markup cannot say
+//    "no change-of-mind returns", so instead of a "7-day returns" claim the store links to the real policy page.
+//  * No review or rating markup: our reviews are about the shop, not about one piece.
+import type { Metadata } from "next";
+import { site } from "@/config/site";
+import { gradeLabel, imageUrl, priceOf, offOf, type Product } from "@/lib/products";
+import { inr } from "@/lib/pricing";
+
+const abs = (path: string) => `${site.url}${path}`;
+
+/** The site-wide search snippet (under 155 characters). */
+export const SITE_DESCRIPTION =
+  "Original brand clothes for men and women, 70 to 90% off the tag price. Each piece has one flaw, shown clearly before you buy.";
+export const SITE_TITLE = "Snagzo: branded quality, up to 90% off";
+const OG_IMAGE = { url: "/og.png", width: 1200, height: 630, alt: "Snagzo: branded clothes with one honest flaw" };
+
+/**
+ * Metadata for one page: its own canonical URL (filters like ?cat= point back to the clean page) and its own
+ * share card. Next.js replaces openGraph wholesale, so without this every page would share the home page's card.
+ */
+export function pageMeta(o: {
+  title?: string;
+  description: string;
+  path: string;
+  robots?: Metadata["robots"];
+  image?: { url: string; width?: number; height?: number; alt: string };
+  type?: "website" | "article";
+}): Metadata {
+  const shareTitle = o.title ? `${o.title} | ${site.name}` : SITE_TITLE;
+  return {
+    ...(o.title ? { title: o.title } : {}),
+    description: o.description,
+    alternates: { canonical: o.path },
+    ...(o.robots ? { robots: o.robots } : {}),
+    openGraph: {
+      title: shareTitle, description: o.description, url: o.path, siteName: site.name, locale: "en_IN",
+      type: o.type ?? "website", images: [o.image ?? OG_IMAGE],
+    },
+    twitter: { card: "summary_large_image", title: shareTitle, description: o.description },
+  };
+}
+
+/** "1 to 3 days" -> { min: 1, max: 3 }; null if the text has no range. */
+export function dayRange(text: string): { min: number; max: number } | null {
+  const m = /(\d+)\s*(?:to|-|–)\s*(\d+)/.exec(text);
+  return m ? { min: Number(m[1]), max: Number(m[2]) } : null;
+}
+
+/** Search snippet for a piece, kept under 155 characters so it is not cut off. */
+export function productSnippet(p: Product): string {
+  const flaw = gradeLabel(p).toLowerCase();
+  const full = `${inr(priceOf(p))} instead of ${inr(p.mrp)} (${offOf(p)}% off). Original ${p.brand}, size ${p.size}, ${flaw}, shown in the photos.`;
+  return full.length <= 155 ? full : `${inr(priceOf(p))} instead of ${inr(p.mrp)} (${offOf(p)}% off). Original ${p.brand}, ${flaw}.`;
+}
+
+/** Shipping for one piece to where we deliver today, from site.shipping. Null if the delivery days cannot be read. */
+export function shippingDetails(price: number) {
+  const ship = site.shipping;
+  const days = dayRange(ship.onlyKarnataka ? ship.karnatakaDays : ship.indiaDays);
+  if (!days) return null;
+  return {
+    "@type": "OfferShippingDetails",
+    shippingRate: { "@type": "MonetaryAmount", value: price >= ship.freeAbove ? 0 : ship.flat, currency: "INR" },
+    shippingDestination: { "@type": "DefinedRegion", addressCountry: "IN", ...(ship.onlyKarnataka ? { addressRegion: "KA" } : {}) },
+    deliveryTime: {
+      "@type": "ShippingDeliveryTime",
+      // "We send it out the day you pay"; orders after the evening cut-off leave next morning.
+      handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
+      // Same day inside Bengaluru, up to the slowest stated range elsewhere.
+      transitTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: days.max, unitCode: "DAY" },
+    },
+  };
+}
+
+/** Product + breadcrumb markup for a real piece. Null for samples. */
+export function productJsonLd(p: Product) {
+  if (p.sample) return null;
+  const price = priceOf(p);
+  const section = p.fit === "women" ? "women" : "men";
+  const url = abs(`/p/${p.id}`);
+  const shipping = shippingDetails(price);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        "@id": `${url}#product`,
+        name: `${p.brand} ${p.title}`,
+        description: `${p.brand} ${p.title}, size ${p.size}. ${gradeLabel(p)}: ${p.defects.map((d) => d.note).join(" ")}`.slice(0, 5000),
+        sku: p.id,
+        brand: { "@type": "Brand", name: p.brand },
+        image: p.images.map((f) => abs(imageUrl(p, f))),
+        size: p.size,
+        ...(p.material ? { material: p.material } : {}),
+        ...(p.origin ? { countryOfOrigin: p.origin } : {}),
+        offers: {
+          "@type": "Offer",
+          url,
+          priceCurrency: "INR",
+          price,
+          itemCondition: "https://schema.org/DamagedCondition",
+          availability: p.status === "available" ? "https://schema.org/InStock" : "https://schema.org/SoldOut",
+          seller: { "@type": "Organization", name: site.name },
+          ...(shipping ? { shippingDetails: shipping } : {}),
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: abs("/") },
+          { "@type": "ListItem", position: 2, name: section === "men" ? "Men" : "Women", item: abs(`/${section}`) },
+          { "@type": "ListItem", position: 3, name: `${p.brand} ${p.title}`, item: url },
+        ],
+      },
+    ],
+  };
+}
+
+/** The store and the website, for the home page. Contact details and profiles only once they are filled in. */
+export function storeJsonLd() {
+  const sameAs = site.instagram ? [`https://www.instagram.com/${site.instagram}`] : [];
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "OnlineStore",
+        "@id": `${site.url}#store`,
+        name: site.name,
+        url: site.url,
+        logo: abs("/icon.svg"),
+        slogan: site.tagline,
+        description: SITE_DESCRIPTION,
+        areaServed: { "@type": "Country", name: "India" },
+        currenciesAccepted: "INR",
+        ...(site.legalName ? { legalName: site.legalName } : {}),
+        ...(site.email ? { email: site.email } : {}),
+        ...(sameAs.length ? { sameAs } : {}),
+        hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", merchantReturnLink: abs("/policies/returns") },
+      },
+      { "@type": "WebSite", "@id": `${site.url}#website`, name: site.name, url: site.url, publisher: { "@id": `${site.url}#store` } },
+    ],
+  };
+}
+
+/** JSON for a <script type="application/ld+json">, safe to put inside HTML. */
+export const ldJson = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u003c");

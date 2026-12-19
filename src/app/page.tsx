@@ -1,0 +1,305 @@
+import type { Metadata } from "next";
+import { ldJson, pageMeta, SITE_DESCRIPTION, storeJsonLd } from "@/lib/seo";
+import Link from "next/link";
+import { ProductCard } from "@/components/ProductCard";
+import { Faq } from "@/components/Faq";
+import { ReviewsBand, reviewStats } from "@/components/Reviews";
+import { PromiseBand } from "@/components/PromiseBand";
+import { GRADES, GRADE_ORDER } from "@/lib/pricing";
+import { CATEGORIES, CATEGORY_LABEL, allProducts, brandSlug, forGender, imageUrl, offOf, priceOf, type Gender, type Product } from "@/lib/products";
+import { LOOK_ALT, look } from "@/lib/looks";
+import { offers, liveCoupons, festive } from "@/config/offers";
+import { FestiveBand } from "@/components/FestiveBand";
+import { site } from "@/config/site";
+import { BUDGETS } from "@/lib/budgets";
+import { GUARANTEE } from "@/content/guarantee";
+import { ShieldIcon } from "@/components/GuaranteeBadge";
+
+/** Categories that have at least one piece for this gender, for the links under each banner. */
+function cats(list: Product[], g: Gender) {
+  const mine = list.filter((p) => forGender(p, g));
+  return CATEGORIES.filter((c) => mine.some((p) => p.category === c)).map((c) => ({ c, label: CATEGORY_LABEL[c] }));
+}
+
+const QUALITY: [string, string][] = [
+  ["The brand's own fabric and fit.", "No first copies. The label is in every photo."],
+  ["Unworn.", "Factory surplus. Never second-hand."],
+  ["Checked by hand.", "Every seam, stitch, button and zip."],
+  ["The flaw, shown first.", "Its size, its place and a close-up."],
+];
+
+export const metadata: Metadata = pageMeta({ description: SITE_DESCRIPTION, path: "/" });
+
+export default function Home() {
+  const all = allProducts(site.showSamples);
+  const available = all.filter((p) => p.status === "available");
+  const fresh = available.slice(0, 8);
+  // a budget that shows the same pieces as the one before it adds nothing
+  const budgets = BUDGETS.map((b) => ({ b, n: available.filter((p) => priceOf(p) <= b).length }))
+    .filter((x, i, all) => x.n > 0 && (i === 0 || x.n !== all[i - 1]!.n));
+  const welcome = liveCoupons().find((c) => c.firstOrderOnly);
+  const festiveCode = festive?.code;
+  const festiveCoupon = festiveCode ? liveCoupons().find((c) => c.code === festiveCode) : undefined;
+  // brands come from the pieces actually listed, so the page never names a brand we do not have
+  const brandMap = new Map<string, { name: string; n: number; best: number }>();
+  for (const p of all) {
+    if (/^sample brand$/i.test(p.brand) || p.status === "reserved") continue;
+    const k = brandSlug(p.brand);
+    const cur = brandMap.get(k) ?? { name: p.brand, n: 0, best: 0 };
+    const open = p.status === "available";
+    brandMap.set(k, { name: p.brand, n: cur.n + (open ? 1 : 0), best: Math.max(cur.best, offOf(p)) });
+  }
+  const brands = [...brandMap.entries()].sort((a, b) => b[1].n - a[1].n || b[1].best - a[1].best);
+  const offLow = Math.min(...Object.values(GRADES).map((g) => g.min));
+  const offHigh = Math.max(...Object.values(GRADES).map((g) => g.max));
+  const insideOnly = available.filter((p) => p.defects.every((d) => d.side === "inside"));
+  // one tile per category, with the newest open piece's clean photo (face and fit show best)
+  const catTiles = CATEGORIES.flatMap((c) => {
+    const inCat = available.filter((p) => p.category === c);
+    const first = inCat[0];
+    return first ? [{ c, label: CATEGORY_LABEL[c], p: first, from: Math.min(...inCat.map(priceOf)) }] : [];
+  });
+  const revs = reviewStats();
+  const heroImg = look("hero");
+  const menImg = look("men");
+  const womenImg = look("women");
+  const qualityImg = look("quality");
+  const ld = storeJsonLd();
+
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
+
+      <section className="hero-band">
+        <div className="wrap hero2">
+          <div className="hero2-copy">
+            <h1>Branded drip. Up to 90% off.</h1>
+            <p className="hero2-lede">Original brands, best quality, Gen Z fits. One small flaw, shown before you pay.</p>
+            {revs.avg !== null && (
+              <a href="#rev-h" className="hero-rating">
+                <strong>{revs.avg.toFixed(1)}</strong>
+                <span aria-hidden="true">★</span>
+                <span>buyer rating</span>
+              </a>
+            )}
+            <div className="actions">
+              <Link href="/men" className="btn">Shop men</Link>
+              <Link href="/women" className="btn btn-light">Shop women</Link>
+            </div>
+          </div>
+          {heroImg ? (
+            <figure className="hero2-photo">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={heroImg} alt={LOOK_ALT.hero} width={1024} height={1024} fetchPriority="high" />
+            </figure>
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="hero2-art" src="/sample/hero-rack.svg" alt="" width={1550} height={420} />
+          )}
+        </div>
+      </section>
+
+      {brands.length > 0 && (
+        <nav className="brand-run" aria-label="Shop by brand">
+          <ul>
+            {brands.map(([slug, b]) => (
+              <li key={slug}><Link href={`/shop?brand=${slug}`}>{b.name}</Link></li>
+            ))}
+          </ul>
+          {/* the same names again, only so the moving strip loops without a gap */}
+          <ul aria-hidden="true" className="brand-run-copy">
+            {brands.map(([slug, b]) => (
+              <li key={slug}><Link href={`/shop?brand=${slug}`} tabIndex={-1}>{b.name}</Link></li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
+      <ReviewsBand />
+
+      {offers.referral.active && (
+        <section className="refer-band" aria-labelledby="refer-h">
+          <div className="wrap refer-band-in">
+            <div className="refer-band-tags" aria-hidden="true">
+              <span className="refer-tag">₹{offers.referral.friendDiscount}<small>for your friend</small></span>
+              <span className="refer-plus">+</span>
+              <span className="refer-tag refer-tag-you">₹{offers.referral.referrerReward}<small>for you</small></span>
+            </div>
+            <div className="refer-band-copy">
+              <h2 id="refer-h">Refer a friend. You both get ₹{offers.referral.referrerReward}.</h2>
+              <p>Your friend gets ₹{offers.referral.friendDiscount} off their first order over ₹{offers.referral.friendMinSubtotal}. You get ₹{offers.referral.referrerReward} off your next order once theirs is delivered.</p>
+              <Link href="/refer" className="btn">How refer and earn works</Link>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className="wrap band-tight" aria-labelledby="new-h">
+        <div className="band-head">
+          <h2 id="new-h">Fresh off the rack</h2>
+          <Link href="/shop" className="text-link">See all pieces</Link>
+        </div>
+        <div className="grid">{fresh.map((p) => <ProductCard key={p.id} p={p} />)}</div>
+      </section>
+
+      {festive && festiveCoupon && (
+        <FestiveBand title={festive.title} code={festiveCoupon.code} label={festiveCoupon.label} endsAt={festiveCoupon.endsAt} />
+      )}
+
+      <PromiseBand />
+
+      {catTiles.length > 1 && (
+        <section className="wrap band-tight" aria-labelledby="cat-h">
+          <h2 id="cat-h">Shop the fit</h2>
+          <ul className="cat-tiles">
+            {catTiles.map(({ c, label, p, from }) => (
+              <li key={c}>
+                <Link href={`/shop?cat=${c}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={imageUrl(p, p.images[0] ?? "")} alt="" width={300} height={375} loading="lazy" decoding="async" />
+                  <strong>{label}</strong>
+                  <small>from ₹{from}</small>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {brands.length > 0 && (
+        <section className="brand-band" aria-labelledby="brands-h">
+          <div className="wrap">
+            <div className="brand-head">
+              <h2 id="brands-h">Top brands</h2>
+              <p className="brand-big"><strong>{offLow}% to {offHigh}% off</strong> the tag price</p>
+              <p>Branded quality from labels you already trust.</p>
+            </div>
+            <ul className="brand-tags brand-wall">
+              {brands.map(([slug, b]) => (
+                <li key={slug}>
+                  <Link href={`/shop?brand=${slug}`}>
+                    <span className="tag-hole" aria-hidden="true" />
+                    <strong>{b.name}</strong>
+                    <small>{b.n > 0 ? `Up to ${b.best}% off, ${b.n} ${b.n === 1 ? "piece" : "pieces"}` : "Sold out. More in the next drop"}</small>
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link href="/shop" className="brand-all">
+                  <strong>See every piece</strong>
+                  <small>All brands, men and women</small>
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {(menImg || womenImg) && (
+        <section className="wrap band-tight" aria-label="Shop men or women">
+          <div className="gender-banners">
+            {([["men", menImg, "Men"], ["women", womenImg, "Women"]] as const).map(([g, img, label]) =>
+              img ? (
+                <div key={g} className="gender-card">
+                  <Link href={`/${g}`} className="gender-banner">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={img} alt={LOOK_ALT[g]} width={1024} height={1280} loading="lazy" />
+                    <span className="gb-text"><strong>{label}</strong><span>Shop {label.toLowerCase()}</span></span>
+                  </Link>
+                  <ul className="gb-cats" aria-label={`${label} categories`}>
+                    {cats(all, g).map((x) => <li key={x.c}><Link href={`/${g}?cat=${x.c}`}>{x.label}</Link></li>)}
+                  </ul>
+                </div>
+              ) : null,
+            )}
+          </div>
+        </section>
+      )}
+
+      {insideOnly.length >= 2 && (
+        <section className="wrap band-tight" aria-labelledby="inside-h">
+          <div className="band-head">
+            <h2 id="inside-h">Flaws nobody sees when you wear it</h2>
+            <Link href="/shop?side=inside" className="text-link">See all</Link>
+          </div>
+          <p className="muted">Inside a seam, a hem or the lining. Outside, it looks new.</p>
+          <div className="grid">{insideOnly.slice(0, 4).map((p) => <ProductCard key={p.id} p={p} />)}</div>
+        </section>
+      )}
+
+      {(offers.multiBuy.active || welcome) && (
+        <div className="offer-strip">
+          <div className="wrap">
+            {offers.multiBuy.active && <p><strong>{offers.multiBuy.label}</strong></p>}
+            {welcome && <p>Code <strong>{welcome.code}</strong>: {welcome.label}</p>}
+            <Link href="/offers" className="text-link">All offers</Link>
+          </div>
+        </div>
+      )}
+
+      {budgets.length > 0 && (
+        <section className="wrap band-tight" aria-labelledby="budget-h">
+          <h2 id="budget-h">Shop by budget</h2>
+          <ul className="budgets">
+            {budgets.map(({ b, n }) => (
+              <li key={b}><Link href={`/shop?max=${b}`}><span>Under</span> <strong>₹{b}</strong> <small>{n} {n === 1 ? "piece" : "pieces"}</small></Link></li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="quality-band" aria-labelledby="quality-h">
+        <div className={`wrap${qualityImg ? " quality-wrap" : ""}`}>
+          <div>
+            <h2 id="quality-h">Brand quality, checked by hand</h2>
+            <p className="lede">Brands can&apos;t sell a piece with a flaw at full price. You get their quality at {offLow} to {offHigh}% off.</p>
+            <ul className="quality">
+              {QUALITY.map(([title, text]) => (
+                <li key={title}>
+                  <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="10" /><path d="m7.5 12.5 3 3 6-6.5" />
+                  </svg>
+                  <p><strong>{title}</strong> {text}</p>
+                </li>
+              ))}
+            </ul>
+            <ul className="grade-strip" aria-label="Discount by flaw size">
+              {GRADE_ORDER.map((g) => (
+                <li key={g}><strong>{GRADES[g].min}–{GRADES[g].max}%</strong><span>{GRADES[g].label}</span></li>
+              ))}
+            </ul>
+            <p><Link href="/grades" className="text-link">How we grade a flaw</Link></p>
+          </div>
+          {qualityImg && (
+            <figure className="quality-photo">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={qualityImg} alt={LOOK_ALT.quality} width={1024} height={1024} loading="lazy" />
+              <span className="quality-tag" aria-hidden="true"><span className="tag-hole" />Checked by hand</span>
+            </figure>
+          )}
+        </div>
+      </section>
+
+      <section className="wrap band-tight" aria-labelledby="g-home-h">
+        <div className="g-card">
+          <div className="g-card-head">
+            <ShieldIcon size={40} />
+            <h2 id="g-home-h">The {GUARANTEE.name}</h2>
+          </div>
+          <ul className="g-points-row">
+            {GUARANTEE.points.map((x) => (
+              <li key={x.h}><h3>{x.h}</h3><p>{x.brief}</p></li>
+            ))}
+          </ul>
+          <p className="small"><Link href="/guarantee" className="text-link">Full terms</Link></p>
+        </div>
+      </section>
+
+      <section className="wrap band" aria-labelledby="faq-h">
+        <h2 id="faq-h">Questions</h2>
+        <Faq />
+      </section>
+
+    </>
+  );
+}

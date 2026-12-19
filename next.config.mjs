@@ -1,0 +1,56 @@
+// Security headers. The site loads nothing from other origins (fonts are self-hosted),
+// so the policy can stay tight. 'unsafe-inline' is needed for the inline bootstrap
+// scripts Next.js emits; moving to nonces is on the roadmap.
+// Razorpay Checkout runs in a frame from Razorpay; only these Razorpay hosts are allowed, nothing else.
+const RZP = "https://checkout.razorpay.com https://api.razorpay.com";
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' https://checkout.razorpay.com`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: https://cdn.razorpay.com",
+  "font-src 'self'",
+  `connect-src 'self' ${RZP} https://lumberjack.razorpay.com`,
+  `frame-src ${RZP}`,
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  "upgrade-insecure-requests",
+].join("; ");
+
+if (process.env.NEXT_PUBLIC_SNAGZO_TEST === "1" && (process.env.CF_PAGES || process.env.WORKERS_CI || process.env.CI_DEPLOY)) {
+  throw new Error("NEXT_PUBLIC_SNAGZO_TEST must never be set on a deploy: it opens fake payments with sample pieces.");
+}
+
+const preview = process.env.NEXT_PUBLIC_SNAGZO_PREVIEW === "1";
+
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  distDir: process.env.NEXT_DIST_DIR || ".next",
+  // The preview is plain files (npm run preview:static): no server, no API, no headers.
+  ...(preview ? { output: "export", trailingSlash: true } : {}),
+  // Claude artifact preview only: a placeholder base path that scripts/make-preview.mjs swaps for the real one at run time
+  ...(preview && process.env.SNAGZO_PREVIEW_BASE ? { basePath: process.env.SNAGZO_PREVIEW_BASE } : {}),
+  poweredByHeader: false,
+  reactStrictMode: true,
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: csp },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(self \"https://api.razorpay.com\")" },
+          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+        ],
+      },
+    ];
+  },
+};
+
+// Static files cannot set headers; the preview host applies its own policy.
+if (preview) delete nextConfig.headers;
+
+export default nextConfig;

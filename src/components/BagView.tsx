@@ -1,0 +1,73 @@
+"use client";
+
+import Link from "next/link";
+import { useBag } from "@/lib/useBag";
+import { getProduct, gradeLabel, imageUrl, offOf, priceOf, type Product } from "@/lib/products";
+import { inr } from "@/lib/pricing";
+import { quoteCart } from "@/lib/cart";
+import { offers } from "@/config/offers";
+import { site } from "@/config/site";
+import { PriceSummary } from "./PriceSummary";
+import { EXPRESS_LINE } from "@/lib/delivery";
+import { FixOption } from "./FixOption";
+
+export function BagView() {
+  const bag = useBag();
+  const items = bag.ids.map((id) => getProduct(id)).filter((p): p is Product => Boolean(p));
+  const q = quoteCart(items, { fixes: bag.fixes });
+
+  if (!bag.ready) return <p className="muted">Loading your bag…</p>;
+
+  if (!site.orderingOpen) {
+    return (
+      <div className="empty">
+        <h2>Ordering opens with the first drop.</h2>
+        <p>Until then you can look around. Nothing can be bought yet.</p>
+        <Link className="btn" href="/">Back to the shop</Link>
+      </div>
+    );
+  }
+
+  if (items.length === 0) {
+    return (
+      <div className="empty">
+        <h2>Your bag is empty.</h2>
+        <p>Every piece is one of a kind, so add it before someone else does.</p>
+        <div className="actions"><Link className="btn" href="/men">Shop men</Link><Link className="btn btn-ghost" href="/women">Shop women</Link></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bag">
+      <div>
+        {q.nudges.length > 0 && <ul className="nudges">{q.nudges.map((n) => <li key={n}>{n}</li>)}</ul>}
+        <ul className="bag-list">
+          {items.map((p) => (
+            <li key={p.id}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={imageUrl(p, p.images[0] ?? "")} alt="" width={96} height={Math.round(96 * p.aspect)} />
+              <div>
+                <p className="card-brand">{p.brand}</p>
+                <Link href={`/p/${p.id}`}><strong>{p.title}</strong></Link>
+                <p className="muted">Size {p.size}. {gradeLabel(p)}.</p>
+                <p className="card-price"><span className="now">{inr(priceOf(p))}</span> <s>{inr(p.mrp)}</s> <span className="off">{offOf(p)}% off</span></p>
+                <FixOption p={p} compact />
+              </div>
+              <button type="button" className="link-btn" onClick={() => bag.remove(p.id)} aria-label={`Remove ${p.title} from the bag`}>Remove</button>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <aside className="bag-sum" aria-label="Price details">
+        <h2>Price details</h2>
+        <PriceSummary q={q} />
+        <p className="eta-line"><strong>{EXPRESS_LINE}.</strong> {site.shipping.karnatakaDays} in the rest of Karnataka.</p>
+        <p className="muted small">Coupons and referral codes go in at checkout. {offers.multiBuy.active ? `${offers.multiBuy.label} is applied automatically.` : ""}</p>
+        <Link className="btn btn-dark btn-wide" href="/checkout">Checkout</Link>
+        <button type="button" className="link-btn" onClick={bag.clear}>Empty the bag</button>
+      </aside>
+    </div>
+  );
+}

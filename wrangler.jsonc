@@ -1,0 +1,39 @@
+// Cloudflare Workers settings for the Snagzo site (built with @opennextjs/cloudflare).
+// Secrets are NOT kept here. Add them in the Cloudflare dashboard (Workers > snagzo > Settings > Variables)
+// or with `npx wrangler secret put NAME`: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET,
+// SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, PII_KEY, PII_HASH_KEY. Optional: ANTHROPIC_API_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "snagzo",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  // Shown by /api/health; the deploy workflow stamps the commit here.
+  "vars": { "SNAGZO_VERSION": "dev" },
+  // Every minute: publish new order events to the queue and tidy expired holds (src/lib/events/jobs.ts).
+  // Free plan: up to 5 cron triggers per account.
+  "triggers": { "crons": ["* * * * *"] },
+  // Order events (the outbox -> queue -> consumer pipeline). Cloudflare Queues is on the free plan:
+  // 10,000 operations a day (about 3,000 events) and 24 hours of retention. Create both queues once with
+  //   npx wrangler queues create snagzo-order-events
+  //   npx wrangler queues create snagzo-order-events-dlq
+  "queues": {
+    "producers": [{ "binding": "ORDER_EVENTS", "queue": "snagzo-order-events" }],
+    "consumers": [
+      { "queue": "snagzo-order-events", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 5, "dead_letter_queue": "snagzo-order-events-dlq" }
+    ]
+  },
+  // Rate limits per visitor address, counted across all instances in each Cloudflare location.
+  // Must match LIMITS in src/lib/server/http.ts (a test checks). Period is 60 seconds.
+  "ratelimits": [
+    { "name": "RL_QUOTE", "namespace_id": "4101", "simple": { "limit": 60, "period": 60 } },
+    { "name": "RL_ORDER", "namespace_id": "4102", "simple": { "limit": 30, "period": 60 } },
+    { "name": "RL_CHECKOUT", "namespace_id": "4103", "simple": { "limit": 20, "period": 60 } },
+    { "name": "RL_VERIFY", "namespace_id": "4104", "simple": { "limit": 40, "period": 60 } },
+    { "name": "RL_CHAT", "namespace_id": "4105", "simple": { "limit": 12, "period": 60 } },
+    { "name": "RL_TRACK", "namespace_id": "4106", "simple": { "limit": 6, "period": 60 } },
+    { "name": "RL_REVIEW", "namespace_id": "4107", "simple": { "limit": 6, "period": 60 } }
+  ]
+}

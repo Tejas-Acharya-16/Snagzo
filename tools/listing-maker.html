@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Works offline. Nothing on this page talks to the internet, and nothing is uploaded. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Snagzo listing maker</title>
+<style>
+  :root { --ink:#0D100E; --lime:#C8F135; --paper:#F3F4EF; --stone:#E5E8DE; --graphite:#454B46; --line:#C9CEC1; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 system-ui, sans-serif; background: var(--paper); color: var(--ink); }
+  header { background: var(--ink); color: var(--paper); padding: 14px 20px; }
+  header h1 { margin: 0; font-size: 1.15rem; }
+  header p { margin: 4px 0 0; color: var(--lime); font-size: .9rem; }
+  main { display: grid; gap: 24px; padding: 20px; max-width: 1240px; margin: 0 auto; }
+  @media (min-width: 980px) { main { grid-template-columns: 1fr 1fr; align-items: start; } }
+  h2 { font-size: 1.05rem; margin: 22px 0 8px; }
+  h2:first-child { margin-top: 0; }
+  label { display: grid; gap: 4px; font-weight: 600; font-size: .9rem; }
+  input, select, textarea { font: inherit; padding: 8px 10px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; width: 100%; }
+  .row { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-bottom: 10px; }
+  .stage { position: relative; background: var(--stone); border-radius: 12px; overflow: hidden; cursor: crosshair; aspect-ratio: 1 / 1.25; }
+  .stage img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .stage .empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--graphite); padding: 20px; text-align: center; }
+  .pin { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 3px solid #d92d20; box-shadow: 0 0 0 2px #fff; color: #fff; text-shadow: 0 0 3px #000; font-weight: 800; font-size: 13px; display: grid; place-items: center; pointer-events: none; }
+  .thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; padding: 0; list-style: none; }
+  .thumbs button { border: 2px solid var(--line); border-radius: 8px; padding: 2px; background: #fff; cursor: pointer; width: 76px; }
+  .thumbs button[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 2px var(--lime); }
+  .thumbs img { width: 100%; display: block; aspect-ratio: 1 / 1.25; object-fit: contain; background: var(--stone); }
+  .thumbs small { display: block; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .flaws { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .flaws li { display: grid; grid-template-columns: 30px 1fr auto; gap: 8px; align-items: start; border: 2px dashed var(--line); border-radius: 10px; padding: 8px; }
+  .flaws .n { width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: var(--lime); display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+  .flaws .sub { grid-column: 2 / 4; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: end; }
+  .pin.where { width: 18px; height: 18px; margin: -9px 0 0 -9px; background: #d92d20; font-size: 10px; }
+  button.btn { font: inherit; font-weight: 700; border: 2px solid var(--ink); border-radius: 10px; padding: 9px 16px; background: var(--lime); cursor: pointer; }
+  button.ghost { background: transparent; }
+  button.x { border: 0; background: none; font-size: 1.2rem; cursor: pointer; padding: 0 6px; }
+  .hint { color: var(--graphite); font-size: .9rem; margin: 6px 0; }
+  .price { font-size: 1.6rem; font-weight: 800; margin: 6px 0; }
+  .checks { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 4px; font-size: .95rem; }
+  .checks li::before { content: "OK  "; font-weight: 700; color: #3f6b00; }
+  .checks li.bad::before { content: "FIX  "; color: #a40000; }
+  pre { background: var(--ink); color: var(--paper); padding: 14px; border-radius: 10px; overflow: auto; font-size: 12.5px; max-height: 420px; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 6px var(--lime); }
+  fieldset { border: 0; padding: 0; margin: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Snagzo listing maker</h1>
+  <p>Load the photos made by npm run photos, tap every flaw, fill the details, copy the result into src/data/products.json.</p>
+</header>
+<main>
+  <section aria-labelledby="ph">
+    <h2 id="ph">1. Photos</h2>
+    <label>Choose the photos from public/products/&lt;id&gt;/
+      <input id="files" type="file" accept="image/*" multiple>
+    </label>
+    <p class="hint">Photo 1 is the clean front. Open a close-up (photo 2 or later) and tap the flaw: a red ring appears, sized with the slider below. Then press "Show where on photo 1" and tap the same spot on the whole piece.</p>
+    <p class="hint" id="hint2" role="status"></p>
+    <div class="stage" id="stage" aria-label="Photo. Click to add a flaw pin." tabindex="0">
+      <div class="empty" id="empty">No photo loaded yet.</div>
+      <img id="photo" alt="" hidden>
+    </div>
+    <ul class="thumbs" id="thumbs" aria-label="Photos"></ul>
+    <label style="margin-top:12px">Which photo shows the brand label?
+      <select id="label"></select>
+    </label>
+
+    <h2>2. Flaws</h2>
+    <ol class="flaws" id="flaws"></ol>
+    <p class="hint" id="noflaw">No flaws pinned yet.</p>
+  </section>
+
+  <section aria-labelledby="dt">
+    <h2 id="dt">3. Details</h2>
+    <div class="row">
+      <label>Brand (as on the label)<input id="brand" maxlength="40" placeholder="Levi's"></label>
+      <label>Title<input id="title" maxlength="80" placeholder="511 slim jeans, mid blue"></label>
+    </div>
+    <div class="row">
+      <label>Type<select id="category">
+        <option value="shirt">Shirt</option><option value="tee">T-shirt</option><option value="top">Top</option><option value="kurta">Kurta</option>
+        <option value="dress">Dress</option><option value="jeans">Jeans</option><option value="trousers">Trousers</option><option value="joggers">Joggers</option><option value="skirt">Skirt</option>
+        <option value="jacket">Jacket</option><option value="hoodie">Hoodie</option><option value="other">Other</option>
+      </select></label>
+      <label>For<select id="fit"><option value="men">Men</option><option value="women">Women</option><option value="unisex">Unisex</option></select></label>
+      <label>Size on the tag<input id="size" maxlength="12" placeholder="32"></label>
+    </div>
+    <div class="row">
+      <label>Price printed on the tag (₹)<input id="mrp" type="number" min="1" step="1" placeholder="3299"></label>
+      <label>Fabric (from the care label)<input id="material" maxlength="60" placeholder="98% cotton, 2% elastane"></label>
+      <label>Country of origin (from the label)<input id="origin" maxlength="40" placeholder="India"></label>
+    </div>
+    <label>Id (used in the address)<input id="id" maxlength="32" placeholder="made from brand, title and size"></label>
+
+    <h2>Measurements, laid flat (cm)</h2>
+    <div class="row" id="meas"></div>
+
+    <h2>4. Grade and price</h2>
+    <p class="hint" id="suggest"></p>
+    <div class="row">
+      <label>Grade<select id="grade"><option value="small">Small, 70 to 80% off</option><option value="medium">Medium, 75 to 80% off</option><option value="large">Large, 80 to 90% off</option></select></label>
+      <label>Percent off (inside the grade's range)<input id="off" type="number" step="1" min="70" max="90"></label>
+      <label>Status<select id="status"><option value="available">Available</option><option value="reserved">Reserved</option><option value="sold">Sold</option></select></label>
+    </div>
+    <p class="price" id="price">₹0</p>
+
+    <h2>5. Checks</h2>
+    <ul class="checks" id="checks"></ul>
+    <button class="btn" type="button" id="copy">Copy listing</button>
+    <span id="copied" role="status" class="hint"></span>
+    <pre id="out" aria-label="Listing JSON"></pre>
+  </section>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const RANGE = { small: [70, 80], medium: [75, 80], large: [80, 90] };
+const MID = (g) => Math.round((RANGE[g][0] + RANGE[g][1]) / 2);
+const MEAS = {
+  shirt: ["chest", "length", "shoulder", "sleeve"], tee: ["chest", "length", "shoulder"], jacket: ["chest", "length", "shoulder", "sleeve"],
+  hoodie: ["chest", "length", "shoulder", "sleeve"], jeans: ["waist", "rise", "inseam", "thigh"], trousers: ["waist", "rise", "inseam", "thigh"], joggers: ["waist", "length", "inseam"], other: ["length", "width"],
+  top: ["bust", "length", "shoulder"], kurta: ["bust", "length", "shoulder"], dress: ["bust", "waist", "length"], skirt: ["waist", "hip", "length"],
+};
+const state = { photos: [], active: 0, flaws: [], gradeTouched: false, idTouched: false, offTouched: false, placing: null };
+
+// same rule as src/lib/pricing.ts: take the percent off, round DOWN to a price ending in 9
+const priceFor = (mrp, off) => Math.max(9, Math.floor((mrp * (1 - off / 100) + 1) / 10) * 10 - 1);
+const inr = (n) => "₹" + new Intl.NumberFormat("en-IN").format(n);
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32).replace(/-+$/g, "");
+const sizeCm = (note) => {
+  const m = /(\d+(?:\.\d+)?)\s?(mm|cm)\b/i.exec(note);
+  return m ? (m[2].toLowerCase() === "mm" ? parseFloat(m[1]) / 10 : parseFloat(m[1])) : null;
+};
+
+$("files").addEventListener("change", (e) => {
+  state.photos.forEach((p) => URL.revokeObjectURL(p.url));
+  const files = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  state.photos = files.map((f) => ({ name: f.name, url: URL.createObjectURL(f) }));
+  state.active = 0;
+  state.flaws = [];
+  const sel = $("label");
+  sel.replaceChildren(...state.photos.map((p, i) => new Option(p.name, p.name, false, /label/i.test(p.name) || (i === 2 && !files.some((f) => /label/i.test(f.name))))));
+  render();
+});
+
+function addPin(evt) {
+  if (!state.photos.length) return;
+  const img = $("photo").getBoundingClientRect();
+  const x = Math.round(((evt.clientX - img.left) / img.width) * 1000) / 10;
+  const y = Math.round(((evt.clientY - img.top) / img.height) * 1000) / 10;
+  if (x < 0 || x > 100 || y < 0 || y > 100) return;
+  if (state.placing !== null) {
+    // second step: where the flaw is on photo 1 (the whole piece)
+    const f = state.flaws[state.placing];
+    if (f) f.at = { x, y };
+    state.placing = null;
+    render();
+    return;
+  }
+  if (state.active === 0) {
+    $("hint2").textContent = "Photo 1 must stay clean. Open a close-up photo to pin the flaw, then use \u201cShow where on photo 1\u201d.";
+    return;
+  }
+  state.flaws.push({ x, y, image: state.active, what: "", where: "", size: "", side: "outside", fix: "", r: 6, at: null });
+  render();
+  const inputs = $("flaws").querySelectorAll("input[data-k='what']");
+  inputs[inputs.length - 1]?.focus();
+}
+$("stage").addEventListener("click", addPin);
+
+function noteOf(f) {
+  const parts = [f.what.trim(), f.size.trim() ? `about ${f.size.trim()}` : "", f.where.trim()].filter(Boolean);
+  let s = parts.join(" ");
+  if (s && !/[.!?]$/.test(s)) s += ".";
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+function suggestGrade() {
+  if (!state.flaws.length) return null;
+  if (state.flaws.length > 1) return { g: "large", why: "more than one flaw" };
+  const cm = sizeCm(noteOf(state.flaws[0]));
+  if (cm == null) return null;
+  if (cm > 3) return { g: "large", why: `${cm} cm is over 3 cm` };
+  if (cm >= 1) return { g: "medium", why: `${cm} cm is between 1 and 3 cm` };
+  return { g: "small", why: `${cm} cm is under 1 cm. If it shows when worn, choose Medium; if it is on the main front panel, choose Large` };
+}
+
+function render() {
+  const has = state.photos.length > 0;
+  $("empty").hidden = has;
+  $("photo").hidden = !has;
+  if (has) { $("photo").src = state.photos[state.active].url; $("photo").alt = state.photos[state.active].name; }
+  $("stage").querySelectorAll(".pin").forEach((n) => n.remove());
+  state.flaws.forEach((f, i) => {
+    if (f.image === state.active) {
+      const d = document.createElement("span");
+      d.className = "pin"; d.textContent = String(i + 1);
+      const px = $("stage").clientWidth * (f.r / 100);
+      d.style.width = d.style.height = 2 * px + "px"; d.style.margin = `${-px}px 0 0 ${-px}px`;
+      d.style.left = f.x + "%"; d.style.top = f.y + "%";
+      $("stage").appendChild(d);
+    }
+    if (state.active === 0 && f.at) {
+      const d = document.createElement("span");
+      d.className = "pin where"; d.textContent = String(i + 1);
+      d.style.left = f.at.x + "%"; d.style.top = f.at.y + "%";
+      $("stage").appendChild(d);
+    }
+  });
+  $("hint2").textContent = state.placing !== null ? `Tap where flaw ${state.placing + 1} is on photo 1.` : "";
+  $("thumbs").replaceChildren(...state.photos.map((p, i) => {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button"; b.setAttribute("aria-pressed", String(i === state.active));
+    const im = document.createElement("img"); im.src = p.url; im.alt = "";
+    const s = document.createElement("small"); s.textContent = p.name;
+    b.append(im, s); b.addEventListener("click", () => { state.active = i; render(); });
+    li.appendChild(b); return li;
+  }));
+  $("noflaw").hidden = state.flaws.length > 0;
+  $("flaws").replaceChildren(...state.flaws.map((f, i) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="n">${i + 1}</span>
+      <label>What it is<input data-k="what" maxlength="60" placeholder="Ink stain"></label>
+      <button type="button" class="x" aria-label="Remove flaw ${i + 1}">×</button>
+      <div class="sub">
+        <label>Size<input data-k="size" maxlength="12" placeholder="4 cm"></label>
+        <label>Where<input data-k="where" maxlength="70" placeholder="on the left front panel"></label>
+        <label>Side<select data-k="side"><option value="outside">Outside (face of the fabric)</option><option value="inside">Inside (not seen when worn)</option></select></label>
+        <label>Can we fix it? (paid, optional)<select data-k="fix">
+          <option value="">No fix offered</option><option value="thread">Loose thread, ₹29</option><option value="snag">Snag, ₹49</option>
+          <option value="stitch">Open seam, ₹79</option><option value="button">Missing button, ₹49</option><option value="darn">Darn a small hole, ₹149</option><option value="clean">Spot clean a stain, ₹149</option>
+        </select></label>
+        <label>Ring size (keep it tight to the flaw)<input data-k="r" type="range" min="2" max="25" step="0.5"></label>
+        <button type="button" class="btn ghost where-btn">${f.at ? "Change where on photo 1" : "Show where on photo 1"}</button>
+      </div>`;
+    li.querySelectorAll("input, select").forEach((inp) => {
+      inp.value = f[inp.dataset.k];
+      inp.addEventListener("input", () => {
+        f[inp.dataset.k] = inp.dataset.k === "r" ? parseFloat(inp.value) : inp.value;
+        if (inp.dataset.k === "r") render(); else update();
+      });
+    });
+    li.querySelector(".where-btn").addEventListener("click", () => { state.placing = i; state.active = 0; render(); $("stage").scrollIntoView({ block: "center" }); });
+    li.querySelector("button").addEventListener("click", () => { state.flaws.splice(i, 1); render(); });
+    return li;
+  }));
+  renderMeas(false);
+  update();
+}
+
+function renderMeas(force) {
+  const keys = MEAS[$("category").value];
+  const box = $("meas");
+  if (!force && box.dataset.cat === $("category").value) return;
+  box.dataset.cat = $("category").value;
+  box.replaceChildren(...keys.map((k) => {
+    const l = document.createElement("label");
+    l.textContent = k.charAt(0).toUpperCase() + k.slice(1);
+    const i = document.createElement("input"); i.type = "number"; i.min = "1"; i.step = "0.5"; i.dataset.m = k;
+    i.addEventListener("input", update);
+    l.appendChild(i); return l;
+  }));
+}
+$("category").addEventListener("change", () => { renderMeas(true); update(); });
+$("grade").addEventListener("change", () => { state.gradeTouched = true; state.offTouched = false; update(); });
+$("off").addEventListener("input", () => { state.offTouched = true; update(); });
+$("id").addEventListener("input", () => { state.idTouched = true; update(); });
+["brand", "title", "size", "mrp", "material", "origin", "fit", "status", "label"].forEach((k) => $(k).addEventListener("input", update));
+
+function update() {
+  if (!state.idTouched) $("id").value = slug(`${$("brand").value} ${$("title").value} ${$("size").value}`);
+  const sug = suggestGrade();
+  if (sug && !state.gradeTouched) $("grade").value = sug.g;
+  $("suggest").textContent = sug ? `Suggested: ${sug.g} (${sug.why}). The biggest flaw sets the grade.` : "Add a flaw with a size, like 4 mm or 2 cm, to get a suggested grade.";
+  const mrp = parseInt($("mrp").value, 10);
+  const g = $("grade").value;
+  if (!state.offTouched) $("off").value = String(MID(g));
+  $("off").min = String(RANGE[g][0]); $("off").max = String(RANGE[g][1]);
+  const off = parseInt($("off").value, 10);
+  const offOk = Number.isInteger(off) && off >= RANGE[g][0] && off <= RANGE[g][1];
+  $("price").textContent = mrp > 0 && offOk ? `${inr(priceFor(mrp, off))}  (${off}% off ${inr(mrp)})` : "Enter the tag price and a percent inside the range";
+
+  const measurements = {};
+  $("meas").querySelectorAll("input").forEach((i) => { const v = parseFloat(i.value); if (v > 0) measurements[i.dataset.m] = v; });
+  const id = $("id").value.trim();
+  const listing = {
+    id, sample: false, title: $("title").value.trim(), brand: $("brand").value.trim(), category: $("category").value, fit: $("fit").value,
+    size: $("size").value.trim(), measurements, material: $("material").value.trim() || null, origin: $("origin").value.trim() || null, mrp: mrp > 0 ? mrp : 0, grade: g, off,
+    defects: state.flaws.map((f) => ({ x: f.x, y: f.y, r: f.r, image: f.image, note: noteOf(f), side: f.side, fix: f.fix || null, ...(f.at ? { at: f.at } : {}) })),
+    images: state.photos.map((p) => p.name), aspect: 1.25, labelPhoto: $("label").value || null, status: $("status").value,
+    addedAt: new Date().toISOString(), note: null,
+  };
+  const checks = [
+    [/^[a-z0-9-]{3,32}$/.test(id), "Id is 3 to 32 lowercase letters, digits or dashes"],
+    [listing.brand.length > 0 && !/sample/i.test(listing.brand), "Brand is filled in"],
+    [listing.title.length >= 3, "Title is filled in"],
+    [listing.size.length > 0, "Size is filled in"],
+    [listing.mrp > 0, "Tag price is filled in"],
+    [Boolean(listing.origin), "Country of origin is filled in (it is on the label)"],
+    [listing.images.length >= 3, "At least 3 photos: front, back, label"],
+    [Boolean(listing.labelPhoto), "Brand-label photo is chosen"],
+    [listing.defects.length > 0, "At least one flaw is pinned"],
+    [listing.defects.every((d) => sizeCm(d.note) != null), "Every flaw has a size in mm or cm"],
+    [listing.defects.every((d) => d.image > 0), "Flaws are pinned on close-ups, not on photo 1"],
+    [listing.defects.every((d) => d.at), "Every flaw shows where it is on photo 1"],
+    [listing.defects.every((d) => d.note.length >= 8 && d.note.length <= 160), "Every flaw note is 8 to 160 characters"],
+    [Object.keys(measurements).length >= 2, "At least two measurements"],
+    [offOk, `Percent off is between ${RANGE[g][0]} and ${RANGE[g][1]} for this grade`],
+  ];
+  $("checks").replaceChildren(...checks.map(([ok, t]) => { const li = document.createElement("li"); li.textContent = t; if (!ok) li.className = "bad"; return li; }));
+  $("out").textContent = JSON.stringify(listing, null, 2) + ",";
+  $("copy").disabled = !checks.every(([ok]) => ok);
+}
+
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("out").textContent); $("copied").textContent = "Copied. Paste it into the list in src/data/products.json, then run npm run validate."; }
+  catch { $("copied").textContent = "Could not copy automatically. Select the text below and copy it."; }
+});
+render();
+</script>
+</body>
+</html>

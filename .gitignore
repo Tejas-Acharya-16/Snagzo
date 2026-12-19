@@ -1,0 +1,22 @@
+node_modules
+.next
+.next-test
+out
+.env
+.env.*
+!.env.example
+test-results
+playwright-report
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+incoming
+shots
+.open-next
+.wrangler
+.dev.vars
+!.dev.vars.example
+preview-out/
+
+# Business notes: launch plans, decisions, legal, pricing and supply. Kept out of the public repo (owner, 19 Dec 2026).
+private/

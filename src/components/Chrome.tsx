@@ -1,0 +1,91 @@
+import Link from "next/link";
+import { Logo } from "./Logo";
+import { BagLink } from "./BagLink";
+import { NavLinks } from "./NavLinks";
+import { site } from "@/config/site";
+import { offers, liveCoupons } from "@/config/offers";
+import { dropAlertLink } from "@/lib/whatsapp";
+import { EXPRESS_LINE } from "@/lib/delivery";
+
+export function TopBar() {
+  if (!site.orderingOpen) {
+    const alert = dropAlertLink();
+    return (
+      <div className="topbar" role="note">
+        <p>
+          Preview: the pieces you see are samples. The first real drop is coming.
+          {alert && <> <a href={alert} rel="noopener noreferrer" target="_blank">Get the drop alert</a></>}
+        </p>
+      </div>
+    );
+  }
+  const welcome = liveCoupons().find((c) => c.firstOrderOnly);
+  return (
+    <div className="topbar">
+      <p>
+        <strong>{EXPRESS_LINE}.</strong> {welcome ? <>Code {welcome.code}: {welcome.kind === "flat" ? `₹${welcome.value} off your first order` : welcome.label}. </> : null}
+        <Link href="/offers">All offers</Link>
+      </p>
+    </div>
+  );
+}
+
+export function Header() {
+  return (
+    <header className="site-header">
+      <Link href="/" className="brand" aria-label="Snagzo, home"><Logo /></Link>
+      <NavLinks />
+      <div className="head-end">
+        {site.shipping.express && (
+          <Link href="/policies/shipping" className="speed-pill" aria-label={`${EXPRESS_LINE}. See delivery details`}>
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" /></svg>
+            {site.shipping.express.minutes} min
+          </Link>
+        )}
+        <BagLink />
+      </div>
+    </header>
+  );
+}
+
+export function Footer() {
+  const g = site.grievanceOfficer;
+  return (
+    <footer className="site-footer">
+      <div className="foot-grid">
+        <div>
+          <Logo />
+          <p className="foot-line">Branded quality at 70 to 90% off the tag. One small flaw, shown before you pay. No first copies, no second-hand.</p>
+          {site.instagram && <p><a href={`https://instagram.com/${site.instagram}`} rel="noopener noreferrer" target="_blank">Instagram @{site.instagram}</a></p>}
+          {site.email && <p><a href={`mailto:${site.email}`}>{site.email}</a></p>}
+        </div>
+        <nav aria-label="Shop">
+          <h2>Shop</h2>
+          <Link href="/men">Men</Link>
+          <Link href="/women">Women</Link>
+          <Link href="/shop?max=499">Under ₹499</Link>
+          <Link href="/offers">Offers</Link>
+          <Link href="/refer">Refer and earn</Link>
+        </nav>
+        <nav aria-label="Help">
+          <h2>Help</h2>
+          <Link href="/guarantee">Snagzo Guarantee</Link>
+          <Link href="/grades">How pricing works</Link>
+          <Link href="/about">Where the pieces come from</Link>
+          <Link href="/policies/shipping">Shipping</Link>
+          <Link href="/policies/returns">Returns</Link>
+          <Link href="/policies/grievance">Complaints</Link>
+          <Link href="/policies/privacy">Privacy</Link>
+          <Link href="/policies/terms">Terms</Link>
+        </nav>
+      </div>
+      <div className="foot-legal">
+        {(site.legalName || site.address) && (
+          <p>{site.legalName}{site.legalName && site.address ? ", " : ""}{site.address}{site.gstin ? `. GSTIN ${site.gstin}` : ""}</p>
+        )}
+        {g && <p>Grievance officer: {g.name}, {g.role}. {g.phone}. {g.email}</p>}
+        <p>Snagzo is not affiliated with any brand named here. Brand names only say what a piece is.</p>
+      </div>
+    </footer>
+  );
+}

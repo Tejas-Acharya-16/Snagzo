@@ -1,0 +1,5 @@
+[
+  { "name": "Test buyer A", "city": "Bengaluru", "piece": "Test piece: jeans", "text": "Placeholder review used only by the test build, to check the layout. Not a real review.", "date": "2026-12-01", "rating": 5, "consented": true },
+  { "name": "Test buyer B", "city": "Mysuru", "piece": "Test piece: shirt", "text": "Second placeholder for the test build. A longer line, so the cards can be checked with text of different lengths.", "date": "2026-12-02", "rating": 4, "consented": true },
+  { "name": "Test buyer C", "city": "Bengaluru", "piece": "Test piece: T-shirt", "text": "Third placeholder, with no rating.", "date": "2026-12-03", "consented": true }
+]

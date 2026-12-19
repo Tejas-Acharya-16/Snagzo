@@ -1,0 +1,92 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { inr } from "@/lib/pricing";
+import type { CartQuote } from "@/lib/cart";
+import { offers } from "@/config/offers";
+import { site } from "@/config/site";
+import { PriceSummary } from "./PriceSummary";
+import { DELIVERY_SUMMARY } from "@/lib/delivery";
+import { ReviewForm } from "./ReviewForm";
+
+type PublicOrder = {
+  id: string; status: string; payment: "prepaid" | "cod"; firstName: string; city: string; createdAt: string; referral: string | null;
+  items: { id: string; brand: string; title: string; size: string; price: number; image: string; fix?: { jobs: string[]; price: number } | null }[]; quote: CartQuote;
+};
+
+const STATUS: Record<string, { h: string; p: string }> = {
+  paid: { h: "Order confirmed", p: `Payment received. ${DELIVERY_SUMMARY}. We send you the tracking link by SMS or WhatsApp.` },
+  cod_placed: { h: "Order placed", p: `Pay in cash when it arrives. ${DELIVERY_SUMMARY}.` },
+  pending_payment: { h: "Waiting for payment", p: "We have not received the payment yet. If money was taken, it will show here in a few minutes." },
+  failed: { h: "Payment did not go through", p: "No money was taken. Your pieces were released. You can try again from the shop." },
+  cancelled: { h: "Order cancelled", p: "This order was cancelled. Any payment is refunded to the original method." },
+  needs_refund: { h: "Payment will be refunded", p: "Your payment reached us after another buyer got this piece, so we could not keep it for you. Your money is refunded to the way you paid. Write to us with this order number if it does not arrive." },
+};
+
+export function OrderView() {
+  const id = useSearchParams().get("id") ?? "";
+  const [order, setOrder] = useState<PublicOrder | null>(null);
+  const [missing, setMissing] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!/^SZ[A-Z0-9x]{8,20}$/i.test(id)) { setMissing(true); return; }
+    fetch(`/api/order/${encodeURIComponent(id)}`).then(async (r) => {
+      if (!r.ok) return setMissing(true);
+      setOrder((await r.json()) as PublicOrder);
+    }).catch(() => setMissing(true));
+  }, [id]);
+
+  if (missing) return <div className="empty"><h2>We could not find that order.</h2><p>Check the link, or write to us with your order number.</p><Link className="btn" href="/">Back to the shop</Link></div>;
+  if (!order) return <p className="muted">Loading your order…</p>;
+
+  const s = STATUS[order.status] ?? STATUS.pending_payment!;
+  const shareUrl = order.referral ? `${site.url}/?ref=${order.referral}` : "";
+  const shareText = order.referral
+    ? `I shop original brands at up to 90% off on Snagzo. Use my code ${order.referral} for ₹${offers.referral.friendDiscount} off your first order: ${shareUrl}`
+    : "";
+
+  return (
+    <div className="order">
+      <div className="order-head">
+        <p className="order-id">Order {order.id}</p>
+        <h2>{s.h}, {order.firstName}</h2>
+        <p>{s.p}</p>
+      </div>
+      <ul className="co-items">
+        {order.items.map((it) => (
+          <li key={it.id}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={it.image} alt="" width={56} height={67} />
+            <span>{it.brand} {it.title}<small>Size {it.size}{it.fix ? `. Fix: ${it.fix.jobs.join(", ").toLowerCase()} (+${inr(it.fix.price)})` : ""}</small></span>
+            <strong>{inr(it.price)}</strong>
+          </li>
+        ))}
+      </ul>
+      <PriceSummary q={order.quote} />
+      {order.items.some((it) => it.fix) && <p className="fix-order-note">We fix your pieces first and send you a photo of each one before it ships.</p>}
+      <p className="muted small">Delivering to {order.city}. Keep this page or the order number for any question.</p>
+
+      {(order.status === "paid" || order.status === "cod_placed") && (
+        <ReviewForm orderId={order.id} firstName={order.firstName} items={order.items} />
+      )}
+
+      {order.referral && offers.referral.active && (
+        <section className="refer-card" aria-labelledby="ref-h">
+          <h2 id="ref-h">Share and earn ₹{offers.referral.referrerReward}</h2>
+          <p>Friends get ₹{offers.referral.friendDiscount} off their first order with your code. You get ₹{offers.referral.referrerReward} once their order is delivered.</p>
+          <p className="ref-code">{order.referral}</p>
+          <div className="actions">
+            <button type="button" className="btn btn-dark" onClick={() => { navigator.clipboard?.writeText(shareText).then(() => setCopied(true)).catch(() => {}); }}>
+              {copied ? "Copied" : "Copy message"}
+            </button>
+            <a className="btn btn-ghost" href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
+          </div>
+          <p className="muted small"><Link href="/refer">How refer and earn works</Link></p>
+        </section>
+      )}
+    </div>
+  );
+}

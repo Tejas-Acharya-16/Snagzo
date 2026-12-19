@@ -1,0 +1,93 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { imageUrl, type Product } from "@/lib/products";
+import { photoName } from "@/lib/photos";
+import { FlawMarks } from "./FlawMarks";
+import { FlawWhere, compareText, flawMm } from "./FlawScale";
+import { Spin360 } from "./Spin360";
+
+/**
+ * Phone: swipe through the photos, one at a time. Laptop: photos in a grid.
+ * Photo 1 is the clean piece. Flaw close-ups come after it, with a red ring
+ * around each flaw that the buyer can switch off to see the flaw unmarked.
+ */
+export function ProductGallery({ p }: { p: Product }) {
+  const track = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+  const [marks, setMarks] = useState(true);
+
+  function onScroll() {
+    const el = track.current;
+    if (!el || el.clientWidth === 0) return;
+    setIndex(Math.round(el.scrollLeft / el.clientWidth));
+  }
+
+  function go(i: number) {
+    track.current?.scrollTo({ left: i * track.current.clientWidth, behavior: "smooth" });
+  }
+
+  const flawsOn = (i: number) => p.defects.filter((d) => d.image === i);
+
+  return (
+    <div className="gallery">
+      <div className="gallery-track" ref={track} onScroll={onScroll} tabIndex={0} aria-label={`Photos of ${p.title}. Swipe for more.`}>
+        {p.images.map((f, i) => {
+          const flaws = flawsOn(i);
+          const isFlaw = flaws.length > 0;
+          return (
+            <figure key={f} className={`gallery-slide${i === index ? " active" : ""}${isFlaw ? " is-flaw" : ""}`}>
+              {i === 0 && p.spin ? (
+                <Spin360 cover={imageUrl(p, f)} frames={p.spin.map((x) => imageUrl(p, x))} alt={`${p.brand} ${p.title}: front`} width={960} height={Math.round(960 * p.aspect)} />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={imageUrl(p, f)}
+                  alt={isFlaw ? `${p.title}: close-up of the flaw. ${flaws.map((d) => d.note).join(" ")}` : `${p.title}: ${photoName(p, i).toLowerCase()}`}
+                  width={960}
+                  height={Math.round(960 * p.aspect)}
+                  loading={i === 0 ? "eager" : "lazy"}
+                  decoding="async"
+                />
+              )}
+              {isFlaw && marks && <FlawMarks marks={flaws} aspect={p.aspect} grade={p.grade} numbered={flaws.length > 1} />}
+              {isFlaw && (
+                <>
+                  <span className="flaw-tag">Close-up, with a ruler</span>
+                  {flaws[0]?.at && (
+                    <span className="where-inset">
+                      <FlawWhere p={p} at={flaws[0].at} size="md" />
+                      <span className="where-cap">Where it is</span>
+                    </span>
+                  )}
+                  <button type="button" className="marks-toggle" aria-pressed={!marks} onClick={() => setMarks(!marks)}>
+                    {marks ? "Hide mark" : "Show mark"}
+                  </button>
+                </>
+              )}
+              {isFlaw && (() => {
+                const mm = flawMm(flaws[0]!.note);
+                return mm ? <span className="real-size">Shown much bigger than real. Real size {mm < 10 ? `${mm} mm` : `${+(mm / 10).toFixed(1)} cm`}: {compareText(mm).toLowerCase()}.</span> : null;
+              })()}
+              <figcaption className="sr-only">{photoName(p, i)}</figcaption>
+            </figure>
+          );
+        })}
+      </div>
+      {p.images.length > 1 && (
+        <div className="gallery-dots" role="group" aria-label="Choose a photo">
+          {p.images.map((f, i) => (
+            <button
+              key={f}
+              type="button"
+              className={flawsOn(i).length ? "dot-flaw" : undefined}
+              aria-label={`Photo ${i + 1}: ${photoName(p, i)}`}
+              aria-current={i === index ? "true" : undefined}
+              onClick={() => go(i)}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

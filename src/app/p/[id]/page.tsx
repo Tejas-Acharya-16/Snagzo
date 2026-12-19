@@ -1,0 +1,172 @@
+import type { Metadata } from "next";
+import { ldJson, pageMeta, productJsonLd, productSnippet } from "@/lib/seo";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ProductGallery } from "@/components/ProductGallery";
+import { ProductCard } from "@/components/ProductCard";
+import { FlawBox } from "@/components/FlawBox";
+import { ReserveButton } from "@/components/ReserveButton";
+import { StickyBuy } from "@/components/StickyBuy";
+import { ReviewsBand } from "@/components/Reviews";
+import { TrustRow } from "@/components/TrustRow";
+import { DeliveryCheck } from "@/components/DeliveryCheck";
+import { DELIVERY_SUMMARY } from "@/lib/delivery";
+import { GuaranteeBadge } from "@/components/GuaranteeBadge";
+import { inr } from "@/lib/pricing";
+import { CATEGORY_LABEL, allProducts, brandSlug, forGender, getProduct, gradeLabel, imageUrl, offOf, priceOf, savingOf, type Gender } from "@/lib/products";
+import { site } from "@/config/site";
+import { askLink } from "@/lib/whatsapp";
+
+type Params = { id: string };
+
+export function generateStaticParams(): Params[] {
+  return allProducts(site.showSamples).map((p) => ({ id: p.id }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
+  const { id } = await params;
+  const p = getProduct(id);
+  if (!p) return { title: "Piece not found" };
+  return pageMeta({
+    title: `${p.brand} ${p.title}, size ${p.size}`,
+    description: productSnippet(p),
+    path: `/p/${p.id}`,
+    robots: p.sample ? { index: false, follow: false } : undefined,
+    image: p.images[0] ? { url: imageUrl(p, p.images[0]), width: 600, height: Math.round(600 * p.aspect), alt: `${p.brand} ${p.title}, size ${p.size}` } : undefined,
+  });
+}
+
+const LABELS: Record<string, string> = {
+  chest: "Chest", bust: "Bust", length: "Length", shoulder: "Shoulder", sleeve: "Sleeve", waist: "Waist", hip: "Hip", rise: "Rise", inseam: "Inseam", thigh: "Thigh", width: "Width",
+};
+
+const FOR: Record<string, string> = { men: "Men", women: "Women", unisex: "Men and women" };
+
+export default async function ProductPage({ params }: { params: Promise<Params> }) {
+  const { id } = await params;
+  const p = getProduct(id);
+  if (!p || (p.sample && !site.showSamples)) notFound();
+
+  const section: Gender = p.fit === "women" ? "women" : "men";
+  const more = allProducts(site.showSamples)
+    .filter((q) => q.id !== p.id && q.status === "available" && forGender(q, section))
+    .sort((a, b) => Number(b.category === p.category) - Number(a.category === p.category))
+    .slice(0, 4);
+  const ask = !p.sample && p.status !== "sold" ? askLink(p) : null;
+
+  const ld = productJsonLd(p);
+
+  return (
+    <>
+    <div className="wrap page">
+      {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />}
+      <nav className="crumb" aria-label="Breadcrumb">
+        <Link href={`/${section}`}>{section === "men" ? "Men" : "Women"}</Link>
+        <span aria-hidden="true"> / </span>
+        <Link href={`/${section}?cat=${p.category}`}>{CATEGORY_LABEL[p.category]}</Link>
+      </nav>
+
+      <div className="pdp">
+        <ProductGallery p={p} />
+
+        <div className="pdp-info">
+          <p className="pdp-brand">
+            <Link href={`/shop?brand=${brandSlug(p.brand)}`}>{p.brand}</Link>
+            <span className="orig-chip">Original brand</span>
+          </p>
+          <h1>{p.title}</h1>
+          {p.sample && <p className="sample-note">Sample listing. Not for sale.</p>}
+
+          <div className="price-block">
+            <p className="price-row">
+              <span className="price-now">{inr(priceOf(p))}</span>
+              <s>{inr(p.mrp)}</s>
+              <span className="off">{offOf(p)}% off</span>
+            </p>
+            <p className="saving">You save {inr(savingOf(p))} on the price printed on the tag.</p>
+            {/* From 1 Jan 2027 a shown discount must come with the lowest price of the past 30 days.
+                Snagzo prices are set once and never change, so it is the same price. */}
+            <p className="price-low">Lowest price on Snagzo in the last 30 days: {inr(priceOf(p))}</p>
+          </div>
+
+          <div className="size-row">
+            <span className="size-label">Size</span>
+            <span className="size-chip" aria-label={`Size ${p.size}, the only one`}>{p.size}</span>
+            <span className="muted">Only this one piece. <a href="#size-h">See measurements</a></span>
+          </div>
+
+          <FlawBox p={p} />
+
+          <div className="buy">
+            <ReserveButton p={p} />
+            {ask && <a href={ask} className="btn btn-ghost btn-wide" target="_blank" rel="noopener noreferrer">Ask about this piece on WhatsApp</a>}
+          </div>
+          {p.status !== "sold" && <DeliveryCheck productId={p.id} />}
+
+          <GuaranteeBadge />
+
+          <TrustRow sample={p.sample} />
+
+          <div className="acc">
+            <details open>
+              <summary><h2 id="size-h">Size and measurements</h2></summary>
+              <p className="muted">Laid flat, in cm and inches. Compare with a piece you own.</p>
+              <table className="measure">
+                <tbody>
+                  <tr><th scope="row">Size on the tag</th><td>{p.size}</td></tr>
+                  {Object.entries(p.measurements).map(([k, v]) => (
+                    <tr key={k}><th scope="row">{LABELS[k] ?? k}</th><td>{v} cm <span className="muted">({(v / 2.54).toFixed(1)} in)</span></td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
+            <details>
+              <summary><h2>Product details</h2></summary>
+              <ul className="plain">
+                <li>Brand: {p.brand}</li>
+                <li>For: {FOR[p.fit]}</li>
+                {p.material && <li>Fabric: {p.material}</li>}
+                {p.origin && <li>Country of origin: {p.origin}</li>}
+                <li>Price on the tag (MRP): {inr(p.mrp)}</li>
+                <li>Quality: made by {p.brand}, with the brand&apos;s own fabric, stitching and fit. Unworn.</li>
+                <li>Checked by hand by Snagzo: seams, stitches, buttons and zips. Sold as photographed, with the flaw shown.</li>
+              </ul>
+              {p.labelPhoto ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className="label-photo" src={imageUrl(p, p.labelPhoto)} alt={`Brand label of ${p.brand} ${p.title}`} width={600} height={750} loading="lazy" />
+              ) : (
+                <p className="muted">Real pieces show the brand label. Samples do not.</p>
+              )}
+              {p.note && !p.sample && <p>{p.note}</p>}
+            </details>
+            <details>
+              <summary><h2>Delivery and returns</h2></summary>
+              <ul className="plain">
+                <li>Delivery: {DELIVERY_SUMMARY}.</li>
+                <li>Shipping {inr(site.shipping.flat)}, free above {inr(site.shipping.freeAbove)}.</li>
+                <li>{site.returns.summary}</li>
+              </ul>
+              <p><Link href="/policies/returns">Full returns policy</Link></p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      {more.length > 0 && (
+        <section className="band" aria-labelledby="more-h">
+          <div className="band-head">
+            <h2 id="more-h">More for {section}</h2>
+            <Link href={`/${section}`} className="text-link">See all</Link>
+          </div>
+          <div className="grid">{more.map((q) => <ProductCard key={q.id} p={q} />)}</div>
+        </section>
+      )}
+
+    </div>
+    <ReviewsBand compact />
+    {/* room for the sticky buy bar on phones */}
+    <div className="has-buybar" aria-hidden="true" />
+    <StickyBuy p={p} />
+    </>
+  );
+}

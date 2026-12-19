@@ -1,0 +1,153 @@
+import { test, expect, type Page } from "@playwright/test";
+
+// Test build: ordering open, demo payments (no money), memory store. Each test uses different pieces,
+// because a piece bought in one test stays sold for the life of the test server.
+const BAG = "snagzo:bag:v1";
+const ADDR = { name: "Asha Rao", phone: "9876543210", line1: "12, 4th Cross, Jayanagar", city: "Bengaluru", pincode: "560041" };
+
+async function add(page: Page, id: string) {
+  await page.goto(`/p/${id}`);
+  await page.locator(".buy").getByRole("button", { name: "Add to bag" }).click();
+  await expect(page.locator(".buy").getByRole("link", { name: /In your bag/ })).toBeVisible();
+}
+
+async function fillAddress(page: Page, phone = ADDR.phone) {
+  await page.getByLabel("Full name").fill(ADDR.name);
+  await page.getByLabel("Mobile number").fill(phone);
+  await page.getByLabel("Pincode").fill(ADDR.pincode);
+  await page.getByLabel("House, building, street").fill(ADDR.line1);
+  await page.getByLabel("City").fill(ADDR.city);
+}
+
+test("buy now, pay online (test payment), see the order and a referral code", async ({ page }) => {
+  await page.goto("/p/smp-jeans-indigo-34");
+  await page.locator(".buy").getByRole("button", { name: "Buy now" }).click();
+  await expect(page).toHaveURL(/\/checkout$/);
+  await fillAddress(page, "9000000011");
+  const pay = page.getByRole("button", { name: /^Pay ₹/ });
+  await expect(pay).toBeEnabled();
+  await pay.click();
+  await page.getByRole("button", { name: /\(test\)/ }).click();
+  await expect(page).toHaveURL(/\/order\?id=SZ/);
+  await expect(page.getByRole("heading", { name: /Order confirmed, Asha/ })).toBeVisible();
+  await expect(page.locator(".ref-code")).toHaveText(/^R-[A-Z2-9]{6}$/);
+  await expect(page.getByRole("link", { name: /^Bag/ })).not.toContainText(/\d/);
+  // the piece is now sold everywhere
+  await page.goto("/p/smp-jeans-indigo-34");
+  await expect(page.locator(".buy").getByRole("button", { name: "Sold out" })).toBeDisabled();
+});
+
+test("after buying, the buyer rates the piece from the order page; it waits for a check", async ({ page }) => {
+  await page.goto("/p/smp-overshirt-olive");
+  await page.locator(".buy").getByRole("button", { name: "Buy now" }).click();
+  await fillAddress(page, "9000000077");
+  await page.getByRole("button", { name: /^Pay ₹/ }).click();
+  await page.getByRole("button", { name: /\(test\)/ }).click();
+  await expect(page).toHaveURL(/\/order\?id=SZ/);
+  const card = page.locator(".review-card");
+  await expect(card.getByRole("heading", { name: "Rate your piece" })).toBeVisible();
+  // the consent box starts unticked
+  await expect(card.getByLabel("Show my name and review on Snagzo")).not.toBeChecked();
+  await card.getByLabel("4 stars").check({ force: true });
+  await expect(card.locator("label.on")).toHaveCount(4);
+  await card.getByLabel("Your review").fill("Fits well. The loose thread was tiny and they fixed it.");
+  await card.getByLabel("Last 4 digits of your phone number").fill("1111");
+  await card.getByLabel("Show my name and review on Snagzo").check();
+  await card.getByRole("button", { name: "Send review" }).click();
+  await expect(card.getByRole("alert")).toContainText("don't match");
+  await card.getByLabel("Last 4 digits of your phone number").fill("0077");
+  await card.getByRole("button", { name: "Send review" }).click();
+  await expect(page.getByRole("status")).toContainText("after a quick check");
+  // a second review of the same piece is refused by the server
+  const id = new URL(page.url()).searchParams.get("id");
+  const again = await page.request.post("/api/review", {
+    data: { orderId: id, phoneLast4: "0077", pieceId: "smp-overshirt-olive", name: "Asha", rating: 5, text: "Trying to post twice here.", consent: true },
+  });
+  expect(again.status()).toBe(409);
+});
+
+test("buy 3 gets the extra discount, coupon applies, totals match the server", async ({ page }) => {
+  for (const id of ["smp-shirt-sky", "smp-jeans-ice", "smp-dress-navy"]) await add(page, id);
+  await page.goto("/bag");
+  await expect(page.locator(".bag-sum")).toContainText("Buy any 3, get 10% extra off");
+  await page.getByRole("link", { name: "Checkout" }).click();
+  await fillAddress(page, "9000000022");
+  await page.getByRole("button", { name: /WELCOME100/ }).click();
+  await expect(page.locator(".ok-msg")).toContainText("applied");
+  await expect(page.locator(".co-side .sum")).toContainText("₹100 off your first order");
+  await expect(page.locator(".co-side .sum")).toContainText("Buy any 3");
+});
+
+test("cash on delivery shows its fee before ordering and places the order", async ({ page }) => {
+  await add(page, "smp-joggers-black");
+  await page.goto("/checkout");
+  await fillAddress(page, "9000000033");
+  await page.getByText("Cash on delivery", { exact: true }).click();
+  await expect(page.locator(".co-side .sum")).toContainText("Cash on delivery fee");
+  await page.getByRole("button", { name: /Place order, pay ₹[\d,]+ on delivery/ }).click();
+  await expect(page.getByRole("heading", { name: /Order placed, Asha/ })).toBeVisible();
+});
+
+test("a chosen fix is added to the bag and the checkout total", async ({ page }) => {
+  await page.goto("/p/smp-top-blush");
+  await page.locator(".fix-opt").getByRole("checkbox").check();
+  await page.locator(".buy").getByRole("button", { name: "Add to bag" }).click();
+  await page.goto("/bag");
+  await expect(page.locator(".bag-sum")).toContainText("Fix before shipping (1 piece)");
+  await expect(page.locator(".bag-sum")).toContainText("₹29");
+  await page.getByRole("link", { name: "Checkout" }).click();
+  await expect(page.locator(".co-side .sum")).toContainText("Fix before shipping (1 piece)");
+  await expect(page.locator(".co-side")).toContainText("We send you a photo of each fixed piece");
+});
+
+test("wrong pincode and phone are caught with clear messages", async ({ page }) => {
+  await add(page, "smp-top-blush");
+  await page.goto("/checkout");
+  await fillAddress(page, "12345");
+  await page.getByRole("button", { name: /^Pay ₹/ }).click();
+  await expect(page.locator(".form-err")).toBeVisible();
+  await page.getByLabel("Mobile number").fill("9000000044");
+  await page.getByLabel("Pincode").fill("110001");
+  await page.getByRole("button", { name: /^Pay ₹/ }).click();
+  await expect(page.getByText(/We deliver in Karnataka for now/).first()).toBeVisible();
+});
+
+test("a tampered bag cannot buy a sold piece or a fake one", async ({ page, request }) => {
+  await page.goto("/");
+  await page.evaluate((k) => localStorage.setItem(k, JSON.stringify(["smp-tee-ink", "x", 5, null, "<img src=x onerror=alert(1)>", "smp-tee-grey"])), BAG);
+  await page.goto("/bag");
+  await expect(page.locator(".bag-list li")).toHaveCount(1);
+  const r = await request.post("/api/checkout", {
+    headers: { "Content-Type": "application/json" },
+    data: { ids: ["smp-tee-ink"], code: "", payment: "prepaid", address: { ...ADDR, email: "", line2: "", state: "Karnataka" } },
+  });
+  expect(r.status()).toBe(409);
+});
+
+test("the server ignores prices sent by the browser", async ({ request }) => {
+  const r = await request.post("/api/quote", { headers: { "Content-Type": "application/json" }, data: { ids: ["smp-tee-grey"], price: 1, total: 1, payment: "prepaid" } });
+  const body = await r.json();
+  expect(body.quote.itemsTotal).toBeGreaterThan(100);
+});
+
+test("forged payment confirmation is refused", async ({ request }) => {
+  const r = await request.post("/api/payment/verify", { headers: { "Content-Type": "application/json" }, data: { orderId: "SZABCDEFGH12345678", razorpay_payment_id: "pay_x", razorpay_signature: "00" } });
+  expect(r.status()).toBe(404);
+  const w = await request.post("/api/webhooks/razorpay", { headers: { "Content-Type": "application/json", "x-razorpay-signature": "00" }, data: { event: "payment.captured" } });
+  expect(w.status()).toBe(401);
+});
+
+test("corrupt storage does not break the bag", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate((k) => localStorage.setItem(k, "{{{ not json"), BAG);
+  await page.goto("/bag");
+  await expect(page.getByRole("heading", { name: "Your bag is empty." })).toBeVisible();
+});
+
+test("a friend's referral link fills the code at checkout", async ({ page }) => {
+  await page.goto("/?ref=R-ABCDEF");
+  await page.waitForFunction(() => localStorage.getItem("snagzo:ref:v1") === "R-ABCDEF");
+  await add(page, "smp-jeans-indigo");
+  await page.goto("/checkout");
+  await expect(page.getByLabel("Coupon or referral code")).toHaveValue("R-ABCDEF");
+});

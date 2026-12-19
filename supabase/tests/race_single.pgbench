@@ -1,0 +1,4 @@
+-- 8 connections, 100 pieces, 300 tries each: many buyers want the same piece at the same moment.
+\set piece random(1, 100)
+\set who random(1, 1000000000)
+insert into attempts select 'p' || :piece, 'b' || :who, (hold_pieces(array['p' || :piece], 'b' || :who, 15) = '{}');

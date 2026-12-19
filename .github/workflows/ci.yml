@@ -1,0 +1,61 @@
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # types, unit tests, catalogue rules, both builds, browser tests (uses the runner's Google Chrome)
+      - run: npm run check
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+
+  # No keys or passwords in the code or its history (gitleaks, free for personal accounts).
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Database tests on a real Postgres 16: late payments, all-or-nothing holds, 8 connections racing for the same
+  # pieces, the order-event hash chain, idempotency keys and sealed customer details.
+  # Written here but not yet run on GitHub: if the apt line needs a different package name, fix it on the first run.
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client-16 postgresql-contrib || sudo apt-get install -y postgresql-client postgresql-contrib
+      - run: supabase/tests/run.sh
+        env:
+          PGHOST: localhost
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: postgres

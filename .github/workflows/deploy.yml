@@ -1,0 +1,49 @@
+name: deploy
+
+# Deploys to Cloudflare Workers only when the owner starts it AND approves it.
+# One-time setup on GitHub (free for public repos):
+#   1. Settings > Environments > New environment "production" > Required reviewers: the owner.
+#   2. In that environment add secrets CLOUDFLARE_API_TOKEN (template "Edit Cloudflare Workers") and CLOUDFLARE_ACCOUNT_ID.
+# App secrets (Razorpay, Supabase, PII keys) stay in Cloudflare, never in GitHub.
+on:
+  workflow_dispatch:
+    inputs:
+      note:
+        description: What is in this release
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The same gate as every pull request, so a deploy can never skip it.
+      - run: npm run typecheck && npm test && npm run validate
+      - name: Stamp the version shown by /api/health
+        run: sed -i "s/\"SNAGZO_VERSION\": \"dev\"/\"SNAGZO_VERSION\": \"${GITHUB_SHA::7}\"/" wrangler.jsonc
+      - run: npm run cf:deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Check the live site answers
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS https://snagzo.in/api/health | grep -q "\"version\":\"${GITHUB_SHA::7}\""; then echo "live"; exit 0; fi
+            sleep 10
+          done
+          echo "The new version did not answer on /api/health. Run the rollback workflow." && exit 1
+      - run: echo "Deployed ${GITHUB_SHA::7}: ${{ inputs.note }}" >> "$GITHUB_STEP_SUMMARY"

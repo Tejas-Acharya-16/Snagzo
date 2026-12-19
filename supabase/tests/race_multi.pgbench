@@ -1,0 +1,9 @@
+-- Baskets of 3 pieces taken in random order by 8 connections at once. Locks taken in a bad order would deadlock here.
+\set a random(101, 130)
+\set b random(101, 130)
+\set c random(101, 130)
+\set who random(1, 1000000000)
+insert into attempts
+  select 'p' || x, 'm' || :who, won from (select hold_pieces(array['p' || :a, 'p' || :b, 'p' || :c], 'm' || :who, 15) = '{}' as won) r,
+  lateral unnest(array[:a, :b, :c]) as x
+  group by x, won;

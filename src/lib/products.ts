@@ -1,0 +1,122 @@
+import { z } from "zod";
+import raw from "@/data/products.json";
+import { GRADES, GRADE_ORDER, offInRange, offShown, priceFor, type Grade } from "./pricing";
+
+const Defect = z.object({
+  /** position on the image, 0 to 100 (percent from the left / top) */
+  x: z.number().min(0).max(100),
+  y: z.number().min(0).max(100),
+  /** which image the pin sits on (0 = first image) */
+  image: z.number().int().min(0).default(0),
+  /** one plain sentence: what it is and where, with a size in mm or cm */
+  note: z.string().min(8).max(160),
+  /** inside: on the inner side, not seen when worn (inner seam, lining, inside a hem). outside: on the face of the fabric */
+  side: z.enum(["inside", "outside"]).default("outside"),
+  /** size of the red marker ring, in percent of the picture width; leave out to size it by grade */
+  r: z.number().min(2).max(40).optional(),
+  /** where the flaw is on photo 1 (the whole piece), in percent, so buyers see how small it is on the garment */
+  at: z.object({ x: z.number().min(0).max(100), y: z.number().min(0).max(100) }).optional(),
+  /** a paid fix Snagzo can do before dispatch (see src/config/fixes.ts); null when it cannot be fixed */
+  fix: z.enum(["thread", "snag", "stitch", "button", "darn", "clean"]).nullable().default(null),
+});
+
+export const CATEGORIES = ["shirt", "tee", "top", "kurta", "dress", "jeans", "trousers", "joggers", "skirt", "jacket", "hoodie", "other"] as const;
+export type Category = (typeof CATEGORIES)[number];
+
+export const CATEGORY_LABEL: Record<Category, string> = {
+  shirt: "Shirts", tee: "T-shirts", top: "Tops", kurta: "Kurtas", dress: "Dresses", jeans: "Jeans",
+  trousers: "Trousers", joggers: "Joggers", skirt: "Skirts", jacket: "Jackets", hoodie: "Hoodies", other: "More",
+};
+
+export const ProductSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]{3,32}$/),
+  sample: z.boolean(),
+  title: z.string().min(3).max(80),
+  brand: z.string().min(1).max(40),
+  category: z.enum(CATEGORIES),
+  /** who it is for: decides whether it shows under Men, Women or both */
+  fit: z.enum(["men", "women", "unisex"]),
+  size: z.string().min(1).max(12),
+  /** flat measurements in cm; keys vary by category */
+  measurements: z.record(z.string(), z.number().positive()),
+  material: z.string().max(60).nullable(),
+  /** country of origin as printed on the label; must be shown for garments sold online (Legal Metrology) */
+  origin: z.string().max(40).nullable().default(null),
+  /** price printed on the original tag, in rupees */
+  mrp: z.number().int().positive(),
+  grade: z.enum(["small", "medium", "large"]),
+  /** percent off the tag price, chosen by the owner inside the grade's range */
+  off: z.number().int(),
+  defects: z.array(Defect).min(1),
+  /** file names inside /public/products/<id>/ (or /public/sample for samples) */
+  images: z.array(z.string()).min(1).max(8),
+  /**
+   * Optional 360° turn: photos taken every 360/n degrees as the piece turns (8 is plenty),
+   * starting from the front. Photo 1 (images[0]) stays the clean model photo; the frames load
+   * only after the page has loaded, or when the buyer opens the 360° view.
+   */
+  spin: z.array(z.string()).min(4).max(24).nullable().default(null),
+  /** height / width of the images, one value for the set */
+  aspect: z.number().min(0.6).max(2),
+  /** photo of the brand label; required for real (non-sample) pieces */
+  labelPhoto: z.string().nullable(),
+  status: z.enum(["available", "reserved", "sold"]),
+  addedAt: z.string(),
+  note: z.string().max(300).nullable(),
+}).refine((p) => offInRange(p.grade, p.off), {
+  message: "off must be inside the grade's range (small 70-80, medium 75-80, large 80-90)",
+  path: ["off"],
+});
+
+export type Product = z.infer<typeof ProductSchema>;
+export type Defect = z.infer<typeof Defect>;
+
+const parsed = z.array(ProductSchema).parse(raw);
+
+export function imageUrl(p: Product, file: string): string {
+  return p.sample ? `/sample/${file}` : `/products/${p.id}/${file}`;
+}
+
+export function priceOf(p: Product): number {
+  return priceFor(p.mrp, p.off);
+}
+
+/** Discount shown to the buyer, from the real price, never rounded up. */
+export function offOf(p: Product): number {
+  return offShown(p.mrp, priceOf(p));
+}
+
+export function savingOf(p: Product): number {
+  return p.mrp - priceOf(p);
+}
+
+export type Gender = "men" | "women";
+
+/** "Levi's" -> "levis", "U.S. Polo Assn." -> "us-polo-assn" */
+export function brandSlug(brand: string): string {
+  return brand.toLowerCase().replace(/['’.]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
+/** Unisex pieces show in both sections. */
+export function forGender(p: Product, g: Gender): boolean {
+  return p.fit === g || p.fit === "unisex";
+}
+
+export function gradeLabel(p: Product): string {
+  return GRADES[p.grade].label;
+}
+
+export function allProducts(includeSamples = true): Product[] {
+  return parsed
+    .filter((p) => includeSamples || !p.sample)
+    .slice()
+    .sort((a, b) => b.addedAt.localeCompare(a.addedAt));
+}
+
+export function getProduct(id: string): Product | undefined {
+  return parsed.find((p) => p.id === id);
+}
+
+export function gradeIndex(g: Grade): number {
+  return GRADE_ORDER.indexOf(g);
+}

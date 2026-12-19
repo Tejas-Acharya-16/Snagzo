@@ -1,0 +1,36 @@
+name: rollback
+
+# Puts the previous Worker version back in seconds (Cloudflare keeps recent versions).
+# Leave the version empty for "the one before the current"; find ids with `npx wrangler deployments list`.
+# Database migrations are not rolled back: they are written to be safe for the previous version too.
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: Why are we rolling back?
+        required: true
+      version:
+        description: Version id to go back to (optional)
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx wrangler rollback ${{ inputs.version }} --message "${REASON}" --yes
+        env:
+          REASON: ${{ inputs.reason }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - run: echo "Rolled back by ${{ github.actor }}. Reason recorded with the rollback in Cloudflare." >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,53 @@
+import type { Metadata, Viewport } from "next";
+import { preload } from "react-dom";
+import "./fonts.css";
+import "./globals.css";
+import { BagProvider } from "@/lib/useBag";
+import { Footer, Header, TopBar } from "@/components/Chrome";
+import { RefCapture } from "@/components/RefCapture";
+import { SupportChat } from "@/components/SupportChat";
+import { BottomNav } from "@/components/BottomNav";
+import { previewMode, site } from "@/config/site";
+import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
+  title: { default: SITE_TITLE, template: "%s | Snagzo" },
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: site.url,
+    siteName: "Snagzo",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Snagzo" }],
+    locale: "en_IN",
+    type: "website",
+  },
+  twitter: { card: "summary_large_image" },
+};
+
+export const viewport: Viewport = { themeColor: "#0D100E", width: "device-width", initialScale: 1 };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  preload("/fonts/archivo-latin.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
+  preload("/fonts/instrument-latin.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
+  return (
+    <html lang="en-IN">
+      <body>
+        <a className="skip" href="#main">Skip to content</a>
+        {previewMode && (
+          <p className="preview-bar">Preview of the Snagzo website: sample pieces. Nothing is for sale and payments are off.</p>
+        )}
+        <BagProvider>
+          <TopBar />
+          <RefCapture />
+          <Header />
+          <main id="main">{children}</main>
+          <Footer />
+          <SupportChat />
+          <BottomNav />
+        </BagProvider>
+      </body>
+    </html>
+  );
+}
