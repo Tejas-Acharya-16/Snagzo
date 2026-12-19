@@ -9,7 +9,7 @@ RUN npm ci --no-audit --no-fund
 COPY ops-web/ ./
 RUN npm run build
 
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.10.2-eclipse-temurin-27 AS build
 WORKDIR /src
 COPY ops-service/pom.xml ./
 RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp dependency:go-offline
