@@ -2,7 +2,7 @@
 # Builds the back office as one image: the React app (ops-web) is compiled first and served by Spring Boot.
 # Build from the repository root:  docker build -f ops-service/Dockerfile -t snagzo-ops .
 
-FROM node:22-alpine AS web
+FROM node:25-alpine AS web
 WORKDIR /web
 COPY ops-web/package.json ops-web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
