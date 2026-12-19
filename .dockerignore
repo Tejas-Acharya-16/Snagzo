@@ -1,0 +1,15 @@
+**/node_modules
+**/.next
+**/.next-test
+**/.open-next
+**/.wrangler
+**/target
+**/dist
+**/coverage
+**/test-results
+**/playwright-report
+private
+.git
+.env
+.env.*
+*.zip

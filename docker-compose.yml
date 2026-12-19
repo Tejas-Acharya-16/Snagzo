@@ -1,0 +1,86 @@
+# Runs the back office (Spring Boot + React) with its own Postgres on your machine.
+#   cp deploy/.env.example .env   (then fill in the owner hash, see ops-service/README.md)
+#   docker compose up --build
+#   docker compose --profile observability up --build     # adds Prometheus and Grafana
+#   docker compose --profile demo up --build              # adds a month of made-up orders to click through
+# Local use only: ports are bound to 127.0.0.1.
+name: snagzo
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: snagzo
+      POSTGRES_USER: snagzo
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-snagzo-local-only}
+    volumes:
+      - ./deploy/db-init/init.sh:/docker-entrypoint-initdb.d/10-snagzo.sh:ro
+      - ./supabase/migrations:/migrations:ro
+      - db-data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U snagzo -d snagzo"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  ops:
+    build:
+      context: .
+      dockerfile: ops-service/Dockerfile
+    image: snagzo-ops:local
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/snagzo
+      DATABASE_USER: snagzo
+      DATABASE_PASSWORD: ${DB_PASSWORD:-snagzo-local-only}
+      OPS_COOKIE_SECURE: "false"
+      OPS_JWT_SECRET: ${OPS_JWT_SECRET:-}
+      OPS_OWNER_EMAIL: ${OPS_OWNER_EMAIL:?set OPS_OWNER_EMAIL in .env}
+      OPS_OWNER_PASSWORD_HASH: ${OPS_OWNER_PASSWORD_HASH:?set OPS_OWNER_PASSWORD_HASH in .env (bcrypt)}
+      PII_KEY: ${PII_KEY:-}
+      PII_HASH_KEY: ${PII_HASH_KEY:-}
+      SNAGZO_AI_PROVIDER: ${SNAGZO_AI_PROVIDER:-none}
+      SNAGZO_AI_KEY: ${SNAGZO_AI_KEY:-not-set}
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:8081:8081"
+
+  demo-data:
+    image: postgres:16-alpine
+    profiles: [demo]
+    depends_on:
+      ops:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${DB_PASSWORD:-snagzo-local-only}
+    volumes:
+      - ./deploy/demo/seed.sql:/seed.sql:ro
+    command: ["psql", "-h", "db", "-U", "snagzo", "-d", "snagzo", "-v", "ON_ERROR_STOP=1", "-q", "-f", "/seed.sql"]
+    restart: "no"
+
+  prometheus:
+    image: prom/prometheus:v3.4.1
+    profiles: [observability]
+    volumes:
+      - ./deploy/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "127.0.0.1:9090:9090"
+
+  grafana:
+    image: grafana/grafana:12.0.2
+    profiles: [observability]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./deploy/observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "127.0.0.1:3001:3000"
+
+volumes:
+  db-data:

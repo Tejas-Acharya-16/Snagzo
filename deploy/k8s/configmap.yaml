@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: snagzo-ops
+data:
+  OPS_COOKIE_SECURE: "true"
+  OPS_OWNER_NAME: "Owner"
+  SNAGZO_AI_PROVIDER: "none"
+  SNAGZO_AI_MODEL: "gemini-2.5-flash"
+  DATABASE_POOL_SIZE: "5"
+  LOGGING_STRUCTURED_FORMAT_CONSOLE: "ecs"

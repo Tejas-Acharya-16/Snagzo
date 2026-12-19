@@ -1,0 +1,160 @@
+name: Back office
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - "ops-service/**"
+      - "ops-web/**"
+      - "supabase/migrations/**"
+      - "contracts/**"
+      - "deploy/**"
+      - "docker-compose.yml"
+      - ".github/workflows/java-ci.yml"
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish the image to GitHub Packages"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: back-office-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ops-service:
+    name: Spring Boot (build, unit and integration tests, coverage)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ops-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Build and test (Testcontainers starts a real Postgres)
+        run: mvn -B -ntp verify
+      - name: Coverage summary
+        if: always()
+        run: |
+          if [ -f target/site/jacoco/jacoco.csv ]; then
+            awk -F, 'NR>1 {m+=$8; c+=$9} END {if (m+c>0) printf "Line coverage: %.1f%%\n", 100*c/(m+c)}' target/site/jacoco/jacoco.csv | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ops-service-reports
+          path: |
+            ops-service/target/site/jacoco/
+            ops-service/target/surefire-reports/
+          retention-days: 7
+
+  ops-web:
+    name: React + Redux (types, lint, tests, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ops-web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ops-web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+
+  manifests:
+    name: Kubernetes manifests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render and validate against the Kubernetes schemas
+        run: |
+          kubectl kustomize deploy/k8s > rendered.yaml
+          docker run --rm -v "$PWD:/w" ghcr.io/yannh/kubeconform:v0.7.0 -strict -summary -kubernetes-version 1.31.0 /w/rendered.yaml
+
+  smoke:
+    name: Docker image + compose smoke test
+    needs: [ops-service, ops-web]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write a throwaway .env
+        run: |
+          pip install --quiet bcrypt
+          hash=$(python3 -c "import bcrypt; print(bcrypt.hashpw(b'smoke test password', bcrypt.gensalt(10)).decode())")
+          {
+            echo "OPS_OWNER_EMAIL=ci@snagzo.test"
+            echo "OPS_OWNER_PASSWORD_HASH='$hash'"
+            echo "OPS_JWT_SECRET=$(openssl rand -base64 32)"
+          } > .env
+      - name: Start the stack
+        run: docker compose up -d --build --wait --wait-timeout 240
+      - name: Sign in and call the API
+        run: |
+          token=$(curl -fsS -X POST http://127.0.0.1:8080/api/auth/login -H 'content-type: application/json' \
+            -d '{"email":"ci@snagzo.test","password":"smoke test password"}' | jq -r .accessToken)
+          test -n "$token" && test "$token" != null
+          curl -fsS http://127.0.0.1:8080/api/dashboard -H "authorization: Bearer $token" | jq -e '.queue.toPack == 0'
+          curl -fsS http://127.0.0.1:8080/api/orders -H "authorization: Bearer $token" | jq -e '.total == 0'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/orders)" = 401
+          curl -fsS http://127.0.0.1:8080/ | grep -q '<div id="root">'
+          curl -fsS http://127.0.0.1:8081/actuator/prometheus | grep -q snagzo_events_lag
+          curl -fsS http://127.0.0.1:8081/actuator/health/readiness | jq -e '.status == "UP"'
+      - name: Load the demo data and wait for the event consumer to count it
+        run: |
+          docker compose --profile demo run --rm demo-data
+          token=$(curl -fsS -X POST http://127.0.0.1:8080/api/auth/login -H 'content-type: application/json' \
+            -d '{"email":"ci@snagzo.test","password":"smoke test password"}' | jq -r .accessToken)
+          for i in $(seq 1 30); do
+            orders=$(curl -fsS http://127.0.0.1:8080/api/dashboard -H "authorization: Bearer $token" | jq '.last30.orders')
+            [ "$orders" -gt 0 ] && break
+            sleep 3
+          done
+          echo "Orders counted from the event log: $orders" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$orders" -gt 0 ]
+          curl -fsS "http://127.0.0.1:8080/api/orders/SZDEMO0001" -H "authorization: Bearer $token" | jq -e '.history.intact == true'
+      - name: Logs
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop
+        if: always()
+        run: docker compose down -v
+
+  publish:
+    name: Publish image
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    needs: [smoke, manifests]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: name
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/snagzo-ops" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ops-service/Dockerfile
+          push: true
+          tags: |
+            ${{ steps.name.outputs.image }}:${{ github.sha }}
+            ${{ steps.name.outputs.image }}:latest

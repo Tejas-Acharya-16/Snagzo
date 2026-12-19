@@ -1,0 +1,11 @@
+{
+  "note": "AES-256-GCM sealing of customer details. Format: <first 8 hex of sha256(key)>.<base64url(iv | tag | ciphertext)>; AAD is the context.",
+  "key": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
+  "hashKey": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk=",
+  "ivHex": "000102030405060708090a0b",
+  "context": "order:SZVECTOR0001",
+  "plaintext": "{\"name\":\"Asha Rao\",\"phone\":\"9876543210\",\"email\":\"\",\"line1\":\"12, 4th Cross, Jayanagar\",\"line2\":\"\",\"city\":\"Bengaluru\",\"state\":\"Karnataka\",\"pincode\":\"560041\"}",
+  "sealed": "4bb06f8e.AAECAwQFBgcICQoLdNS32tOOdjGyKCsKCfTK-WOjhxFwbPtzVfOW9IN4PpuOHpqsaAoYX3PsWZi371oz61t10Kb_E9HWgK7XNZuXCdYScFu4vIrzQG2OrpHyN-95O2uc2SF341sZh_ZQ9krsyzWqrGQRBY_Jtx0kdg8wY5vSd3Z6UTxr-mk2aQNuDfLpe0Wz_Z0ghQ4jfZeifZVuLbt_u1DeLyje3Zu9GNpgErGkqqF5U2BdiCwi",
+  "phone": "98765 43210",
+  "phoneHash": "39fa9f87a0b0f6bd4da0f3a2e44876ee907680505166e20b04d2c912f009c979"
+}

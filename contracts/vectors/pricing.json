@@ -1,0 +1,619 @@
+{
+  "note": "Price rounds DOWN to end in 9 so the buyer always gets at least the stated discount.",
+  "grades": {
+    "small": {
+      "min": 70,
+      "max": 80
+    },
+    "medium": {
+      "min": 75,
+      "max": 80
+    },
+    "large": {
+      "min": 80,
+      "max": 90
+    }
+  },
+  "cases": [
+    {
+      "mrp": 499,
+      "off": 70,
+      "price": 149,
+      "offShown": 70
+    },
+    {
+      "mrp": 499,
+      "off": 72,
+      "price": 139,
+      "offShown": 72
+    },
+    {
+      "mrp": 499,
+      "off": 75,
+      "price": 119,
+      "offShown": 76
+    },
+    {
+      "mrp": 499,
+      "off": 77,
+      "price": 109,
+      "offShown": 78
+    },
+    {
+      "mrp": 499,
+      "off": 78,
+      "price": 109,
+      "offShown": 78
+    },
+    {
+      "mrp": 499,
+      "off": 80,
+      "price": 99,
+      "offShown": 80
+    },
+    {
+      "mrp": 499,
+      "off": 83,
+      "price": 79,
+      "offShown": 84
+    },
+    {
+      "mrp": 499,
+      "off": 85,
+      "price": 69,
+      "offShown": 86
+    },
+    {
+      "mrp": 499,
+      "off": 88,
+      "price": 59,
+      "offShown": 88
+    },
+    {
+      "mrp": 499,
+      "off": 90,
+      "price": 49,
+      "offShown": 90
+    },
+    {
+      "mrp": 999,
+      "off": 70,
+      "price": 299,
+      "offShown": 70
+    },
+    {
+      "mrp": 999,
+      "off": 72,
+      "price": 279,
+      "offShown": 72
+    },
+    {
+      "mrp": 999,
+      "off": 75,
+      "price": 249,
+      "offShown": 75
+    },
+    {
+      "mrp": 999,
+      "off": 77,
+      "price": 229,
+      "offShown": 77
+    },
+    {
+      "mrp": 999,
+      "off": 78,
+      "price": 219,
+      "offShown": 78
+    },
+    {
+      "mrp": 999,
+      "off": 80,
+      "price": 199,
+      "offShown": 80
+    },
+    {
+      "mrp": 999,
+      "off": 83,
+      "price": 169,
+      "offShown": 83
+    },
+    {
+      "mrp": 999,
+      "off": 85,
+      "price": 149,
+      "offShown": 85
+    },
+    {
+      "mrp": 999,
+      "off": 88,
+      "price": 119,
+      "offShown": 88
+    },
+    {
+      "mrp": 999,
+      "off": 90,
+      "price": 99,
+      "offShown": 90
+    },
+    {
+      "mrp": 1299,
+      "off": 70,
+      "price": 389,
+      "offShown": 70
+    },
+    {
+      "mrp": 1299,
+      "off": 72,
+      "price": 359,
+      "offShown": 72
+    },
+    {
+      "mrp": 1299,
+      "off": 75,
+      "price": 319,
+      "offShown": 75
+    },
+    {
+      "mrp": 1299,
+      "off": 77,
+      "price": 289,
+      "offShown": 77
+    },
+    {
+      "mrp": 1299,
+      "off": 78,
+      "price": 279,
+      "offShown": 78
+    },
+    {
+      "mrp": 1299,
+      "off": 80,
+      "price": 259,
+      "offShown": 80
+    },
+    {
+      "mrp": 1299,
+      "off": 83,
+      "price": 219,
+      "offShown": 83
+    },
+    {
+      "mrp": 1299,
+      "off": 85,
+      "price": 189,
+      "offShown": 85
+    },
+    {
+      "mrp": 1299,
+      "off": 88,
+      "price": 149,
+      "offShown": 88
+    },
+    {
+      "mrp": 1299,
+      "off": 90,
+      "price": 129,
+      "offShown": 90
+    },
+    {
+      "mrp": 1999,
+      "off": 70,
+      "price": 599,
+      "offShown": 70
+    },
+    {
+      "mrp": 1999,
+      "off": 72,
+      "price": 559,
+      "offShown": 72
+    },
+    {
+      "mrp": 1999,
+      "off": 75,
+      "price": 499,
+      "offShown": 75
+    },
+    {
+      "mrp": 1999,
+      "off": 77,
+      "price": 459,
+      "offShown": 77
+    },
+    {
+      "mrp": 1999,
+      "off": 78,
+      "price": 439,
+      "offShown": 78
+    },
+    {
+      "mrp": 1999,
+      "off": 80,
+      "price": 399,
+      "offShown": 80
+    },
+    {
+      "mrp": 1999,
+      "off": 83,
+      "price": 339,
+      "offShown": 83
+    },
+    {
+      "mrp": 1999,
+      "off": 85,
+      "price": 299,
+      "offShown": 85
+    },
+    {
+      "mrp": 1999,
+      "off": 88,
+      "price": 239,
+      "offShown": 88
+    },
+    {
+      "mrp": 1999,
+      "off": 90,
+      "price": 199,
+      "offShown": 90
+    },
+    {
+      "mrp": 2499,
+      "off": 70,
+      "price": 749,
+      "offShown": 70
+    },
+    {
+      "mrp": 2499,
+      "off": 72,
+      "price": 699,
+      "offShown": 72
+    },
+    {
+      "mrp": 2499,
+      "off": 75,
+      "price": 619,
+      "offShown": 75
+    },
+    {
+      "mrp": 2499,
+      "off": 77,
+      "price": 569,
+      "offShown": 77
+    },
+    {
+      "mrp": 2499,
+      "off": 78,
+      "price": 549,
+      "offShown": 78
+    },
+    {
+      "mrp": 2499,
+      "off": 80,
+      "price": 499,
+      "offShown": 80
+    },
+    {
+      "mrp": 2499,
+      "off": 83,
+      "price": 419,
+      "offShown": 83
+    },
+    {
+      "mrp": 2499,
+      "off": 85,
+      "price": 369,
+      "offShown": 85
+    },
+    {
+      "mrp": 2499,
+      "off": 88,
+      "price": 299,
+      "offShown": 88
+    },
+    {
+      "mrp": 2499,
+      "off": 90,
+      "price": 249,
+      "offShown": 90
+    },
+    {
+      "mrp": 2999,
+      "off": 70,
+      "price": 899,
+      "offShown": 70
+    },
+    {
+      "mrp": 2999,
+      "off": 72,
+      "price": 839,
+      "offShown": 72
+    },
+    {
+      "mrp": 2999,
+      "off": 75,
+      "price": 749,
+      "offShown": 75
+    },
+    {
+      "mrp": 2999,
+      "off": 77,
+      "price": 689,
+      "offShown": 77
+    },
+    {
+      "mrp": 2999,
+      "off": 78,
+      "price": 659,
+      "offShown": 78
+    },
+    {
+      "mrp": 2999,
+      "off": 80,
+      "price": 599,
+      "offShown": 80
+    },
+    {
+      "mrp": 2999,
+      "off": 83,
+      "price": 509,
+      "offShown": 83
+    },
+    {
+      "mrp": 2999,
+      "off": 85,
+      "price": 449,
+      "offShown": 85
+    },
+    {
+      "mrp": 2999,
+      "off": 88,
+      "price": 359,
+      "offShown": 88
+    },
+    {
+      "mrp": 2999,
+      "off": 90,
+      "price": 299,
+      "offShown": 90
+    },
+    {
+      "mrp": 3499,
+      "off": 70,
+      "price": 1049,
+      "offShown": 70
+    },
+    {
+      "mrp": 3499,
+      "off": 72,
+      "price": 979,
+      "offShown": 72
+    },
+    {
+      "mrp": 3499,
+      "off": 75,
+      "price": 869,
+      "offShown": 75
+    },
+    {
+      "mrp": 3499,
+      "off": 77,
+      "price": 799,
+      "offShown": 77
+    },
+    {
+      "mrp": 3499,
+      "off": 78,
+      "price": 769,
+      "offShown": 78
+    },
+    {
+      "mrp": 3499,
+      "off": 80,
+      "price": 699,
+      "offShown": 80
+    },
+    {
+      "mrp": 3499,
+      "off": 83,
+      "price": 589,
+      "offShown": 83
+    },
+    {
+      "mrp": 3499,
+      "off": 85,
+      "price": 519,
+      "offShown": 85
+    },
+    {
+      "mrp": 3499,
+      "off": 88,
+      "price": 419,
+      "offShown": 88
+    },
+    {
+      "mrp": 3499,
+      "off": 90,
+      "price": 349,
+      "offShown": 90
+    },
+    {
+      "mrp": 4999,
+      "off": 70,
+      "price": 1499,
+      "offShown": 70
+    },
+    {
+      "mrp": 4999,
+      "off": 72,
+      "price": 1399,
+      "offShown": 72
+    },
+    {
+      "mrp": 4999,
+      "off": 75,
+      "price": 1249,
+      "offShown": 75
+    },
+    {
+      "mrp": 4999,
+      "off": 77,
+      "price": 1149,
+      "offShown": 77
+    },
+    {
+      "mrp": 4999,
+      "off": 78,
+      "price": 1099,
+      "offShown": 78
+    },
+    {
+      "mrp": 4999,
+      "off": 80,
+      "price": 999,
+      "offShown": 80
+    },
+    {
+      "mrp": 4999,
+      "off": 83,
+      "price": 849,
+      "offShown": 83
+    },
+    {
+      "mrp": 4999,
+      "off": 85,
+      "price": 749,
+      "offShown": 85
+    },
+    {
+      "mrp": 4999,
+      "off": 88,
+      "price": 599,
+      "offShown": 88
+    },
+    {
+      "mrp": 4999,
+      "off": 90,
+      "price": 499,
+      "offShown": 90
+    },
+    {
+      "mrp": 7999,
+      "off": 70,
+      "price": 2399,
+      "offShown": 70
+    },
+    {
+      "mrp": 7999,
+      "off": 72,
+      "price": 2239,
+      "offShown": 72
+    },
+    {
+      "mrp": 7999,
+      "off": 75,
+      "price": 1999,
+      "offShown": 75
+    },
+    {
+      "mrp": 7999,
+      "off": 77,
+      "price": 1839,
+      "offShown": 77
+    },
+    {
+      "mrp": 7999,
+      "off": 78,
+      "price": 1759,
+      "offShown": 78
+    },
+    {
+      "mrp": 7999,
+      "off": 80,
+      "price": 1599,
+      "offShown": 80
+    },
+    {
+      "mrp": 7999,
+      "off": 83,
+      "price": 1359,
+      "offShown": 83
+    },
+    {
+      "mrp": 7999,
+      "off": 85,
+      "price": 1199,
+      "offShown": 85
+    },
+    {
+      "mrp": 7999,
+      "off": 88,
+      "price": 959,
+      "offShown": 88
+    },
+    {
+      "mrp": 7999,
+      "off": 90,
+      "price": 799,
+      "offShown": 90
+    },
+    {
+      "mrp": 12999,
+      "off": 70,
+      "price": 3899,
+      "offShown": 70
+    },
+    {
+      "mrp": 12999,
+      "off": 72,
+      "price": 3639,
+      "offShown": 72
+    },
+    {
+      "mrp": 12999,
+      "off": 75,
+      "price": 3249,
+      "offShown": 75
+    },
+    {
+      "mrp": 12999,
+      "off": 77,
+      "price": 2989,
+      "offShown": 77
+    },
+    {
+      "mrp": 12999,
+      "off": 78,
+      "price": 2859,
+      "offShown": 78
+    },
+    {
+      "mrp": 12999,
+      "off": 80,
+      "price": 2599,
+      "offShown": 80
+    },
+    {
+      "mrp": 12999,
+      "off": 83,
+      "price": 2209,
+      "offShown": 83
+    },
+    {
+      "mrp": 12999,
+      "off": 85,
+      "price": 1949,
+      "offShown": 85
+    },
+    {
+      "mrp": 12999,
+      "off": 88,
+      "price": 1559,
+      "offShown": 88
+    },
+    {
+      "mrp": 12999,
+      "off": 90,
+      "price": 1299,
+      "offShown": 90
+    }
+  ]
+}

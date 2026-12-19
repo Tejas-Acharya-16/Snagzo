@@ -1,0 +1,17 @@
+# kubectl apply -k deploy/k8s   (after creating the secret, see secret.example.yaml)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: snagzo
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+  - hpa.yaml
+  - pdb.yaml
+  - networkpolicy.yaml
+images:
+  - name: snagzo-ops
+    newName: ghcr.io/tejas-acharya-16/snagzo-ops
+    newTag: latest

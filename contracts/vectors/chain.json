@@ -1,0 +1,12 @@
+{
+  "note": "SHA-256 order-event hash: prev|orderId|seq|type|status|jsonb text|epoch microseconds. Same vector as supabase/tests/05_events.sql.",
+  "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+  "orderId": "SZTEST",
+  "seq": 1,
+  "type": "order.created",
+  "status": "pending_payment",
+  "dataText": "{\"from\": null, \"total\": 1299, \"pieces\": [\"a\"], \"payment\": \"cod\"}",
+  "createdAt": "2026-12-19T10:00:00.123456+00:00",
+  "epochMicros": "1797674400123456",
+  "hash": "be12b4e900783912c6783b1aa911755f53b5c3b5c05795732bc0f7ce174ade8a"
+}

@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import type { Store } from "./store";
+import { PLACED_STATUSES, type Store } from "./store";
 
 /**
  * A review sent from the order page. Only the buyer of a confirmed order can send one, one per piece.
@@ -25,7 +25,7 @@ export type ReviewInput = z.infer<typeof ReviewIn>;
 export type ReviewResult = { ok: true } | { ok: false; status: number; error: string };
 
 /** A buyer can review once the order is confirmed; the owner checks delivery before approving. */
-const REVIEWABLE = new Set(["paid", "cod_placed"]);
+const REVIEWABLE = PLACED_STATUSES;
 
 export async function submitReview(store: Store, input: ReviewInput, now = new Date()): Promise<ReviewResult> {
   const o = await store.getOrder(input.orderId);

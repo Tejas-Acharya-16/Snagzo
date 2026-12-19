@@ -28,7 +28,8 @@
     "reviews:pull": "node scripts/pull-reviews.mjs",
     "orders": "tsx scripts/orders.ts",
     "load-test": "node scripts/load-test.mjs",
-    "openapi": "tsx --conditions=react-server scripts/openapi.ts"
+    "openapi": "tsx --conditions=react-server scripts/openapi.ts",
+    "contracts": "tsx --conditions=react-server scripts/contract-vectors.ts"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.21.0",

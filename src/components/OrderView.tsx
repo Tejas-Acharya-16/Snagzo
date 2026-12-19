@@ -13,6 +13,7 @@ import { ReviewForm } from "./ReviewForm";
 
 type PublicOrder = {
   id: string; status: string; payment: "prepaid" | "cod"; firstName: string; city: string; createdAt: string; referral: string | null;
+  shipment?: { courier: string; trackingNumber: string } | null;
   items: { id: string; brand: string; title: string; size: string; price: number; image: string; fix?: { jobs: string[]; price: number } | null }[]; quote: CartQuote;
 };
 
@@ -23,7 +24,13 @@ const STATUS: Record<string, { h: string; p: string }> = {
   failed: { h: "Payment did not go through", p: "No money was taken. Your pieces were released. You can try again from the shop." },
   cancelled: { h: "Order cancelled", p: "This order was cancelled. Any payment is refunded to the original method." },
   needs_refund: { h: "Payment will be refunded", p: "Your payment reached us after another buyer got this piece, so we could not keep it for you. Your money is refunded to the way you paid. Write to us with this order number if it does not arrive." },
+  packed: { h: "Order packed", p: "Your pieces are checked and packed. We send the tracking details when the courier picks them up." },
+  shipped: { h: "On the way", p: "Your order is with the courier. Track it with the number below." },
+  delivered: { h: "Delivered", p: "Your order was delivered. Tell other buyers how the piece and its flaw really look by writing a review below." },
+  refunded: { h: "Refund sent", p: "We sent your refund to the way you paid. Banks usually show it within a few working days." },
 };
+
+const PLACED = new Set(["paid", "cod_placed", "packed", "shipped", "delivered"]);
 
 export function OrderView() {
   const id = useSearchParams().get("id") ?? "";
@@ -54,6 +61,9 @@ export function OrderView() {
         <p className="order-id">Order {order.id}</p>
         <h2>{s.h}, {order.firstName}</h2>
         <p>{s.p}</p>
+        {order.shipment ? (
+          <p className="order-track">Courier: {order.shipment.courier}. Tracking number: <strong>{order.shipment.trackingNumber}</strong></p>
+        ) : null}
       </div>
       <ul className="co-items">
         {order.items.map((it) => (
@@ -69,7 +79,7 @@ export function OrderView() {
       {order.items.some((it) => it.fix) && <p className="fix-order-note">We fix your pieces first and send you a photo of each one before it ships.</p>}
       <p className="muted small">Delivering to {order.city}. Keep this page or the order number for any question.</p>
 
-      {(order.status === "paid" || order.status === "cod_placed") && (
+      {PLACED.has(order.status) && (
         <ReviewForm orderId={order.id} firstName={order.firstName} items={order.items} />
       )}
 

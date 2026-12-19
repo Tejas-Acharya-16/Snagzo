@@ -9,8 +9,20 @@ import type { StoredEvent } from "@/lib/events/types";
 import { breakers, isRetryable, retry, UpstreamError } from "./resilience";
 import { open, phoneHash, piiKeys, seal, type PiiKeys } from "./pii";
 
-/** needs_refund: money arrived for a piece that another order already owns. The owner refunds it by hand. */
-export type OrderStatus = "pending_payment" | "paid" | "cod_placed" | "failed" | "cancelled" | "needs_refund";
+/**
+ * needs_refund: money arrived for a piece that another order already owns. The owner refunds it by hand.
+ * packed, shipped, delivered and refunded are set by the back office (ops-service), see migration 006.
+ */
+export type OrderStatus =
+  | "pending_payment" | "paid" | "cod_placed" | "failed" | "cancelled" | "needs_refund"
+  | "packed" | "shipped" | "delivered" | "refunded";
+
+/** A real purchase: paid or placed for cash on delivery, at any step after that. */
+export const PLACED_STATUSES: ReadonlySet<OrderStatus> = new Set(["paid", "cod_placed", "packed", "shipped", "delivered"]);
+/** Steps an order reaches only after it was paid or placed, so a repeated payment report for it changes nothing. */
+const AFTER_PLACED: ReadonlySet<OrderStatus> = new Set(["packed", "shipped", "delivered"]);
+
+export type Shipment = { courier: string; trackingNumber: string };
 
 export type OrderItem = {
   id: string; brand: string; title: string; size: string; price: number; image: string;
@@ -61,6 +73,8 @@ export interface Store {
   referralOwner(code: string): Promise<string | null>;
   referralCodeFor(phone: string): Promise<string>;
   recordReferralUse(code: string, orderId: string, friendPhone: string): Promise<void>;
+  /** Courier and tracking number once the back office marks the order shipped; null before that. */
+  shipmentFor(orderId: string): Promise<Shipment | null>;
   /** Saves a review as pending. "duplicate" if this order already reviewed this piece. */
   addReview(r: NewReview): Promise<"ok" | "duplicate">;
   /** Idempotency keys: a retried checkout gets the first answer instead of placing a second order. */
@@ -91,6 +105,7 @@ export class MemoryStore implements Store, EventSource {
   referralUses = new Map<string, { code: string; friendPhone: string }>();
   /** "orderId:pieceId" -> the pending review */
   reviews = new Map<string, NewReview>();
+  shipments = new Map<string, Shipment>();
   events: StoredEvent[] = [];
   receipts = new Set<string>();
   idem = new Map<string, { route: string; hash: string; status: number | null; response: unknown; at: number }>();
@@ -151,7 +166,7 @@ export class MemoryStore implements Store, EventSource {
   async markPaid(id: string, paymentId: string): Promise<PayResult> {
     const o = this.orders.get(id);
     if (!o) return "missing";
-    if (o.status === "paid") return "already";
+    if (o.status === "paid" || (AFTER_PLACED.has(o.status) && o.payment === "prepaid")) return "already";
     if (o.status === "needs_refund") return "conflict";
     if (o.status !== "pending_payment" && o.status !== "failed") {
       o.paymentId ??= paymentId;
@@ -172,7 +187,7 @@ export class MemoryStore implements Store, EventSource {
   async markCodPlaced(id: string): Promise<PayResult> {
     const o = this.orders.get(id);
     if (!o) return "missing";
-    if (o.status === "cod_placed") return "already";
+    if (o.status === "cod_placed" || (AFTER_PLACED.has(o.status) && o.payment === "cod")) return "already";
     if (o.status !== "pending_payment") return "conflict";
     const t = this.now();
     const heldByAnother = o.items.some((it) => { const h = this.holds.get(it.id); return Boolean(h && h.until > t && h.orderId !== id); });
@@ -192,7 +207,16 @@ export class MemoryStore implements Store, EventSource {
     await this.releaseHolds(id);
   }
   async paidOrdersForPhone(phone: string) {
-    return [...this.orders.values()].filter((o) => o.phone === phone && (o.status === "paid" || o.status === "cod_placed")).length;
+    return [...this.orders.values()].filter((o) => o.phone === phone && PLACED_STATUSES.has(o.status)).length;
+  }
+  async shipmentFor(orderId: string) { return this.shipments.get(orderId) ?? null; }
+  /** Test mode only: what the back office does to an order (compare-and-set, like FulfilmentService). */
+  advance(id: string, from: OrderStatus, to: OrderStatus, shipment?: Shipment) {
+    const o = this.orders.get(id);
+    if (!o || o.status !== from) return false;
+    this.setStatus(o, to);
+    if (shipment) this.shipments.set(id, shipment);
+    return true;
   }
   async referralOwner(code: string) { return this.referrals.get(code) ?? null; }
   async referralCodeFor(phone: string) {
@@ -343,8 +367,18 @@ export class SupabaseStore implements Store {
   }
   async markFailed(id: string) { await this.rpc("mark_failed", { p_order: id }); }
   async paidOrdersForPhone(phone: string) {
-    const rows = await this.call<unknown[]>(`orders?${this.phoneFilter("phone", phone)}&status=in.(paid,cod_placed)&select=id&limit=1`);
+    const rows = await this.call<unknown[]>(`orders?${this.phoneFilter("phone", phone)}&status=in.(${[...PLACED_STATUSES].join(",")})&select=id&limit=1`);
     return rows.length;
+  }
+  async shipmentFor(orderId: string): Promise<Shipment | null> {
+    try {
+      const rows = await this.call<{ courier: string | null; tracking_number: string | null }[]>(
+        `ops_shipments?order_id=eq.${encodeURIComponent(orderId)}&select=courier,tracking_number&limit=1`);
+      const r = rows[0];
+      return r?.courier && r.tracking_number ? { courier: r.courier, trackingNumber: r.tracking_number } : null;
+    } catch {
+      return null; // the back office's table is not there yet, or the database is slow: the order page still works
+    }
   }
   async referralOwner(code: string) {
     const rows = await this.call<{ phone: string | null; phone_sealed?: string | null }[]>(`referral_codes?code=eq.${encodeURIComponent(code)}&select=*`);

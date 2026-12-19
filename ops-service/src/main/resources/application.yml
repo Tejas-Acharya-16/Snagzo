@@ -1,0 +1,106 @@
+# Snagzo ops-service. Every secret comes from an environment variable; see ops-service/README.md.
+spring:
+  application:
+    name: snagzo-ops
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/snagzo}
+    username: ${DATABASE_USER:postgres}
+    password: ${DATABASE_PASSWORD:postgres}
+    hikari:
+      maximum-pool-size: ${DATABASE_POOL_SIZE:5}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    # Only the ops_* tables are managed here; the storefront's tables come from supabase/migrations.
+    table: ops_schema_history
+    baseline-on-migrate: true
+    baseline-version: 0
+  jackson:
+    default-property-inclusion: non_null
+  ai:
+    model:
+      # "openai" turns the AI features on (any OpenAI-compatible endpoint; Gemini's free tier by default). "none" keeps them off.
+      chat: ${SNAGZO_AI_PROVIDER:none}
+      embedding: none
+      image: none
+      moderation: none
+      audio:
+        speech: none
+        transcription: none
+    openai:
+      api-key: ${SNAGZO_AI_KEY:not-set}
+      base-url: ${SNAGZO_AI_BASE_URL:https://generativelanguage.googleapis.com/v1beta/openai}
+      chat:
+        completions-path: /chat/completions
+        options:
+          model: ${SNAGZO_AI_MODEL:gemini-2.5-flash}
+          temperature: 0.2
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  error:
+    include-stacktrace: never
+    include-message: never
+
+management:
+  server:
+    port: ${MANAGEMENT_PORT:8081}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  metrics:
+    tags:
+      application: snagzo-ops
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      ai:
+        sliding-window-size: 10
+        minimum-number-of-calls: 4
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 60s
+        permitted-number-of-calls-in-half-open-state: 1
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+# JSON logs in production: set LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs (done in docker-compose and k8s).
+
+snagzo:
+  cookie-secure: ${OPS_COOKIE_SECURE:true}
+  jwt:
+    secret: ${OPS_JWT_SECRET:}
+    access-ttl: PT15M
+    refresh-ttl: P7D
+  owner:
+    email: ${OPS_OWNER_EMAIL:}
+    password-hash: ${OPS_OWNER_PASSWORD_HASH:}
+    name: ${OPS_OWNER_NAME:Owner}
+  pii:
+    key: ${PII_KEY:}
+    hash-key: ${PII_HASH_KEY:}
+    previous-key: ${PII_KEY_PREVIOUS:}
+  events:
+    poll-interval: PT5S
+    batch-size: 100
+    safety-seconds: 10

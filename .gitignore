@@ -20,3 +20,8 @@ preview-out/
 
 # Business notes: launch plans, decisions, legal, pricing and supply. Kept out of the public repo (owner, 19 Dec 2026).
 private/
+
+# Back office build output
+ops-service/target/
+ops-web/dist/
+coverage/
