@@ -2,6 +2,7 @@
 #   cp deploy/.env.example .env   (then fill in the owner hash, see ops-service/README.md)
 #   docker compose up --build
 #   docker compose --profile observability up --build     # adds Prometheus and Grafana
+#   docker compose --profile demo up --build              # adds a month of made-up orders to click through
 # Local use only: ports are bound to 127.0.0.1.
 name: snagzo
 
@@ -47,6 +48,19 @@ services:
     ports:
       - "127.0.0.1:8080:8080"
       - "127.0.0.1:8081:8081"
+
+  demo-data:
+    image: postgres:16-alpine
+    profiles: [demo]
+    depends_on:
+      ops:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${DB_PASSWORD:-snagzo-local-only}
+    volumes:
+      - ./deploy/demo/seed.sql:/seed.sql:ro
+    command: ["psql", "-h", "db", "-U", "snagzo", "-d", "snagzo", "-v", "ON_ERROR_STOP=1", "-q", "-f", "/seed.sql"]
+    restart: "no"
 
   prometheus:
     image: prom/prometheus:v3.4.1

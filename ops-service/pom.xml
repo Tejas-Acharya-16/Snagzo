@@ -18,6 +18,8 @@
   <description>Snagzo back office: fulfilment, order history, read models, reviews, referrals and AI listing help.</description>
 
   <properties>
+    <!-- 1.21.4+ speaks Docker API 1.44, which Docker Engine 29 (GitHub's runners) requires. -->
+    <testcontainers.version>1.21.4</testcontainers.version>
     <java.version>21</java.version>
     <spring-ai.version>1.0.0</spring-ai.version>
     <jjwt.version>0.12.6</jjwt.version>
