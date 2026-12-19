@@ -9,6 +9,10 @@ export const EVENT_TYPES = [
   "order.failed",
   "order.cancelled",
   "order.needs_refund",
+  "order.packed",
+  "order.shipped",
+  "order.delivered",
+  "order.refunded",
   "order.pending_payment",
 ] as const;
 

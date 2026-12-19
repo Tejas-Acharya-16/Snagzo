@@ -1,0 +1,36 @@
+# syntax=docker/dockerfile:1.7
+# Builds the back office as one image: the React app (ops-web) is compiled first and served by Spring Boot.
+# Build from the repository root:  docker build -f ops-service/Dockerfile -t snagzo-ops .
+
+FROM node:22-alpine AS web
+WORKDIR /web
+COPY ops-web/package.json ops-web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY ops-web/ ./
+RUN npm run build
+
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /src
+COPY ops-service/pom.xml ./
+RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp dependency:go-offline
+COPY ops-service/src ./src
+COPY --from=web /web/dist ./src/main/resources/static
+# Tests run in CI (they need Docker for Testcontainers and the repo's shared contract files).
+RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -DskipTests package \
+ && java -Djarmode=tools -jar target/ops-service.jar extract --layers --launcher --destination target/extracted
+
+FROM eclipse-temurin:21-jre-alpine
+RUN addgroup -S -g 10001 app && adduser -S -u 10001 -G app -H app
+WORKDIR /app
+# Layers ordered from least to most often changed, so a code change only rebuilds the last one.
+COPY --from=build /src/target/extracted/dependencies/ ./
+COPY --from=build /src/target/extracted/spring-boot-loader/ ./
+COPY --from=build /src/target/extracted/snapshot-dependencies/ ./
+COPY --from=build /src/target/extracted/application/ ./
+USER app
+EXPOSE 8080 8081
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError" \
+    LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs
+HEALTHCHECK --interval=15s --timeout=3s --start-period=40s --retries=5 \
+  CMD wget -qO- http://127.0.0.1:8081/actuator/health/readiness >/dev/null || exit 1
+ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]

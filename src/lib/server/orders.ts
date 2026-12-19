@@ -8,7 +8,7 @@ import { getProduct, imageUrl, priceOf, type Product } from "@/lib/products";
 import { BAG_MAX } from "@/lib/bag";
 import { fixFor } from "@/lib/fixes";
 import { createRazorpayOrder, paymentsLive, publicKeyId, verifyPaymentSignature } from "./razorpay";
-import { newOrderId, type Order, type PayResult, type Store } from "./store";
+import { newOrderId, PLACED_STATUSES, type Order, type PayResult, type Store } from "./store";
 import { kickPublisher } from "./events";
 
 export const HOLD_MINUTES = 15;
@@ -137,7 +137,7 @@ export async function placeOrder(store: Store, body: CheckoutIn): Promise<PlaceR
 export async function confirmPayment(store: Store, body: z.infer<typeof VerifyBody>): Promise<{ ok: true } | Fail> {
   const order = await store.getOrder(body.orderId);
   if (!order) return { ok: false, status: 404, error: "Order not found." };
-  if (order.status === "paid") return { ok: true };
+  if (order.status === "paid" || (PLACED_STATUSES.has(order.status) && order.payment === "prepaid")) return { ok: true };
   if (order.status === "needs_refund") return { ok: false, status: 409, error: REFUND_MESSAGE };
   if (order.status !== "pending_payment") return { ok: false, status: 409, error: "This order cannot be paid." };
 
@@ -184,9 +184,13 @@ async function afterPurchase(store: Store, order: Order) {
 export async function publicOrder(store: Store, id: string) {
   const o = await store.getOrder(id);
   if (!o) return null;
-  const referral = o.status === "paid" || o.status === "cod_placed" ? await store.referralCodeFor(o.phone) : null;
+  const placed = PLACED_STATUSES.has(o.status);
+  const [referral, shipment] = await Promise.all([
+    placed ? store.referralCodeFor(o.phone) : null,
+    o.status === "shipped" || o.status === "delivered" ? store.shipmentFor(o.id) : null,
+  ]);
   return {
     id: o.id, status: o.status, payment: o.payment, items: o.items, quote: o.quote,
-    firstName: o.address.name.split(" ")[0], city: o.address.city, createdAt: o.createdAt, referral,
+    firstName: o.address.name.split(" ")[0], city: o.address.city, createdAt: o.createdAt, referral, shipment,
   };
 }

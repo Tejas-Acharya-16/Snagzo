@@ -27,6 +27,10 @@ const STATUS: Record<OrderStatus, { label: string; text: string }> = {
   failed: { label: "Payment failed", text: "The payment did not go through, so the pieces were released. If money was taken from your account, it comes back to you automatically; write to us with your order number if it does not." },
   cancelled: { label: "Cancelled", text: "This order was cancelled. If you paid, the refund goes to the way you paid." },
   needs_refund: { label: "Refund due", text: "Your payment reached us after another buyer got this piece, so we could not keep it for you. Your money is refunded to the way you paid. Write to us with your order number if it does not arrive." },
+  packed: { label: "Packed", text: "Your order is packed and waits for the courier. You get the tracking details by SMS, WhatsApp or email when it leaves." },
+  shipped: { label: "On the way", text: "Your order is with the courier. The tracking details are on your order page and in the message we sent." },
+  delivered: { label: "Delivered", text: "Your order was delivered. If something is not as described, write to us with your order number within the return window on the returns page." },
+  refunded: { label: "Refunded", text: "We sent your refund to the way you paid. Banks usually show it within a few working days. Write to us with your order number if it does not arrive." },
 };
 
 export type TrackResult =

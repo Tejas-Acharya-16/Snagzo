@@ -32,8 +32,8 @@ const keyId = (k: Buffer) => createHash("sha256").update(k).digest("hex").slice(
  * Seals a value. `context` (for example "order:SZ...") is authenticated but not stored: a sealed blob copied
  * onto another row will not open there.
  */
-export function seal(value: unknown, context: string, keys: PiiKeys): string {
-  const iv = randomBytes(12);
+export function seal(value: unknown, context: string, keys: PiiKeys, iv: Buffer = randomBytes(12)): string {
+  if (iv.length !== 12) throw new Error("IV must be 12 bytes"); // a fixed IV is only for the cross-language test vector
   const c = createCipheriv("aes-256-gcm", keys.current, iv);
   c.setAAD(Buffer.from(context, "utf8"));
   const ct = Buffer.concat([c.update(JSON.stringify(value), "utf8"), c.final()]);
