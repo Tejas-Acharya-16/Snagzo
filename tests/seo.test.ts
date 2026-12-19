@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { dayRange, ldJson, pageMeta, productJsonLd, productSnippet, shippingDetails, SITE_DESCRIPTION, storeJsonLd } from "@/lib/seo";
 import { allProducts, getProduct, priceOf, type Product } from "@/lib/products";
 import { site } from "@/config/site";
@@ -55,6 +55,7 @@ describe("product structured data", () => {
   });
 
   it("writes the real-piece markup for claude-seo's validator (see docs/SEO.md)", () => {
+    mkdirSync("test-results", { recursive: true }); // absent on a fresh checkout (CI)
     writeFileSync("test-results/product-ld.json", JSON.stringify(productJsonLd(real), null, 2));
   });
 });
