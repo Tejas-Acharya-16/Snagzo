@@ -81,6 +81,27 @@ public class EventConsumer {
     return count;
   }
 
+  /**
+   * Reads until caught up or {@code maxBatches} batches are applied. Called when the owner opens the dashboard, so
+   * the numbers are current even on hosts that pause the background scheduler (Cloud Run scales to zero and only
+   * gives CPU while a request runs). Concurrent calls queue on the offset row; nothing is applied twice.
+   */
+  public int catchUp(int maxBatches) {
+    int total = 0;
+    try {
+      for (int i = 0; i < maxBatches; i++) {
+        int n = consumeBatch();
+        total += n;
+        if (n < cfg.batchSize()) {
+          break;
+        }
+      }
+    } catch (RuntimeException e) {
+      log.warn("catch-up stopped early, the scheduler will continue: {}", e.getMessage());
+    }
+    return total;
+  }
+
   public long position() {
     return jdbc.sql("select coalesce((select last_event_id from ops_consumer_offsets where consumer = :g), 0)")
         .param("g", GROUP).query(Long.class).single();

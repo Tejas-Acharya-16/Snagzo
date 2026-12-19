@@ -43,6 +43,17 @@ class EventConsumerIT extends PostgresIT {
   }
 
   @Test
+  void theDashboardCatchesUpOnItsOwnWhenTheSchedulerIsAsleep() throws Exception {
+    placeOrder("paid", "prepaid", 700);
+    placeOrder("cod_placed", "cod", 300);
+    assertThat(consumer.lag()).isGreaterThan(0); // the scheduler is set to wait an hour in tests
+    mvc.perform(get("/api/dashboard").header("Authorization", "Bearer " + ownerToken()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.today.orders").value(2))
+        .andExpect(jsonPath("$.eventLag").value(0));
+  }
+
+  @Test
   void neverCountsAnEventTwiceAcrossRestarts() {
     placeOrder("paid", "prepaid", 500);
     drain();
