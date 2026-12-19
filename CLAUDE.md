@@ -35,6 +35,13 @@ A storefront for one-of-a-kind branded clothes with a graded flaw. Next.js App R
 - Log any non-obvious choice in `private/docs/DECISIONS.md` (owner's copy) and, if it is technical, in `docs/SYSTEM_DESIGN.md`.
 - Owner decisions (prices, policies, shipping, story text) are drafts until the owner approves them. Mark them so.
 
+## Back office (ops-service, ops-web)
+- `ops-service/` is Spring Boot (Java 21). It owns only the `ops_*` tables (Flyway). Shop tables change only through `supabase/migrations`.
+- It changes an order only by moving its status along `FulfilmentAction`, with a compare-and-set. It never changes prices, items or payments.
+- The AI there drafts text only: the grade rule sets the discount range, and a person approves every review and listing.
+- Encryption, event hashes and pricing must match `contracts/vectors` in both languages (`npm run contracts` rewrites them; both test suites read them).
+- Checks: `cd ops-service && mvn verify` (needs Docker for Testcontainers), `cd ops-web && npm run check`, `docker compose --profile demo up --build`.
+
 ## Commands
 `npm run dev`, `npm run check`, `npm run validate`, `npm run launch-check`, `npm run photos -- <id> <files>`, `npm run spin -- <id> <photos in turn order>`.
 

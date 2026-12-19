@@ -66,7 +66,7 @@ Details and measurements in [`docs/SYSTEM_DESIGN.md`](docs/SYSTEM_DESIGN.md); AP
 
 **Tests and delivery**
 - Storefront: 185 unit tests, database tests, Playwright browser and accessibility tests.
-- Back office: JUnit, ArchUnit architecture rules, Testcontainers integration tests on Postgres 16 with the storefront's own migrations, a 70 percent coverage gate, and Vitest tests for the React app.
+- Back office: 53 JUnit tests including ArchUnit architecture rules and Testcontainers integration tests on Postgres 16 with the storefront's own migrations; line coverage 85 percent against a 70 percent gate; Vitest and Testing Library tests for the React app.
 - CI builds the Docker image, starts the whole stack with Compose, signs in and checks the API end to end. Deploys need an approval; rollback is one click.
 
 ## Run the back office in one command
