@@ -22,8 +22,15 @@ describe("sealing customer details", () => {
   it("will not open on another row, after tampering, or with the wrong key", () => {
     const s = seal(ADDR, "order:SZ1", keys);
     expect(() => open(s, "order:SZ2", keys)).toThrow();
-    const flipped = s.slice(0, -2) + (s.endsWith("A") ? "B" : "A") + s.slice(-1);
-    expect(() => open(flipped, "order:SZ1", keys)).toThrow();
+    // Flip one bit in the ciphertext and, separately, in the auth tag (layout: 12-byte IV, 16-byte tag, ciphertext).
+    const [id, body] = s.split(".") as [string, string];
+    const flip = (at: number) => {
+      const raw = Buffer.from(body, "base64url");
+      raw[at] = (raw[at] ?? 0) ^ 0x01;
+      return `${id}.${raw.toString("base64url")}`;
+    };
+    expect(() => open(flip(30), "order:SZ1", keys)).toThrow();
+    expect(() => open(flip(14), "order:SZ1", keys)).toThrow();
     expect(() => open(s, "order:SZ1", piiKeys({ PII_KEY: k(), PII_HASH_KEY: k() })!)).toThrow(/No key/);
   });
   it("still opens old values after a key rotation", () => {
