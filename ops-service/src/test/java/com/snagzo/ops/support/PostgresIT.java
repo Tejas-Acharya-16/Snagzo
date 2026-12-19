@@ -128,7 +128,7 @@ public abstract class PostgresIT {
    * Places an order the way the storefront does: inserted as pending payment with sealed contact details, then
    * moved to its status, so the trigger writes the same events production would.
    */
-  protected String placeOrder(String status, String payment, int total) throws Exception {
+  protected String placeOrder(String status, String payment, int total) {
     String id = "SZ" + UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase();
     String contact = """
         {"name":"Asha Rao","phone":"9876543210","email":"","line1":"12, 4th Cross, Jayanagar","line2":"","city":"Bengaluru","state":"Karnataka","pincode":"560041"}""";

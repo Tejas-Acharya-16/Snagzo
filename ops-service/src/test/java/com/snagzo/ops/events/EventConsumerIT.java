@@ -52,11 +52,4 @@ class EventConsumerIT extends PostgresIT {
     assertThat(jdbc.sql("select sum(orders) from ops_daily_sales").query(Long.class).single()).isEqualTo(1);
   }
 
-  private String placeOrder(String status, String payment, int total) {
-    try {
-      return super.placeOrder(status, payment, total);
-    } catch (Exception e) {
-      throw new IllegalStateException(e);
-    }
-  }
 }
