@@ -34,7 +34,9 @@ jobs:
       # The same gate as every pull request, so a deploy can never skip it.
       - run: npm run typecheck && npm test && npm run validate
       - name: Stamp the version shown by /api/health
-        run: sed -i "s/\"SNAGZO_VERSION\": \"dev\"/\"SNAGZO_VERSION\": \"${GITHUB_SHA::7}\"/" wrangler.jsonc
+        run: |
+          sed -i "s/\"SNAGZO_VERSION\": \"dev\"/\"SNAGZO_VERSION\": \"${GITHUB_SHA::7}\"/" wrangler.jsonc
+          grep -q "\"SNAGZO_VERSION\": \"${GITHUB_SHA::7}\"" wrangler.jsonc
       - run: npm run cf:deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -46,4 +48,6 @@ jobs:
             sleep 10
           done
           echo "The new version did not answer on /api/health. Run the rollback workflow." && exit 1
-      - run: echo "Deployed ${GITHUB_SHA::7}: ${{ inputs.note }}" >> "$GITHUB_STEP_SUMMARY"
+      - run: echo "Deployed ${GITHUB_SHA::7}. ${NOTE}" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          NOTE: ${{ inputs.note }}
