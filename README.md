@@ -141,7 +141,8 @@ seller details, reviewed policies, at least 8 real pieces with samples removed, 
 
 Free plans throughout (Cloudflare Workers, Queues and cron; Supabase).
 
-1. Supabase: create a project, then run `supabase/migrations/001` to `005` in the SQL editor, in number order.
+1. Supabase: create a project, then run `supabase/migrations/001` to `006` in the SQL editor, in number order. Skipping 006 breaks
+   payment marking once an order is packed, and the back office.
 2. Cloudflare: `npx wrangler login`, then create the queues once:
    `npx wrangler queues create snagzo-order-events` and `npx wrangler queues create snagzo-order-events-dlq`.
 3. Add secrets in Cloudflare (never in the repo): `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`,

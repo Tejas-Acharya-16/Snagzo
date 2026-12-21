@@ -23,7 +23,7 @@ console.log("  RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET, SU
 console.log("  ANTHROPIC_API_KEY (support chat; set a monthly spend limit first)");
 console.log("  PII_KEY and PII_HASH_KEY (customer details encrypted; keep copies in your password manager)");
 console.log("  the queues snagzo-order-events and snagzo-order-events-dlq (npx wrangler queues create ...)");
-console.log("  and the database set up from supabase/migrations/001 to 005, in number order. See 'Deploy your own copy' in README.md.\n");
+console.log("  and the database set up from supabase/migrations/001 to 006, in number order. See 'Deploy your own copy' in README.md.\n");
 if (missing.length) {
   console.log("NOT READY. Still to do:");
   for (const m of missing) console.log("  - " + m);
