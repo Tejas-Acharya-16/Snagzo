@@ -45,6 +45,21 @@ Then in the Cloudflare dashboard: Workers & Pages > snagzo > Settings > Domains 
 `PII_HASH_KEY`, and the Razorpay keys once the account is activated. The site stays in preview mode (samples,
 ordering closed) until real pieces and payments are ready, so it is safe to put online first.
 
+**Or deploy from the dashboard, with no API token to handle.** Cloudflare can build straight from this GitHub repo
+(Workers Builds, free: 3,000 build minutes a month). Workers & Pages > Create > Import a repository > pick
+`Snagzo` (this installs Cloudflare's GitHub app on the repo, which the owner approves). Settings:
+
+| Field | Value |
+|---|---|
+| Project name | `snagzo` (must match `name` in `wrangler.jsonc`) |
+| Build command | `npm run cf:build` |
+| Deploy command | `npx wrangler deploy` |
+| Production branch | `main` |
+
+Create the two queues first (Storage & Databases > Queues > Create: `snagzo-order-events` and
+`snagzo-order-events-dlq`), or the first deploy stops at the queue binding. After that every merge to `main`
+deploys. `next.config.mjs` refuses to build test mode when `WORKERS_CI` is set, so a test build can't go live.
+
 Later deploys: GitHub > Actions > deploy > Run workflow. It needs the repository secrets `CLOUDFLARE_API_TOKEN` and
 `CLOUDFLARE_ACCOUNT_ID`, which the owner adds under Settings > Secrets and variables > Actions.
 
