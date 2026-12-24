@@ -62,6 +62,9 @@ export default function Home() {
     const first = inCat[0];
     return first ? [{ c, label: CATEGORY_LABEL[c], p: first, from: Math.min(...inCat.map(priceOf)) }] : [];
   });
+  // on a computer the wall is 5 wide with the big tile taking 2 rows; the last tile fills what is left of its row
+  const small = Math.max(0, catTiles.length - 1);
+  const allSpan = small < 8 ? 4 - (small % 4) : 5 - ((small - 8) % 5);
   const referral = offers.referral;
   const offerTiles = [
     ...(festiveCoupon ? [{ key: "ny", big: festiveCoupon.kind === "percent" ? `${festiveCoupon.value}% extra` : `₹${festiveCoupon.value} off`, text: `New Year code ${festiveCoupon.code}, above ₹${festiveCoupon.minSubtotal.toLocaleString("en-IN")}`, href: "#ny-offer" }] : []),
@@ -82,6 +85,7 @@ export default function Home() {
 
       <section className="hero-band ny-hero">
         <Confetti className="ny-hero-confetti" />
+        <Confetti className="ny-hero-confetti cf-flip" />
         <div className="wrap hero3">
           <div className="hero3-copy">
             {festiveCoupon && (
@@ -177,6 +181,7 @@ export default function Home() {
       {catTiles.length > 1 && (
         <section className="ny-cats" aria-labelledby="cat-h">
           <Confetti className="ny-cats-confetti" />
+          <Confetti className="ny-cats-confetti cf-flip" />
           <div className="wrap">
             <p className="ny-cats-kicker">New Year party edit</p>
             <h2 id="cat-h">Shop the fit</h2>
@@ -192,7 +197,7 @@ export default function Home() {
                   </Link>
                 </li>
               ))}
-              <li className="ny-cat ny-cat-all">
+              <li className="ny-cat ny-cat-all" style={{ ["--all-span" as string]: allSpan }}>
                 <Link href="/shop"><strong>See every piece</strong><small>All brands, men and women</small></Link>
               </li>
             </ul>
