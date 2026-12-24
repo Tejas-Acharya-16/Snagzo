@@ -54,11 +54,14 @@ ordering closed) until real pieces and payments are ready, so it is safe to put 
 | Project name | `snagzo` (must match `name` in `wrangler.jsonc`) |
 | Build command | `npm run cf:build` |
 | Deploy command | `npx wrangler deploy` |
+| Preview command (Settings > Builds > Previews) | `npx wrangler versions upload` |
 | Production branch | `main` |
 
 Create the two queues first (Storage & Databases > Queues > Create: `snagzo-order-events` and
 `snagzo-order-events-dlq`), or the first deploy stops at the queue binding. After that every merge to `main`
-deploys. `next.config.mjs` refuses to build test mode when `WORKERS_CI` is set, so a test build can't go live.
+deploys, and every other branch gets a preview address. Keep the preview command as `versions upload`: the newer
+`wrangler preview` asks for a separate preview config (its own rate-limit namespaces) and fails without one.
+`next.config.mjs` refuses to build test mode when `WORKERS_CI` is set, so a test build can't go live.
 
 Later deploys: GitHub > Actions > deploy > Run workflow. It needs the repository secrets `CLOUDFLARE_API_TOKEN` and
 `CLOUDFLARE_ACCOUNT_ID`, which the owner adds under Settings > Secrets and variables > Actions.

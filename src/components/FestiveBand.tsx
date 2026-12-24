@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Confetti } from "./Confetti";
 
 type Props = { title: string; code: string; label: string; endsAt?: string };
 
@@ -18,8 +19,10 @@ export function FestiveBand({ title, code, label, endsAt }: Props) {
   if (over) return null;
 
   return (
-    <section className="festive" aria-label={title}>
+    <section className="festive" id="ny-offer" aria-label={title}>
+      <Confetti className="festive-confetti" />
       <div className="wrap festive-in">
+        <p className="festive-year" aria-hidden="true">2027</p>
         <p className="festive-text">
           <strong>{title}</strong>
           <span>{label}.</span>

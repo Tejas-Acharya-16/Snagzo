@@ -1,3 +1,5 @@
+import { existsSync, readdirSync } from "node:fs";
+
 // Security headers. The site loads nothing from other origins (fonts are self-hosted),
 // so the policy can stay tight. 'unsafe-inline' is needed for the inline bootstrap
 // scripts Next.js emits; moving to nonces is on the roadmap.
@@ -24,6 +26,13 @@ if (process.env.NEXT_PUBLIC_SNAGZO_TEST === "1" && (process.env.CF_PAGES || proc
 
 const preview = process.env.NEXT_PUBLIC_SNAGZO_PREVIEW === "1";
 
+// Which banner pictures exist (public/look/*). Found here, at build time, because the live site runs on
+// Cloudflare Workers, which has no file system: looking for the files while a page renders there always
+// failed, so every banner fell back to its drawing. src/lib/looks.ts reads this list.
+const LOOKS = existsSync("public/look")
+  ? readdirSync("public/look").filter((f) => /^(hero|men|women|quality)\.(webp|jpg|png)$/.test(f)).sort().join(",")
+  : "";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
@@ -31,6 +40,7 @@ const nextConfig = {
   ...(preview ? { output: "export", trailingSlash: true } : {}),
   // Claude artifact preview only: a placeholder base path that scripts/make-preview.mjs swaps for the real one at run time
   ...(preview && process.env.SNAGZO_PREVIEW_BASE ? { basePath: process.env.SNAGZO_PREVIEW_BASE } : {}),
+  env: { SNAGZO_LOOKS: LOOKS },
   poweredByHeader: false,
   reactStrictMode: true,
   async headers() {

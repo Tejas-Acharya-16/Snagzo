@@ -1,6 +1,3 @@
-import { existsSync } from "node:fs";
-import path from "node:path";
-
 /**
  * Lifestyle pictures for banners and tiles: made-up models wearing unbranded clothes.
  * They are never used as product photos: a real listing shows the real piece and its flaw.
@@ -14,9 +11,12 @@ export const LOOK_ALT: Record<LookName, string> = {
   quality: "Hands checking the seam of a light-blue shirt next to a measuring tape",
 };
 
+/** Files in public/look, listed by next.config.mjs at build time (the Worker that serves the site has no file system). */
+const FILES = (process.env.SNAGZO_LOOKS ?? "").split(",").filter(Boolean);
+
 export function look(name: LookName): string | null {
   for (const ext of ["webp", "jpg", "png"]) {
-    if (existsSync(path.join(process.cwd(), "public", "look", `${name}.${ext}`))) return `/look/${name}.${ext}`;
+    if (FILES.includes(`${name}.${ext}`)) return `/look/${name}.${ext}`;
   }
   return null;
 }

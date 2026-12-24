@@ -86,6 +86,16 @@ test("the New Year offer sits after the first pieces until it ends, with a code 
   await expect(band).toBeVisible();
   await expect(band).toContainText("Extra 10% off above ₹1,499");
   await expect(band.getByRole("button", { name: "Copy code NEWYEAR27" })).toBeVisible();
+  // the New Year look at the top: a kicker, the code as a ticket that jumps to the band, and the offers row
+  await expect(page.locator(".ny-kicker")).toContainText("New Year drop");
+  const ticket = page.locator(".ny-ticket");
+  await expect(ticket).toContainText("NEWYEAR27");
+  await expect(ticket).toHaveAttribute("href", "#ny-offer");
+  const row = page.getByRole("region", { name: "Offers right now" });
+  for (const t of ["NEWYEAR27", "Buy 3", "WELCOME100", "Refer a friend"]) await expect(row).toContainText(t);
+  // the themed tile wall leads with a price pill and ends with a link to every piece
+  await expect(page.locator(".ny-cat-big .ny-cat-price")).toContainText(/from ₹\d+/);
+  await expect(page.locator(".ny-cat-all a")).toHaveAttribute("href", "/shop");
   const y = async (sel: string) => (await page.locator(sel).first().boundingBox())!.y;
   expect(await y("#new-h")).toBeLessThan(await y(".festive"));
   expect(await y(".festive")).toBeLessThan(await y(".promise"));
