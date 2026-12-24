@@ -21,6 +21,7 @@ export function FestiveBand({ title, code, label, endsAt }: Props) {
   return (
     <section className="festive" id="ny-offer" aria-label={title}>
       <Confetti className="festive-confetti" />
+      <Confetti className="festive-confetti cf-flip" />
       <div className="wrap festive-in">
         <p className="festive-year" aria-hidden="true">2027</p>
         <p className="festive-text">

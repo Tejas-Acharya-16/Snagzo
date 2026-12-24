@@ -4,7 +4,7 @@
  */
 export function Confetti({ className = "" }: { className?: string }) {
   return (
-    <svg className={`confetti ${className}`} viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <svg className={`confetti ${className}`} viewBox="0 0 400 220" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
       <g fill="none" strokeLinecap="round" strokeWidth="3">
         <path className="cf-lime" strokeDasharray="10 8" d="M-10 40C40 10 70 70 120 40s80-30 110 0" />
         <path className="cf-paper" strokeDasharray="6 9" d="M250 -6c10 40 60 40 70 70s40 40 90 30" />
@@ -25,10 +25,6 @@ export function Confetti({ className = "" }: { className?: string }) {
         <g transform="rotate(18 330 70)">
           <path className="cf-fill-lime" d="M322 60h16l6 8v14h-28V68z" />
           <circle cx="330" cy="68" r="2.2" fill="#0d100e" />
-        </g>
-        <g transform="rotate(-22 90 25)">
-          <path className="cf-fill-paper" d="M84 16h12l4 6v11H80V22z" />
-          <circle cx="90" cy="22" r="1.8" fill="#0d100e" />
         </g>
       </g>
     </svg>
