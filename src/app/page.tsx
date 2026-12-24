@@ -14,6 +14,9 @@ import { site } from "@/config/site";
 import { BUDGETS } from "@/lib/budgets";
 import { GUARANTEE } from "@/content/guarantee";
 import { ShieldIcon } from "@/components/GuaranteeBadge";
+import { Confetti } from "@/components/Confetti";
+import { UntilEnd } from "@/components/UntilEnd";
+import { OfferBar } from "@/components/OfferBar";
 
 /** Categories that have at least one piece for this gender, for the links under each banner. */
 function cats(list: Product[], g: Gender) {
@@ -59,6 +62,13 @@ export default function Home() {
     const first = inCat[0];
     return first ? [{ c, label: CATEGORY_LABEL[c], p: first, from: Math.min(...inCat.map(priceOf)) }] : [];
   });
+  const referral = offers.referral;
+  const offerTiles = [
+    ...(festiveCoupon ? [{ key: "ny", big: festiveCoupon.kind === "percent" ? `${festiveCoupon.value}% extra` : `₹${festiveCoupon.value} off`, text: `New Year code ${festiveCoupon.code}, above ₹${festiveCoupon.minSubtotal.toLocaleString("en-IN")}`, href: "#ny-offer" }] : []),
+    ...(offers.multiBuy.active ? [{ key: "multi", big: `Buy ${offers.multiBuy.minItems}`, text: `Get ${offers.multiBuy.extraPercent}% extra off any ${offers.multiBuy.minItems} pieces`, href: "/offers" }] : []),
+    ...(welcome ? [{ key: "welcome", big: welcome.kind === "flat" ? `₹${welcome.value} off` : `${welcome.value}% off`, text: `First order, code ${welcome.code}`, href: "/offers" }] : []),
+    ...(referral.active ? [{ key: "refer", big: `₹${referral.referrerReward} each`, text: "Refer a friend, you both save", href: "/refer" }] : []),
+  ];
   const revs = reviewStats();
   const heroImg = look("hero");
   const menImg = look("men");
@@ -70,11 +80,26 @@ export default function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
 
-      <section className="hero-band">
+      <section className="hero-band ny-hero">
+        <Confetti className="ny-hero-confetti" />
         <div className="wrap hero3">
           <div className="hero3-copy">
+            {festiveCoupon && (
+              <UntilEnd endsAt={festiveCoupon.endsAt}>
+                <p className="ny-kicker"><span>New Year drop</span> <strong>&apos;27</strong></p>
+              </UntilEnd>
+            )}
             <h1>Branded drip. <span className="hero3-stitch">Up to {offHigh}% off.</span></h1>
             <p className="hero2-lede">Original brands, best quality, Gen Z fits. One small flaw, shown before you pay.</p>
+            {festiveCoupon && (
+              <UntilEnd endsAt={festiveCoupon.endsAt}>
+                <a href="#ny-offer" className="ny-ticket">
+                  <span className="ny-ticket-big">Extra {festiveCoupon.kind === "percent" ? `${festiveCoupon.value}%` : `₹${festiveCoupon.value}`} off</span>
+                  <span className="ny-ticket-code">{festiveCoupon.code}</span>
+                  <span className="ny-ticket-small">{festiveCoupon.label}</span>
+                </a>
+              </UntilEnd>
+            )}
             <div className="actions">
               <Link href="/men" className="btn">Shop men</Link>
               <Link href="/women" className="btn btn-light">Shop women</Link>
@@ -86,13 +111,9 @@ export default function Home() {
                 <span>buyer rating</span>
               </a>
             )}
-            <ul className="hero3-facts">
-              <li>The brand&apos;s own label in every photo</li>
-              <li>Unworn factory surplus</li>
-              <li>Checked by hand, seam by seam</li>
-            </ul>
           </div>
           <div className="hero3-visual">
+            <span className="ny-year" aria-hidden="true">2027</span>
             {heroImg ? (
               <figure className="hero3-photo">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -135,6 +156,50 @@ export default function Home() {
         </nav>
       )}
 
+      {offerTiles.length > 0 && (
+        <section className="ny-offers" aria-labelledby="ny-offers-h">
+          <div className="wrap">
+            <h2 id="ny-offers-h" className="sr-only">Offers right now</h2>
+            <ul className="ny-offer-list">
+              {offerTiles.map((o) => (
+                <li key={o.key} className={`ny-offer ny-offer-${o.key}`}>
+                  <Link href={o.href}>
+                    <span className="ny-offer-big">{o.big}</span>
+                    <span className="ny-offer-text">{o.text}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {catTiles.length > 1 && (
+        <section className="ny-cats" aria-labelledby="cat-h">
+          <Confetti className="ny-cats-confetti" />
+          <div className="wrap">
+            <p className="ny-cats-kicker">New Year party edit</p>
+            <h2 id="cat-h">Shop the fit</h2>
+            <ul className="ny-cat-grid">
+              {catTiles.map(({ c, label, p, from }, i) => (
+                <li key={c} className={i === 0 ? "ny-cat ny-cat-big" : "ny-cat"}>
+                  <Link href={`/shop?cat=${c}`}>
+                    <strong>{label}</strong>
+                    {i === 0 && <span className="ny-cat-price">from ₹{from}</span>}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={imageUrl(p, p.images[0] ?? "")} alt="" width={300} height={375} loading="lazy" decoding="async" />
+                    {i !== 0 && <small>from ₹{from}</small>}
+                  </Link>
+                </li>
+              ))}
+              <li className="ny-cat ny-cat-all">
+                <Link href="/shop"><strong>See every piece</strong><small>All brands, men and women</small></Link>
+              </li>
+            </ul>
+          </div>
+        </section>
+      )}
+
       <ReviewsBand />
 
       {offers.referral.active && (
@@ -165,26 +230,11 @@ export default function Home() {
       {festive && festiveCoupon && (
         <FestiveBand title={festive.title} code={festiveCoupon.code} label={festiveCoupon.label} endsAt={festiveCoupon.endsAt} />
       )}
+      {festiveCoupon && (
+        <OfferBar code={festiveCoupon.code} minSubtotal={festiveCoupon.minSubtotal} perk={festiveCoupon.kind === "percent" ? `${festiveCoupon.value}% extra off` : `₹${festiveCoupon.value} off`} endsAt={festiveCoupon.endsAt} />
+      )}
 
       <PromiseBand />
-
-      {catTiles.length > 1 && (
-        <section className="wrap band-tight" aria-labelledby="cat-h">
-          <h2 id="cat-h">Shop the fit</h2>
-          <ul className="cat-tiles">
-            {catTiles.map(({ c, label, p, from }) => (
-              <li key={c}>
-                <Link href={`/shop?cat=${c}`}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={imageUrl(p, p.images[0] ?? "")} alt="" width={300} height={375} loading="lazy" decoding="async" />
-                  <strong>{label}</strong>
-                  <small>from ₹{from}</small>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
       {brands.length > 0 && (
         <section className="brand-band" aria-labelledby="brands-h">

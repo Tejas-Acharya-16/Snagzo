@@ -151,3 +151,17 @@ test("a friend's referral link fills the code at checkout", async ({ page }) => 
   await page.goto("/checkout");
   await expect(page.getByLabel("Coupon or referral code")).toHaveValue("R-ABCDEF");
 });
+
+test("the home page shows how far the bag is from the New Year code, counted like the server", async ({ page }) => {
+  if (Date.now() > new Date("2027-01-05T23:59:59+05:30").getTime()) return;
+  await page.goto("/");
+  await expect(page.locator(".offer-bar")).toHaveCount(0); // empty bag: no bar
+  await page.evaluate((k) => localStorage.setItem(k, JSON.stringify(["smp-tee-grey"])), BAG);
+  await page.goto("/");
+  const bar = page.locator(".offer-bar");
+  await expect(bar).toContainText(/Add ₹[\d,]+ more to get 10% extra off/);
+  await expect(bar.getByRole("link", { name: "Bag 1" })).toHaveAttribute("href", "/bag");
+  await page.evaluate((k) => localStorage.setItem(k, JSON.stringify(["smp-bomber-black", "smp-jeans-ice", "smp-overshirt-olive", "smp-shirt-satin"])), BAG);
+  await page.goto("/");
+  await expect(bar).toContainText("Unlocked: use NEWYEAR27 for 10% extra off");
+});
