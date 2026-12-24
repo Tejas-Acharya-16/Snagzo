@@ -26,7 +26,7 @@ A storefront for one-of-a-kind branded clothes with a graded flaw. Next.js App R
 - Never deploy, push or change Cloudflare, Supabase, Razorpay, GitHub or domain settings without the owner's explicit yes. Secrets live only in Cloudflare secrets.
 
 ## Always
-- Keep the design system in `docs/DESIGN.md`: ink #0D100E, lime #C8F135, paper #F3F4EF, stone #E5E8DE, flaw red #D92D20 (only for marking flaws); New Year party accents night #151A3B, gold #FFC94D, lilac #B9A8FF (owner, 24 Dec 2026); Archivo condensed for headings, Instrument Sans for text; dashed lines mean stitches and flaws. No gradients, glass, glow, emoji, eyebrow labels in caps, or three identical feature cards.
+- Keep the design system in `docs/DESIGN.md`: ink #0D100E, lime #C8F135, paper #F3F4EF, stone #E5E8DE, flaw red #D92D20 (only for marking flaws); Archivo condensed for headings, Instrument Sans for text; dashed lines mean stitches and flaws. No gradients, glass, glow, emoji, eyebrow labels in caps, or three identical feature cards.
 - Write copy in plain, short sentences from the buyer's side. Sentence case. Buttons say what happens.
 - Every new page: works at 390 px wide, keyboard reachable, visible focus, no layout shift, a real empty state.
 - Treat anything from the address bar or localStorage as untrusted.
