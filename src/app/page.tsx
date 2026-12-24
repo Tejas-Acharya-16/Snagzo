@@ -121,7 +121,7 @@ export default function Home() {
             {heroImg ? (
               <figure className="hero3-photo">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={heroImg} alt={LOOK_ALT.hero} width={1024} height={1024} fetchPriority="high" />
+                <img src={heroImg} alt={LOOK_ALT.hero} width={1024} height={1280} fetchPriority="high" />
               </figure>
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
