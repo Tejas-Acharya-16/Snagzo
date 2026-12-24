@@ -174,3 +174,10 @@ consumer counted it and that a demo order's chain verifies in Java.
 
 `docs/api/openapi.json` (OpenAPI 3.1) is generated from the same zod schemas the routes validate with, and a test
 fails if it is stale. Regenerate with `npm run openapi`.
+
+## Sample photos and the 360° view (24 Dec 2026)
+- Photo 1 and the turn frames of a sample always show the same person in the same clothes, so opening the view never swaps the model.
+- Frames are cut out and put on one flat backdrop by `scripts/clean-turn.py`. Eight frames; the new one fades in over the old one for 80 ms.
+- If a frame fails to load, the view says so and a second tap tries again. Sideways swipes turn the piece, up and down still scrolls the page.
+- `/sample/*` and `/look/*` are cached for 7 days, so a changed picture needs a new file name (samples) or a higher `VERSION` (`src/lib/looks.ts`).
+- Prompts for a new set of sample models: `docs/SAMPLE_PHOTO_PROMPTS.md`.

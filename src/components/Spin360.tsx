@@ -23,16 +23,20 @@ function slowNetwork(): boolean {
 // one request per frame per visit, shared by every viewer on the page
 const cache = new Map<string, Promise<void>>();
 
+/** Rejects when a frame did not arrive. A failed frame is forgotten, so the next try asks for it again. */
 function preload(urls: string[]): Promise<void> {
   return Promise.all(
     urls.map((u) => {
       let p = cache.get(u);
       if (!p) {
-        p = new Promise<void>((done) => {
+        p = new Promise<void>((done, fail) => {
           const img = new Image();
           img.decoding = "async";
           img.onload = () => void img.decode().catch(() => undefined).then(done);
-          img.onerror = () => done();
+          img.onerror = () => {
+            cache.delete(u);
+            fail(new Error(`360° frame did not load: ${u}`));
+          };
           img.src = u;
         });
         cache.set(u, p);
@@ -53,14 +57,22 @@ const mod = (a: number, n: number) => ((a % n) + n) % n;
 export function Spin360({ cover, frames, alt, width, height }: Props) {
   const n = frames.length;
   const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [on, setOn] = useState(false);
   const [frame, setFrame] = useState(0);
   const [dragged, setDragged] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; start: number; id: number } | null>(null);
   const raf = useRef(0);
+  const wanted = useRef(false);
 
-  const warm = useCallback(() => preload(frames).then(() => setReady(true)), [frames]);
+  // the parent builds a new array on every render; the frames only change when the names do
+  const key = frames.join("|");
+  /** true when every frame is in; a failure stays quiet until the buyer opens the view */
+  const warm = useCallback(
+    () => preload(key.split("|")).then(() => { setReady(true); return true; }, () => false),
+    [key],
+  );
 
   useEffect(() => {
     if (slowNetwork()) return;
@@ -91,7 +103,7 @@ export function Spin360({ cover, frames, alt, width, height }: Props) {
   function turnOnce() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t0 = performance.now();
-    const ms = 1700;
+    const ms = 2400;
     const step = (t: number) => {
       const k = Math.min(1, (t - t0) / ms);
       const eased = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
@@ -102,13 +114,23 @@ export function Spin360({ cover, frames, alt, width, height }: Props) {
   }
 
   async function open() {
+    wanted.current = true;
+    setFailed(false);
     setOn(true);
-    await warm();
+    const ok = await warm();
+    if (!wanted.current) return; // closed while loading
+    if (!ok) {
+      wanted.current = false;
+      setOn(false);
+      setFailed(true);
+      return;
+    }
     stage.current?.focus({ preventScroll: true });
     turnOnce();
   }
 
   function close() {
+    wanted.current = false;
     cancelAnimationFrame(raf.current);
     drag.current = null;
     setOn(false);
@@ -197,6 +219,7 @@ export function Spin360({ cover, frames, alt, width, height }: Props) {
         </svg>
         {loading ? "Loading 360°" : on ? "Close 360°" : "360° view"}
       </button>
+      {failed && <span className="spin-hint" role="status">The 360° view did not load. Tap to try again.</span>}
     </div>
   );
 }

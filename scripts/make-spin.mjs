@@ -10,7 +10,8 @@
 //      npm run spin -- --sheet sheet.png jeans-baggy 0,315,90,225,180
 //    <angles>: the angle of each figure, left to right (0 front, 90 facing right, 180 back,
 //    270 facing left). Missing angles are made by mirroring (45 from 315, 135 from 225 ...).
-//    Writes public/sample/spin/<name>-0.webp ... <name>-7.webp.
+//    Writes public/sample/spin/<name>-0.webp ... <name>-7.webp. The site's samples use
+//    scripts/clean-turn.py instead: it cuts the model out, so the backdrop has no smears.
 //
 // Every frame is 960 x 1200 (the site's 4:5 photo shape) and has to stay under 120 KB
 // (npm run validate checks it), so 8 frames weigh about as much as one normal photo.

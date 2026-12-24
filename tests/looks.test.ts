@@ -8,8 +8,8 @@ describe("look()", () => {
   it("finds a picture the build listed", async () => {
     vi.stubEnv("SNAGZO_LOOKS", "hero.webp,men.jpg");
     const { look } = await import("@/lib/looks");
-    expect(look("hero")).toBe("/look/hero.webp");
-    expect(look("men")).toBe("/look/men.jpg");
+    expect(look("hero")).toBe("/look/hero.webp?v=2");
+    expect(look("men")).toBe("/look/men.jpg?v=2");
     expect(look("women")).toBeNull();
   });
 

@@ -170,7 +170,7 @@ test("lifestyle pictures are never product photos; no page says AI-generated; sa
 test("360° view: only the front photo loads on Data Saver until the buyer opens it, then it turns", async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, "connection", { value: { saveData: true, effectiveType: "4g" } }));
   const frames = new Set<string>();
-  page.on("request", (r) => { const m = /\/sample\/spin\/(jeans-baggy-\d)\.webp/.exec(r.url()); if (m) frames.add(m[1]!); });
+  page.on("request", (r) => { const m = /\/sample\/turn\/(jeans-baggy-\d)\.webp/.exec(r.url()); if (m) frames.add(m[1]!); });
   await page.goto("/p/smp-jeans-indigo");
   await page.waitForTimeout(2500);
   expect([...frames]).toEqual([]); // the posed model photo shows; no turn frame yet
@@ -187,7 +187,7 @@ test("360° view: only the front photo loads on Data Saver until the buyer opens
 
 test("360° view: on a normal connection the frames load after the page, and cards never load them", async ({ page }) => {
   const frames: string[] = [];
-  page.on("request", (r) => { if (r.url().includes("/sample/spin/")) frames.push(new URL(r.url()).pathname); });
+  page.on("request", (r) => { if (r.url().includes("/sample/turn/")) frames.push(new URL(r.url()).pathname); });
   await page.goto("/men");
   await expect(page.locator(".card").filter({ hasText: "Baggy jeans" }).first().locator(".chip-360")).toHaveText("360°");
   await page.waitForTimeout(2000);
@@ -195,6 +195,57 @@ test("360° view: on a normal connection the frames load after the page, and car
   frames.length = 0;
   await page.goto("/p/smp-jeans-indigo");
   await expect.poll(() => new Set(frames.filter((f) => f.includes("/jeans-baggy-"))).size, { timeout: 8000 }).toBe(8);
+});
+
+test("360° view: a frame that fails says so, and a second try works; closing while loading stays closed", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "connection", { value: { saveData: true, effectiveType: "4g" } }));
+  let broken = true;
+  await page.route("**/sample/turn/bomber-3.webp", (r) => (broken ? r.abort() : r.continue()));
+  await page.goto("/p/smp-bomber-black");
+  const spin = page.locator(".spin");
+  await spin.getByRole("button", { name: "360° view" }).click();
+  await expect(spin.getByRole("status")).toContainText("did not load");
+  broken = false;
+  await spin.getByRole("button", { name: "360° view" }).click();
+  await expect(spin.getByRole("button", { name: "Turn right" })).toBeVisible();
+  await expect(spin.getByRole("status")).toHaveCount(0);
+
+  // slow network: open, then close before the frames arrive
+  await page.goto("/p/smp-shirt-satin");
+  let letGo = () => {};
+  const held = new Promise<void>((r) => { letGo = r; });
+  await page.route("**/sample/turn/satin-*.webp", async (r) => { await held; await r.continue(); });
+  await spin.getByRole("button", { name: "360° view" }).click();
+  await spin.getByRole("button", { name: "Loading 360°" }).click();
+  letGo();
+  await expect(spin.locator(".spin-frame")).toHaveCount(8);
+  await expect(spin.locator(".spin-frame[data-show]")).toHaveCount(0);
+  await expect(spin.getByRole("button", { name: "360° view" })).toHaveAttribute("aria-pressed", "false");
+});
+
+test("360° view on a phone: a sideways swipe turns the piece, an up swipe still scrolls the page", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  await page.goto("/p/smp-bomber-black");
+  const spin = page.locator(".spin");
+  await spin.getByRole("button", { name: "360° view" }).tap();
+  await expect(spin.getByRole("button", { name: "Turn right" })).toBeVisible();
+  await page.waitForTimeout(2700); // the opening turn ends on the front
+  const box = (await spin.boundingBox())!;
+  const cdp = await ctx.newCDPSession(page);
+  const swipe = async (dx: number, dy: number) => {
+    const x = box.x + box.width / 2 - dx / 2;
+    const y = box.y + box.height / 2 - dy / 2;
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 10; i++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + (dx * i) / 10, y: y + (dy * i) / 10 }] });
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+  await swipe(160, 0);
+  await expect(spin.locator(".spin-frame[data-show]")).not.toHaveAttribute("src", /bomber-0/);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await swipe(0, -200);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(50);
+  await ctx.close();
 });
 
 test("men and women are separate; unisex shows in both", async ({ page }) => {
@@ -228,7 +279,7 @@ test("shop: category, budget and filters respond at once and ignore junk in the 
 test("cards show the clean first photo, the price and the discount, not the flaw text", async ({ page }) => {
   await page.goto("/men");
   const card = page.locator(".card").first();
-  await expect(card.locator("img").first()).toHaveAttribute("src", /^\/sample\/photos\/[a-z-]+-1\.webp$/);
+  await expect(card.locator("img").first()).toHaveAttribute("src", /^\/sample\/photos\/[a-z-]+-front\.webp$/);
   expect(await card.locator("img").count()).toBe(1); // no hover swap to the flaw close-up
   await expect(card.locator(".off")).toHaveText(/\d+% off/);
   await expect(card).not.toContainText("about");
@@ -237,7 +288,7 @@ test("cards show the clean first photo, the price and the discount, not the flaw
 test("product page: clean first photo, then the flaw box with inside/outside before the buy buttons", async ({ page }) => {
   await page.goto("/p/smp-tee-grey");
   const first = page.locator(".gallery-slide img").first();
-  await expect(first).toHaveAttribute("src", "/sample/photos/tee-grey-1.webp");
+  await expect(first).toHaveAttribute("src", "/sample/photos/tee-grey-front.webp");
   // the flaw close-up comes second, with a red ring that can be switched off
   const flawSlide = page.locator(".gallery-slide.is-flaw").first();
   await expect(flawSlide.locator(".flaw-marks")).toHaveCount(1);

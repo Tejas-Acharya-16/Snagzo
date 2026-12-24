@@ -204,9 +204,9 @@ for (const [i, s] of SAMPLES.entries()) {
 }
 
 // ---------- photo samples (made-up models, for the preview and pitching) ----------
-// Pictures in public/sample/photos/<name>-1.webp (clean model photo) and -2.webp (flaw close-up with a ruler).
-// A sample with spin: "<name>" also gets the 360° frames in public/sample/spin/<name>-0..7.webp
-// (npm run spin -- --sheet ...); its first photo stays the posed model photo. Gen Z direction (18 Dec): streetwear first, few formal shirts.
+// Pictures in public/sample/photos/<name>-front.webp (clean model photo) and -2.webp (flaw close-up with a ruler).
+// A sample with spin: "<name>" also gets the 360° frames in public/sample/turn/<name>-0..7.webp
+// (scripts/clean-turn.py); its first photo stays the posed model photo. Gen Z direction (18 Dec): streetwear first, few formal shirts.
 // Made in the Figma file "Snagzo website photos (AI)". Flaw x/y/r were measured on the close-ups
 // (percent of the picture width/height; r = marker radius in percent of the width, kept tight to the real flaw)
 // and sizes read off the ruler. "at" is where the flaw sits on the model photo; "fix" is the paid fix on offer.
@@ -258,12 +258,12 @@ const DRAWN_BRAND = { "smp-tee-ink": "H&M" };
 const photoProducts = PHOTO_SAMPLES.map((s, i) => {
   const name = s.id.replace(/^smp-/, "");
   const { flaw, spin: spinName, ...rest } = s;
-  const spin = spinName ? Array.from({ length: 8 }, (_, k) => `spin/${spinName}-${k}.webp`) : null;
-  for (const f of spin ?? []) if (!existsSync(`public/sample/${f}`)) throw new Error(`missing ${f}: run npm run spin -- --sheet ...`);
+  const spin = spinName ? Array.from({ length: 8 }, (_, k) => `turn/${spinName}-${k}.webp`) : null;
+  for (const f of spin ?? []) if (!existsSync(`public/sample/${f}`)) throw new Error(`missing ${f}: run scripts/clean-turn.py`);
   return {
     ...rest, sample: true,
     defects: [{ x: flaw.x, y: flaw.y, r: flaw.r, at: flaw.at, image: 1, note: flaw.note, side: flaw.side, fix: flaw.fix }],
-    images: [`photos/${name}-1.webp`, `photos/${name}-2.webp`], spin, aspect: 1.25, labelPhoto: null, status: "available",
+    images: [`photos/${name}-front.webp`, `photos/${name}-2.webp`], spin, aspect: 1.25, labelPhoto: null, status: "available",
     addedAt: new Date(base + 3600_000 - i * 3600_000).toISOString(),
     note: "Sample listing. It shows how a real listing looks.",
   };

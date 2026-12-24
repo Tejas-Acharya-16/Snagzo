@@ -34,18 +34,18 @@
       }
     ],
     "images": [
-      "photos/bomber-black-1.webp",
+      "photos/bomber-black-front.webp",
       "photos/bomber-black-2.webp"
     ],
     "spin": [
-      "spin/bomber-0.webp",
-      "spin/bomber-1.webp",
-      "spin/bomber-2.webp",
-      "spin/bomber-3.webp",
-      "spin/bomber-4.webp",
-      "spin/bomber-5.webp",
-      "spin/bomber-6.webp",
-      "spin/bomber-7.webp"
+      "turn/bomber-0.webp",
+      "turn/bomber-1.webp",
+      "turn/bomber-2.webp",
+      "turn/bomber-3.webp",
+      "turn/bomber-4.webp",
+      "turn/bomber-5.webp",
+      "turn/bomber-6.webp",
+      "turn/bomber-7.webp"
     ],
     "aspect": 1.25,
     "labelPhoto": null,
@@ -88,18 +88,18 @@
       }
     ],
     "images": [
-      "photos/jeans-ice-1.webp",
+      "photos/jeans-ice-front.webp",
       "photos/jeans-ice-2.webp"
     ],
     "spin": [
-      "spin/wideleg-0.webp",
-      "spin/wideleg-1.webp",
-      "spin/wideleg-2.webp",
-      "spin/wideleg-3.webp",
-      "spin/wideleg-4.webp",
-      "spin/wideleg-5.webp",
-      "spin/wideleg-6.webp",
-      "spin/wideleg-7.webp"
+      "turn/wideleg-0.webp",
+      "turn/wideleg-1.webp",
+      "turn/wideleg-2.webp",
+      "turn/wideleg-3.webp",
+      "turn/wideleg-4.webp",
+      "turn/wideleg-5.webp",
+      "turn/wideleg-6.webp",
+      "turn/wideleg-7.webp"
     ],
     "aspect": 1.25,
     "labelPhoto": null,
@@ -142,18 +142,18 @@
       }
     ],
     "images": [
-      "photos/overshirt-olive-1.webp",
+      "photos/overshirt-olive-front.webp",
       "photos/overshirt-olive-2.webp"
     ],
     "spin": [
-      "spin/overshirt-0.webp",
-      "spin/overshirt-1.webp",
-      "spin/overshirt-2.webp",
-      "spin/overshirt-3.webp",
-      "spin/overshirt-4.webp",
-      "spin/overshirt-5.webp",
-      "spin/overshirt-6.webp",
-      "spin/overshirt-7.webp"
+      "turn/overshirt-0.webp",
+      "turn/overshirt-1.webp",
+      "turn/overshirt-2.webp",
+      "turn/overshirt-3.webp",
+      "turn/overshirt-4.webp",
+      "turn/overshirt-5.webp",
+      "turn/overshirt-6.webp",
+      "turn/overshirt-7.webp"
     ],
     "aspect": 1.25,
     "labelPhoto": null,
@@ -196,18 +196,18 @@
       }
     ],
     "images": [
-      "photos/shirt-satin-1.webp",
+      "photos/shirt-satin-front.webp",
       "photos/shirt-satin-2.webp"
     ],
     "spin": [
-      "spin/satin-0.webp",
-      "spin/satin-1.webp",
-      "spin/satin-2.webp",
-      "spin/satin-3.webp",
-      "spin/satin-4.webp",
-      "spin/satin-5.webp",
-      "spin/satin-6.webp",
-      "spin/satin-7.webp"
+      "turn/satin-0.webp",
+      "turn/satin-1.webp",
+      "turn/satin-2.webp",
+      "turn/satin-3.webp",
+      "turn/satin-4.webp",
+      "turn/satin-5.webp",
+      "turn/satin-6.webp",
+      "turn/satin-7.webp"
     ],
     "aspect": 1.25,
     "labelPhoto": null,
@@ -250,18 +250,18 @@
       }
     ],
     "images": [
-      "photos/jeans-indigo-1.webp",
+      "photos/jeans-indigo-front.webp",
       "photos/jeans-indigo-2.webp"
     ],
     "spin": [
-      "spin/jeans-baggy-0.webp",
-      "spin/jeans-baggy-1.webp",
-      "spin/jeans-baggy-2.webp",
-      "spin/jeans-baggy-3.webp",
-      "spin/jeans-baggy-4.webp",
-      "spin/jeans-baggy-5.webp",
-      "spin/jeans-baggy-6.webp",
-      "spin/jeans-baggy-7.webp"
+      "turn/jeans-baggy-0.webp",
+      "turn/jeans-baggy-1.webp",
+      "turn/jeans-baggy-2.webp",
+      "turn/jeans-baggy-3.webp",
+      "turn/jeans-baggy-4.webp",
+      "turn/jeans-baggy-5.webp",
+      "turn/jeans-baggy-6.webp",
+      "turn/jeans-baggy-7.webp"
     ],
     "aspect": 1.25,
     "labelPhoto": null,
@@ -303,18 +303,18 @@
       }
     ],
     "images": [
-      "photos/tee-grey-1.webp",
+      "photos/tee-grey-front.webp",
       "photos/tee-grey-2.webp"
     ],
     "spin": [
-      "spin/tee-oversized-0.webp",
-      "spin/tee-oversized-1.webp",
-      "spin/tee-oversized-2.webp",
-      "spin/tee-oversized-3.webp",
-      "spin/tee-oversized-4.webp",
-      "spin/tee-oversized-5.webp",
-      "spin/tee-oversized-6.webp",
-      "spin/tee-oversized-7.webp"
+      "turn/tee-oversized-0.webp",
+      "turn/tee-oversized-1.webp",
+      "turn/tee-oversized-2.webp",
+      "turn/tee-oversized-3.webp",
+      "turn/tee-oversized-4.webp",
+      "turn/tee-oversized-5.webp",
+      "turn/tee-oversized-6.webp",
+      "turn/tee-oversized-7.webp"
     ],
     "aspect": 1.25,
     "labelPhoto": null,
@@ -357,7 +357,7 @@
       }
     ],
     "images": [
-      "photos/shirt-sky-1.webp",
+      "photos/shirt-sky-front.webp",
       "photos/shirt-sky-2.webp"
     ],
     "spin": null,
@@ -401,7 +401,7 @@
       }
     ],
     "images": [
-      "photos/joggers-black-1.webp",
+      "photos/joggers-black-front.webp",
       "photos/joggers-black-2.webp"
     ],
     "spin": null,
@@ -445,7 +445,7 @@
       }
     ],
     "images": [
-      "photos/top-blush-1.webp",
+      "photos/top-blush-front.webp",
       "photos/top-blush-2.webp"
     ],
     "spin": null,
@@ -489,7 +489,7 @@
       }
     ],
     "images": [
-      "photos/dress-navy-1.webp",
+      "photos/dress-navy-front.webp",
       "photos/dress-navy-2.webp"
     ],
     "spin": null,
@@ -534,18 +534,18 @@
       }
     ],
     "images": [
-      "photos/jeans-indigo-1.webp",
+      "photos/jeans-indigo-front.webp",
       "photos/jeans-indigo-2.webp"
     ],
     "spin": [
-      "spin/jeans-baggy-0.webp",
-      "spin/jeans-baggy-1.webp",
-      "spin/jeans-baggy-2.webp",
-      "spin/jeans-baggy-3.webp",
-      "spin/jeans-baggy-4.webp",
-      "spin/jeans-baggy-5.webp",
-      "spin/jeans-baggy-6.webp",
-      "spin/jeans-baggy-7.webp"
+      "turn/jeans-baggy-0.webp",
+      "turn/jeans-baggy-1.webp",
+      "turn/jeans-baggy-2.webp",
+      "turn/jeans-baggy-3.webp",
+      "turn/jeans-baggy-4.webp",
+      "turn/jeans-baggy-5.webp",
+      "turn/jeans-baggy-6.webp",
+      "turn/jeans-baggy-7.webp"
     ],
     "aspect": 1.25,
     "labelPhoto": null,
@@ -588,18 +588,18 @@
       }
     ],
     "images": [
-      "photos/jeans-indigo-1.webp",
+      "photos/jeans-indigo-front.webp",
       "photos/jeans-indigo-2.webp"
     ],
     "spin": [
-      "spin/jeans-baggy-0.webp",
-      "spin/jeans-baggy-1.webp",
-      "spin/jeans-baggy-2.webp",
-      "spin/jeans-baggy-3.webp",
-      "spin/jeans-baggy-4.webp",
-      "spin/jeans-baggy-5.webp",
-      "spin/jeans-baggy-6.webp",
-      "spin/jeans-baggy-7.webp"
+      "turn/jeans-baggy-0.webp",
+      "turn/jeans-baggy-1.webp",
+      "turn/jeans-baggy-2.webp",
+      "turn/jeans-baggy-3.webp",
+      "turn/jeans-baggy-4.webp",
+      "turn/jeans-baggy-5.webp",
+      "turn/jeans-baggy-6.webp",
+      "turn/jeans-baggy-7.webp"
     ],
     "aspect": 1.25,
     "labelPhoto": null,
@@ -641,7 +641,7 @@
       }
     ],
     "images": [
-      "photos/dress-navy-1.webp",
+      "photos/dress-navy-front.webp",
       "photos/dress-navy-2.webp"
     ],
     "spin": null,
@@ -685,18 +685,18 @@
       }
     ],
     "images": [
-      "photos/tee-grey-1.webp",
+      "photos/tee-grey-front.webp",
       "photos/tee-grey-2.webp"
     ],
     "spin": [
-      "spin/tee-oversized-0.webp",
-      "spin/tee-oversized-1.webp",
-      "spin/tee-oversized-2.webp",
-      "spin/tee-oversized-3.webp",
-      "spin/tee-oversized-4.webp",
-      "spin/tee-oversized-5.webp",
-      "spin/tee-oversized-6.webp",
-      "spin/tee-oversized-7.webp"
+      "turn/tee-oversized-0.webp",
+      "turn/tee-oversized-1.webp",
+      "turn/tee-oversized-2.webp",
+      "turn/tee-oversized-3.webp",
+      "turn/tee-oversized-4.webp",
+      "turn/tee-oversized-5.webp",
+      "turn/tee-oversized-6.webp",
+      "turn/tee-oversized-7.webp"
     ],
     "aspect": 1.25,
     "labelPhoto": null,

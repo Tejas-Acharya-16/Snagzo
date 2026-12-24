@@ -693,9 +693,13 @@ s { color: var(--graphite); }
 /* ---- 360° view on photo 1 ---- */
 .spin { position: absolute; inset: 0; user-select: none; -webkit-user-select: none; }
 .spin img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.spin .spin-frame { position: absolute; inset: 0; visibility: hidden; }
-.spin .spin-frame[data-show] { visibility: visible; }
-.spin-on { touch-action: none; cursor: grab; }
+/* The new frame fades in on top while the old one stays put, so the turn looks smooth and photo 1 never flashes through */
+.spin .spin-frame { position: absolute; inset: 0; opacity: 0; transition: opacity 0s .08s; }
+.spin .spin-frame[data-show] { z-index: 1; opacity: 1; transition: opacity .08s linear; }
+.spin-arrow, .spin-hint, .spin-btn { z-index: 2; }
+@media (prefers-reduced-motion: reduce) { .spin .spin-frame, .spin .spin-frame[data-show] { transition: none; } }
+/* sideways turns the piece; up and down still scrolls the page */
+.spin-on { touch-action: pan-y; cursor: grab; }
 .spin-on:active { cursor: grabbing; }
 .spin:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
 .spin-btn { position: absolute; left: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 999px; background: var(--ink); color: var(--lime); font: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
