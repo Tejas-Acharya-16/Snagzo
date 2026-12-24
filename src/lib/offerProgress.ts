@@ -1,4 +1,4 @@
-import { offers, type Coupon } from "@/config/offers";
+import type { Coupon } from "@/config/offers";
 import { quoteCart } from "./cart";
 import type { Product } from "./products";
 
