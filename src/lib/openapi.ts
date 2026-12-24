@@ -2,6 +2,7 @@
 // so the document cannot drift from the code (tests/openapi.test.ts fails if docs/api/openapi.json is stale).
 // Regenerate with `npm run openapi`.
 import { z } from "zod";
+import { site } from "@/config/site";
 import { CheckoutBody, QuoteBody, VerifyBody } from "@/lib/server/orders";
 import { ReviewIn } from "@/lib/server/reviews";
 import { TrackBody } from "@/lib/support/orderLookup";
@@ -35,7 +36,7 @@ export function buildOpenApi() {
       description: "The endpoints the Snagzo pages call. Every response carries x-request-id. Prices are always recomputed on the server.",
       license: { name: "MIT (code only; the Snagzo name and content are not licensed)" },
     },
-    servers: [{ url: "https://snagzo.in" }],
+    servers: [{ url: site.url }],
     paths: {
       "/api/quote": { post: { summary: "Price a bag", description: limit("quote"), requestBody: body(QuoteBody), responses: { "200": ok("Quote, open payment methods and pieces taken meanwhile."), "409": err("A piece is sold or unknown."), ...common } } },
       "/api/checkout": {
