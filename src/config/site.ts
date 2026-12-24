@@ -34,8 +34,8 @@ export const site = {
   email: null as string | null, // a public inbox such as hello@snagzo.in
 
   /** Required before real sales (Consumer Protection (E-Commerce) Rules, 2020). */
-  legalName: null as string | null,
-  address: null as string | null,
+  legalName: "Tejas" as string | null, // DRAFT: as the owner sent it on 24 Dec; use the full legal name if it differs
+  address: "No. 34/A, near Bangalore One, Mallasandra, T. Dasarahalli, Bengaluru 560057" as string | null,
   gstin: null as string | null,
   grievanceOfficer: null as { name: string; role: string; phone: string; email: string } | null,
 
