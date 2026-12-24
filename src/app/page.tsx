@@ -71,10 +71,14 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
 
       <section className="hero-band">
-        <div className="wrap hero2">
-          <div className="hero2-copy">
-            <h1>Branded drip. Up to 90% off.</h1>
+        <div className="wrap hero3">
+          <div className="hero3-copy">
+            <h1>Branded drip. <span className="hero3-stitch">Up to {offHigh}% off.</span></h1>
             <p className="hero2-lede">Original brands, best quality, Gen Z fits. One small flaw, shown before you pay.</p>
+            <div className="actions">
+              <Link href="/men" className="btn">Shop men</Link>
+              <Link href="/women" className="btn btn-light">Shop women</Link>
+            </div>
             {revs.avg !== null && (
               <a href="#rev-h" className="hero-rating">
                 <strong>{revs.avg.toFixed(1)}</strong>
@@ -82,20 +86,36 @@ export default function Home() {
                 <span>buyer rating</span>
               </a>
             )}
-            <div className="actions">
-              <Link href="/men" className="btn">Shop men</Link>
-              <Link href="/women" className="btn btn-light">Shop women</Link>
-            </div>
+            <ul className="hero3-facts">
+              <li>The brand&apos;s own label in every photo</li>
+              <li>Unworn factory surplus</li>
+              <li>Checked by hand, seam by seam</li>
+            </ul>
           </div>
-          {heroImg ? (
-            <figure className="hero2-photo">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={heroImg} alt={LOOK_ALT.hero} width={1024} height={1024} fetchPriority="high" />
-            </figure>
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img className="hero2-art" src="/sample/hero-rack.svg" alt="" width={1550} height={420} />
-          )}
+          <div className="hero3-visual">
+            {heroImg ? (
+              <figure className="hero3-photo">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={heroImg} alt={LOOK_ALT.hero} width={1024} height={1024} fetchPriority="high" />
+              </figure>
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img className="hero2-art" src="/sample/hero-rack.svg" alt="" width={1550} height={420} />
+            )}
+            <Link href="/grades" className="hero3-tag" aria-label="How much off: see how flaw grades set the price">
+              <span className="hero3-tag-hole" aria-hidden="true" />
+              <span className="hero3-tag-title">How much off?</span>
+              <span className="hero3-tag-rows">
+                {GRADE_ORDER.map((g) => (
+                  <span key={g} className="hero3-tag-row">
+                    <span>{GRADES[g].label}</span>
+                    <strong>{GRADES[g].min}–{GRADES[g].max}%</strong>
+                  </span>
+                ))}
+              </span>
+              <span className="hero3-tag-more">The flaw sets the price</span>
+            </Link>
+          </div>
         </div>
       </section>
 
