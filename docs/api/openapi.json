@@ -10,7 +10,7 @@
   },
   "servers": [
     {
-      "url": "https://snagzo.brandseconds.workers.dev"
+      "url": "https://snagzo.snagzoindia.workers.dev"
     }
   ],
   "paths": {
