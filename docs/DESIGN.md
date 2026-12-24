@@ -16,7 +16,7 @@ Boldness is spent there. Everything else stays quiet.
 | Line | #C9CEC1 | Hairlines, dashed placeholders |
 | Flaw red | #D92D20 | Only for marking a flaw: rings, flaw labels, the "Flaw close-up" tag. Never for prices or sale banners |
 
-Party accents for the New Year 2027 home (owner, 24 Dec 2026: "go beyond green, white and black"): **Night** `#151A3B` for the festive bands, **Gold** `#FFC94D` for numbers, price pills and the outlined year, **Lilac** `#B9A8FF` for chips and the hero photo's offset block. Lime stays the brand colour for buttons and the stitch line. All text pairs pass 4.5:1 (lime on night 11:1, gold on night 11:1, ink on lilac 9:1).
+The owner tried extra party colours (indigo, gold, lilac) on 24 Dec 2026 and chose to stay with the brand colours only: ink, lime and paper.
 
 Ink and Lime are the brand pair Tejas chose. The exact lime will be swapped for the logo file's value once final (`--lime` in `globals.css`, plus `tools/listing-maker.html` and the OG image).
 

@@ -11,11 +11,6 @@
   --graphite: #454b46;
   --line: #c9cec1;
   --white: #ffffff;
-  /* New Year 2027 party colours (owner, 24 Dec: go beyond lime, white and black) */
-  --night: #151a3b;   /* deep indigo for the festive bands; lime on it is 11:1 */
-  --night-2: #222a5c; /* raised tiles on night */
-  --gold: #ffc94d;    /* party gold for numbers and pills; 11:1 on night */
-  --lilac: #b9a8ff;   /* soft violet for tags and chips; ink on it is 9:1 */
   --display: "Archivo Variable", "Arial Narrow", system-ui, sans-serif;
   --body: "Instrument Sans Variable", system-ui, sans-serif;
   --pad: clamp(16px, 4.5vw, 40px);
@@ -932,7 +927,7 @@ s { color: var(--graphite); }
 /* themed category tiles, like a holiday app's tile wall */
 .ny-cats { position: relative; isolation: isolate; overflow: hidden; background: var(--ink); color: var(--paper); padding-block: 34px 40px; }
 .ny-cats-confetti { z-index: -1; opacity: .5; }
-.ny-cats-kicker { margin: 0 0 6px; color: var(--gold); font-weight: 700; font-size: 1rem; }
+.ny-cats-kicker { margin: 0 0 6px; color: var(--lime); font-weight: 700; font-size: 1rem; }
 .ny-cats h2 { color: var(--paper); margin-bottom: 18px; }
 .ny-cat-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-flow: dense; gap: 10px; }
 .ny-cat a { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 150px; padding: 10px 10px 0; border-radius: 16px; border: 1.5px solid #5c625d; background: #1a1f1b; color: var(--paper); text-decoration: none; overflow: hidden; }
@@ -977,38 +972,3 @@ s { color: var(--graphite); }
 @media (max-width: 759px) { body:has(.tabbar) .offer-bar { bottom: calc(72px + env(safe-area-inset-bottom)); } }
 body:has(.offer-bar) .chat-fab { bottom: calc(150px + env(safe-area-inset-bottom)); }
 
-/* ---- New Year palette: night indigo bands, party gold, lilac ---- */
-.ny-hero { background: var(--night); }
-.ny-hero .hero3-photo { background: var(--night-2); box-shadow: 10px 10px 0 var(--lilac); }
-.ny-kicker { border-color: var(--gold); color: var(--gold); }
-.ny-kicker strong { background: var(--gold); }
-.ny-year { -webkit-text-stroke-color: var(--gold); }
-.ny-ticket::before, .ny-ticket::after { background: var(--night); }
-.hero3-stitch { background-image: linear-gradient(to right, var(--lime) 60%, transparent 0); }
-.ny-hero .hero-rating { border-color: var(--lilac); }
-.ny-hero .hero-rating strong, .ny-hero .hero-rating span[aria-hidden] { color: var(--lilac); }
-.confetti .cf-paper { stroke: var(--lilac); opacity: .8; }
-.confetti .cf-fill-paper { fill: var(--lilac); opacity: .9; }
-.confetti .cf-stone { stroke: var(--gold); opacity: .8; }
-.confetti .cf-fill-stone { fill: var(--gold); opacity: .9; }
-.brand-run { background: var(--night); }
-.ny-offers { background: var(--paper); }
-.ny-offer-ny a { background: var(--night); border-color: var(--night); }
-.ny-offer-ny .ny-offer-big { color: var(--gold); }
-.ny-offer-welcome a { background: var(--lilac); }
-.ny-offer-welcome .ny-offer-text { color: var(--ink); }
-.ny-offer-refer a { background: var(--gold); }
-.ny-offer-refer .ny-offer-text { color: var(--ink); }
-.ny-cats { background: var(--night); }
-.ny-cat a { background: var(--night-2); border-color: #39427e; }
-.ny-cat a:hover { border-color: var(--gold); }
-.ny-cat small { color: var(--gold); }
-.ny-cat img { background: #2d3670; }
-.ny-cat-price { background: var(--gold); }
-.ny-cat-all a { border-color: var(--lilac); }
-.ny-cat-all strong { color: var(--lilac); }
-.festive { background: var(--night); border-color: var(--gold); }
-.festive-text strong { color: var(--gold); }
-.festive-year { -webkit-text-stroke-color: #3b4486; }
-.festive-code { border-color: var(--gold); }
-.offer-bar-track span { background: var(--night); }
