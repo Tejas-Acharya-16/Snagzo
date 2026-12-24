@@ -832,3 +832,36 @@ s { color: var(--graphite); }
 /* Brand name under the card photo, highlighted like a marker stroke. */
 .card-brand mark { background: var(--lime); color: var(--ink); padding: 1px 7px; border-radius: 5px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .card-sample { display: inline-block; margin-left: 8px; padding: 0 7px; border: 1.5px dashed var(--ink); border-radius: 6px; font-size: 0.75rem; font-weight: 700; color: var(--ink); vertical-align: 1px; }
+
+/* Home hero, Dec 2026: the street photo on the right with a hang tag pinned to it that says how the flaw
+   sets the price; on the left the promise, two buttons, the rating and three plain facts.
+   The stitch under "Up to 90% off" is the brand's dashed line, in lime. */
+.hero3 { display: grid; gap: 28px; padding-block: 32px 40px; }
+.hero3 > * { min-width: 0; }
+.hero3 h1 { font-size: clamp(2.9rem, 12vw, 6.2rem); color: var(--paper); line-height: 0.95; }
+.hero3-stitch { display: inline; background-image: linear-gradient(to right, var(--lime) 60%, transparent 0); background-size: 18px 6px; background-repeat: repeat-x; background-position: 0 100%; padding-bottom: 0.08em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.hero3 .hero2-lede { margin: 18px 0 26px; }
+.hero3 .actions { margin-bottom: 22px; }
+.hero3 .hero-rating { margin: 0; }
+.hero3-facts { list-style: none; margin: 26px 0 0; padding: 18px 0 0; border-top: 2px dashed #454b46; display: grid; gap: 8px; color: #d3d8cb; font-size: 0.98rem; }
+.hero3-facts li { display: flex; align-items: center; gap: 10px; }
+.hero3-facts li::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--lime); }
+.hero3-visual { position: relative; padding-bottom: 70px; }
+.hero3-photo { margin: 0; border-radius: 20px; overflow: hidden; background: #1c211d; }
+.hero3-photo img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%; display: block; }
+.hero3-tag { position: absolute; left: 12px; bottom: 0; width: min(250px, 78%); display: grid; gap: 10px; padding: 30px 18px 16px; background: var(--white); color: var(--ink); border: 2px dashed var(--ink); border-radius: 20px; text-decoration: none; transform: rotate(-3deg); transform-origin: 50% 0; transition: transform .2s; }
+.hero3-tag:hover { transform: rotate(0deg); }
+.hero3-tag:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+.hero3-tag-hole { position: absolute; top: 10px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 2px solid var(--ink); background: var(--ink); }
+.hero3-tag-title { font-family: var(--display); font-stretch: 75%; font-weight: 800; font-size: 1.5rem; line-height: 1; }
+.hero3-tag-rows { display: grid; gap: 6px; }
+.hero3-tag-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding-bottom: 6px; border-bottom: 1px dashed var(--line); font-size: 0.95rem; }
+.hero3-tag-row strong { font-family: var(--display); font-stretch: 80%; font-weight: 800; font-size: 1.25rem; }
+.hero3-tag-more { font-size: 0.88rem; font-weight: 600; color: var(--graphite); text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 920px) {
+  .hero3 { grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; padding-block: 64px 72px; min-height: min(80vh, 760px); }
+  .hero3-facts { grid-template-columns: repeat(3, auto); justify-content: start; gap: 8px 22px; }
+  .hero3-visual { padding-bottom: 0; max-width: 560px; justify-self: end; width: 100%; }
+  .hero3-tag { left: -48px; bottom: 36px; }
+}
+@media (prefers-reduced-motion: reduce) { .hero3-tag, .hero3-tag:hover { transition: none; } }
