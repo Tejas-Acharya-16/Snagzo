@@ -11,8 +11,13 @@ import { breakers, CircuitOpenError, UpstreamError, type CircuitBreaker } from "
  *   fixed answers at once instead of waiting 12 seconds each for a timeout.
  */
 
+/** The Cloudflare Workers AI binding (wrangler.jsonc "ai": { "binding": "AI" }). Free plan: 10,000 Neurons a day. */
+export type AiBinding = { run: (model: string, input: Record<string, unknown>) => Promise<unknown> };
+
 export type LlmOptions = {
   apiKey?: string;
+  /** Workers AI binding; defaults to env.AI from the Cloudflare context. */
+  ai?: AiBinding | null;
   model?: string;
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
@@ -21,14 +26,55 @@ export type LlmOptions = {
 
 const API_URL = "https://api.anthropic.com/v1/messages";
 const DEFAULT_MODEL = "claude-haiku-5-5";
+/** Small, fast and cheap on Workers AI: about 25 Neurons for one answer (the store facts are ~4,000 tokens), so about 350 answers a day for free. */
+const WORKERS_AI_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast";
+
+function workersAi(): AiBinding | null {
+  const ctx = (globalThis as Record<symbol, unknown>)[Symbol.for("__cloudflare-context__")] as { env?: { AI?: unknown } } | undefined;
+  const ai = ctx?.env?.AI as AiBinding | undefined;
+  return ai && typeof ai.run === "function" ? ai : null;
+}
+
+/**
+ * Free answers from Cloudflare Workers AI when there is no Anthropic key. When the free daily allowance is used up
+ * (it resets at 05:30 India time) or the call fails, this returns null and the chat uses its fixed answers.
+ */
+async function askWorkersAi(ai: AiBinding, userMessage: string, opts: LlmOptions): Promise<string | null> {
+  const model = process.env.SUPPORT_WORKERS_AI_MODEL || WORKERS_AI_MODEL;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await (opts.breaker ?? breakers.ai).run(async () => {
+      const timeout = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new UpstreamError("ai", 504)), opts.timeoutMs ?? 12_000); });
+      const out = (await Promise.race([
+        ai.run(model, {
+          messages: [{ role: "system", content: buildSystemPrompt() }, { role: "user", content: userMessage }],
+          max_tokens: 350,
+          temperature: 0.2,
+        }),
+        timeout,
+      ])) as { response?: unknown } | null;
+      const text = out && typeof out.response === "string" ? out.response.trim() : "";
+      return text || null;
+    });
+  } catch (err) {
+    if (err instanceof CircuitOpenError) return null;
+    console.error("support: workers ai call failed (limit, network or timeout)");
+    return null;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
 
 export function aiConfigured(apiKey = process.env.ANTHROPIC_API_KEY): boolean {
-  return Boolean(apiKey && apiKey.trim());
+  return Boolean((apiKey && apiKey.trim()) || workersAi());
 }
 
 export async function askClaude(userMessage: string, opts: LlmOptions = {}): Promise<string | null> {
   const apiKey = (opts.apiKey ?? process.env.ANTHROPIC_API_KEY ?? "").trim();
-  if (!apiKey) return null;
+  if (!apiKey) {
+    const ai = opts.ai === undefined ? workersAi() : opts.ai;
+    return ai ? askWorkersAi(ai, userMessage, opts) : null;
+  }
   const doFetch = opts.fetchImpl ?? fetch;
   const model = opts.model ?? process.env.SUPPORT_MODEL ?? DEFAULT_MODEL;
 

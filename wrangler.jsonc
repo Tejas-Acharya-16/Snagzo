@@ -14,6 +14,8 @@
   // SNAGZO_VERSION (shown by /api/health) is set in the Cloudflare dashboard; a var here would clash with it.
   // Keep variables added in the Cloudflare dashboard on every deploy (wrangler removes them otherwise).
   "keep_vars": true,
+  // Cloudflare Workers AI for the support chat: free up to 10,000 Neurons a day (src/lib/support/llm.ts).
+  "ai": { "binding": "AI" },
   // Every minute: publish new order events to the queue and tidy expired holds (src/lib/events/jobs.ts).
   // Free plan: up to 5 cron triggers per account.
   "triggers": { "crons": ["* * * * *"] },

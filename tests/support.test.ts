@@ -390,3 +390,21 @@ describe("support: what is on sale", () => {
     expect(faqAnswer("sizing").reply).not.toMatch(/single item, so there is no other size/);
   });
 });
+
+describe("support: free answers from Cloudflare Workers AI", () => {
+  it("uses the AI binding when there is no Anthropic key, with the store facts as the system prompt", async () => {
+    let seen: { model: string; input: Record<string, unknown> } | null = null;
+    const ai = { run: async (model: string, input: Record<string, unknown>) => { seen = { model, input }; return { response: " Delivery is free. " }; } };
+    expect(await askClaude("is delivery free?", { apiKey: "", ai })).toBe("Delivery is free.");
+    expect(seen!.model).toMatch(/^@cf\//);
+    const msgs = seen!.input.messages as { role: string; content: string }[];
+    expect(msgs[0]!.role).toBe("system");
+    expect(msgs[0]!.content).toContain("Hoalen");
+  });
+  it("gives null when the free allowance is used up or the call fails, so the fixed answers take over", async () => {
+    const limit = { run: async () => { throw new Error("4006: daily free allocation exceeded"); } };
+    expect(await askClaude("hi", { apiKey: "", ai: limit })).toBeNull();
+    expect(await askClaude("hi", { apiKey: "", ai: { run: async () => ({}) } })).toBeNull();
+    expect(await askClaude("hi", { apiKey: "", ai: null })).toBeNull();
+  });
+});
