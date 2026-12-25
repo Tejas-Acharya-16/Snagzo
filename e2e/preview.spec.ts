@@ -7,7 +7,7 @@ const PAGES = ["/", "/men", "/women", "/shop", "/p/smp-jeans-indigo", "/grades",
 test("home: store front with men, women, budgets and new pieces, no sideways scroll", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Branded drip\. From ₹[\d,]+\.$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Branded drip. Factory-second prices.");
   await expect(page.getByRole("heading", { name: "Brand quality, checked by hand" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "The Snagzo Guarantee" })).toBeVisible();
   await expect(page.getByRole("note")).toContainText(/samples|real pieces are up/);
@@ -94,8 +94,8 @@ test("the New Year offer sits after the first pieces until it ends, with a code 
   await expect(ticket).toHaveAttribute("href", "#ny-offer");
   const row = page.getByRole("region", { name: "Offers right now" });
   for (const t of ["NEWYEAR27", "Buy 3", "WELCOME100", "Refer a friend"]) await expect(row).toContainText(t);
-  // the themed tile wall leads with a price pill and ends with a link to every piece
-  await expect(page.locator(".ny-cat-big .ny-cat-price")).toContainText(/from ₹\d+/);
+  // the themed tile wall names no "from" price (prices change with each drop) and ends with a link to every piece
+  await expect(page.locator(".ny-cat-price")).toHaveCount(0);
   await expect(page.locator(".ny-cat-all a")).toHaveAttribute("href", "/shop");
   const y = async (sel: string) => (await page.locator(sel).first().boundingBox())!.y;
   expect(await y("#new-h")).toBeLessThan(await y(".festive"));

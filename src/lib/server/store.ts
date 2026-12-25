@@ -8,6 +8,7 @@ import type { EventSource } from "@/lib/events/source";
 import type { StoredEvent } from "@/lib/events/types";
 import { breakers, isRetryable, retry, UpstreamError } from "./resilience";
 import { open, phoneHash, piiKeys, seal, type PiiKeys } from "./pii";
+import { supabaseKeyHeaders } from "@/lib/supabaseKey";
 
 /**
  * needs_refund: money arrived for a piece that another order already owns. The owner refunds it by hand.
@@ -312,8 +313,7 @@ export class SupabaseStore implements Store {
       const res = await fetch(`${this.url}/rest/v1/${path}`, {
         ...init,
         headers: {
-          apikey: this.key,
-          Authorization: `Bearer ${this.key}`,
+          ...supabaseKeyHeaders(this.key),
           "Content-Type": "application/json",
           ...(init.prefer ? { Prefer: init.prefer } : {}),
         },
@@ -427,7 +427,7 @@ export class SupabaseStore implements Store {
   async addReview(r: NewReview): Promise<"ok" | "duplicate"> {
     const res = await fetch(`${this.url}/rest/v1/reviews`, {
       method: "POST",
-      headers: { apikey: this.key, Authorization: `Bearer ${this.key}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+      headers: { ...supabaseKeyHeaders(this.key), "Content-Type": "application/json", Prefer: "return=minimal" },
       body: JSON.stringify({ order_id: r.orderId, piece_id: r.pieceId, piece: r.piece, name: r.name, rating: r.rating, text: r.text, created_at: r.createdAt }),
       cache: "no-store",
     });

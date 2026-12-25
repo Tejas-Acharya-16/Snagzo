@@ -38,9 +38,8 @@ export default function Home() {
   const all = allProducts(site.showSamples);
   const available = all.filter((p) => p.status === "available");
   const fresh = fillRow(all, 8);
-  // the lowest price you can buy at today: real pieces first, samples only if nothing real is on sale
+  // real pieces you can buy today
   const buyable = available.filter((p) => !p.sample);
-  const fromPrice = Math.min(...(buyable.length ? buyable : available.length ? available : all).map(priceOf));
   // a budget that shows the same pieces as the one before it adds nothing
   const budgets = BUDGETS.map((b) => ({ b, n: available.filter((p) => priceOf(p) <= b).length }))
     .filter((x, i, all) => x.n > 0 && (i === 0 || x.n !== all[i - 1]!.n));
@@ -69,7 +68,7 @@ export default function Home() {
   const catTiles = CATEGORIES.flatMap((c) => {
     const inCat = available.filter((p) => p.category === c);
     const first = inCat[0];
-    return first ? [{ c, label: CATEGORY_LABEL[c], p: first, from: Math.min(...inCat.map(priceOf)) }] : [];
+    return first ? [{ c, label: CATEGORY_LABEL[c], p: first }] : [];
   });
   // on a computer the wall is 5 wide with the big tile taking 2 rows; the last tile fills what is left of its row
   const small = Math.max(0, catTiles.length - 1);
@@ -101,7 +100,7 @@ export default function Home() {
                 <p className="ny-kicker"><span>New Year drop</span> <strong>&apos;27</strong></p>
               </UntilEnd>
             )}
-            <h1>Branded drip. <span className="hero3-stitch">From {inr(fromPrice)}.</span></h1>
+            <h1>Branded drip. <span className="hero3-stitch">Factory-second prices.</span></h1>
             <p className="hero2-lede">Original brands, best quality, Gen Z fits. One small flaw, shown before you pay.</p>
             {festiveCoupon && (
               <UntilEnd endsAt={festiveCoupon.endsAt}>
@@ -132,7 +131,7 @@ export default function Home() {
               <span className="hero3-tag-hole" aria-hidden="true" />
               <span className="hero3-tag-title">Honest prices</span>
               <span className="hero3-tag-rows">
-                <span className="hero3-tag-row"><span>Prices from</span><strong>{inr(fromPrice)}</strong></span>
+                <span className="hero3-tag-row"><span>Brand label</span><strong>In the photos</strong></span>
                 <span className="hero3-tag-row"><span>Delivery</span><strong>Free</strong></span>
                 <span className="hero3-tag-row"><span>The flaw</span><strong>Shown first</strong></span>
               </span>
@@ -184,14 +183,12 @@ export default function Home() {
             <p className="ny-cats-kicker">New Year party edit</p>
             <h2 id="cat-h">Shop the fit</h2>
             <ul className="ny-cat-grid">
-              {catTiles.map(({ c, label, p, from }, i) => (
+              {catTiles.map(({ c, label, p }, i) => (
                 <li key={c} className={i === 0 ? "ny-cat ny-cat-big" : "ny-cat"}>
                   <Link href={`/shop?cat=${c}`}>
                     <strong>{label}</strong>
-                    {i === 0 && <span className="ny-cat-price">from ₹{from}</span>}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={imageUrl(p, p.images[0] ?? "")} alt="" width={300} height={375} loading="lazy" decoding="async" />
-                    {i !== 0 && <small>from ₹{from}</small>}
                   </Link>
                 </li>
               ))}
@@ -246,7 +243,7 @@ export default function Home() {
           <div className="wrap">
             <div className="brand-head">
               <h2 id="brands-h">Top brands</h2>
-              <p className="brand-big"><strong>From {inr(fromPrice)}</strong>, delivery free</p>
+              <p className="brand-big"><strong>Original brands</strong>, delivery free</p>
               <p>Branded quality from labels you already trust.</p>
             </div>
             <ul className="brand-tags brand-wall">

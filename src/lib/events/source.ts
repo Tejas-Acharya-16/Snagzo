@@ -1,5 +1,6 @@
 // Where events are read from and receipts written to. Production: Supabase (functions in 004_events.sql).
 import type { StoredEvent } from "./types";
+import { supabaseKeyHeaders } from "@/lib/supabaseKey";
 
 export interface EventSource {
   /** Oldest events not yet put on the queue. */
@@ -18,7 +19,7 @@ export class SupabaseEvents implements EventSource {
   private async rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
     const res = await this.fetchImpl(`${this.url}/rest/v1/rpc/${fn}`, {
       method: "POST",
-      headers: { apikey: this.key, Authorization: `Bearer ${this.key}`, "Content-Type": "application/json" },
+      headers: { ...supabaseKeyHeaders(this.key), "Content-Type": "application/json" },
       body: JSON.stringify(args),
     });
     if (!res.ok) throw new Error(`events: ${fn} failed with ${res.status}`);

@@ -1,5 +1,6 @@
 import "server-only";
 import { testMode } from "@/config/site";
+import { supabaseKeyHeaders } from "@/lib/supabaseKey";
 
 /**
  * Who may open /admin. Sign-in is Supabase Auth (email and password; the owner adds himself in the Supabase
@@ -65,7 +66,7 @@ async function isAdmin(userId: string): Promise<boolean> {
   if (!c || !/^[0-9a-f-]{36}$/i.test(userId)) return false;
   try {
     const res = await fetch(`${c.url}/rest/v1/admins?user_id=eq.${userId}&select=user_id&limit=1`, {
-      headers: { apikey: c.service, Authorization: `Bearer ${c.service}` },
+      headers: supabaseKeyHeaders(c.service),
       cache: "no-store",
       signal: AbortSignal.timeout(8_000),
     });

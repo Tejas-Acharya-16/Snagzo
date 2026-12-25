@@ -1,5 +1,6 @@
 import "server-only";
 import { testMode } from "@/config/site";
+import { supabaseKeyHeaders } from "@/lib/supabaseKey";
 
 /**
  * The admin page's numbers and actions in the database (supabase/migrations/008_admin.sql), through PostgREST with
@@ -37,8 +38,7 @@ export class SupabaseAdminData implements AdminData {
     const res = await this.fetchFn(`${this.url.replace(/\/+$/, "")}/rest/v1/${path}`, {
       ...init,
       headers: {
-        apikey: this.key,
-        Authorization: `Bearer ${this.key}`,
+        ...supabaseKeyHeaders(this.key),
         "Content-Type": "application/json",
         ...(init.prefer ? { Prefer: init.prefer } : {}),
       },
