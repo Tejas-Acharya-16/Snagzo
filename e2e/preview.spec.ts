@@ -229,8 +229,14 @@ test("cards show the clean first photo, the price and the discount, not the flaw
   await page.goto("/men");
   const card = page.locator(".card").first();
   await expect(card.locator("img").first()).toHaveAttribute("src", /^\/(sample\/photos\/[a-z-]+-1|products\/[a-z0-9-]+\/1-[a-z]+)\.webp$/);
-  expect(await card.locator("img").count()).toBe(1); // no hover swap to the flaw close-up
-  await expect(card.locator(".off")).toHaveText(/\d+% off/);
+  // a hover swap may show a second clean photo, never a flaw close-up
+  const imgs = card.locator("img");
+  expect(await imgs.count()).toBeLessThanOrEqual(2);
+  if ((await imgs.count()) === 2) expect(await imgs.nth(1).getAttribute("src")).not.toMatch(/flaw/);
+  await expect(card.locator(".now")).toHaveText(/^₹[\d,]+$/);
+  // a piece with a tag price shows its discount; one sold at a set price shows none
+  if (await card.locator("s").count()) await expect(card.locator(".off")).toHaveText(/\d+% off/);
+  else await expect(card.locator(".off")).toHaveCount(0);
   await expect(card).not.toContainText("about");
 });
 
