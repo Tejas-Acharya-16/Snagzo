@@ -12,6 +12,7 @@ A storefront for one-of-a-kind branded clothes with a graded flaw. Next.js App R
 - Never put secrets in the repo. Never ask the owner to paste a key or password into a chat.
 - Never commit anything from `private/` (business notes). It is git-ignored; keep it that way.
 - Never add a third-party script, font, pixel or analytics without the owner's yes and a consent banner; the CSP blocks them anyway.
+- The one analytics on the site is the owner-approved (25 Dec 2026) first-party visit count for /admin: same-origin beacon, no cookies, nothing on the device, daily-salted hash deleted after two days, GPC/DNT respected, described on the privacy page. Keep it that way; anything more needs his yes and a consent banner.
 - Never change the pricing rule without the owner's yes: small flaw 70 to 80, medium 75 to 80, large 80 to 90 percent off the tag; the owner picks the exact percent per piece; price rounds DOWN to end in 9 so the buyer always gets at least the stated discount. Owner's call (25 Dec 2026): a listing may instead have a set `price` with `mrp` and `off` null; it then shows no tag price, no discount and no 30-day line.
 - Never trust the browser for money: the server recomputes every price, offer and coupon from the catalogue and config. Payment is only "paid" after the Razorpay signature or webhook signature checks out.
 - The first photo of a listing is always the clean piece. The flaw is shown later in the gallery and in the flaw box before the buy buttons. Never hide a flaw.
@@ -34,6 +35,11 @@ A storefront for one-of-a-kind branded clothes with a graded flaw. Next.js App R
 - Work in small vertical slices: one change, test it, review it, commit it with a clear message.
 - Log any non-obvious choice in `private/docs/DECISIONS.md` (owner's copy) and, if it is technical, in `docs/SYSTEM_DESIGN.md`.
 - Owner decisions (prices, policies, shipping, story text) are drafts until the owner approves them. Mark them so.
+
+## Admin page (/admin)
+- The owner's page on the storefront: products, stock, orders, dashboard. Setup and design in `docs/ADMIN.md`.
+- Only Supabase Auth users listed in the `admins` table get in; every admin route checks that on the server. Never add another way in.
+- Listings saved there become a commit to products.json on main (the same rules as `npm run validate`, in `src/lib/listingRules.ts`). Private stock counts stay in the database, never in the repository.
 
 ## Back office (ops-service, ops-web)
 - `ops-service/` is Spring Boot (Java 21). It owns only the `ops_*` tables (Flyway). Shop tables change only through `supabase/migrations`.

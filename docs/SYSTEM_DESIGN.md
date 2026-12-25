@@ -186,3 +186,7 @@ Shoppers can add Snagzo to the home screen from the browser: no app store, no se
 
 `docs/api/openapi.json` (OpenAPI 3.1) is generated from the same zod schemas the routes validate with, and a test
 fails if it is stale. Regenerate with `npm run openapi`.
+
+## Admin page
+
+The owner's /admin (products, private stock counts, orders, dashboard with a cookieless visit count) is described in [ADMIN.md](ADMIN.md). Listing saves are Git commits to products.json through the GitHub API, so the static pages and the validate rules stay the single source of truth.
