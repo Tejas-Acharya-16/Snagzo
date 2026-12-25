@@ -41,7 +41,7 @@ export default async function AdminProducts() {
             <div>
               <h3>{f.brand} {f.title}</h3>
               <p className="adm-sub" style={{ margin: 0 }}>
-                {inr(priceOf(f))} <s>{inr(f.mrp)}</s> · {GRADES[f.grade].label.toLowerCase()} · {f.stock === "many" ? "several per size" : "one piece per size"}
+                {inr(priceOf(f))} {f.mrp !== null && <s>{inr(f.mrp)}</s>} · {GRADES[f.grade].label.toLowerCase()} · {f.stock === "many" ? "several per size" : "one piece per size"}
                 {waiting && <> · <span className="adm-chip warn">updating on the shop</span></>}
               </p>
             </div>

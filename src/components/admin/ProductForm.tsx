@@ -13,7 +13,7 @@ type Photo = { keep: string; src: string } | { upload: string; src: string };
 export type FormStart = {
   editing: string | null;
   brand: string; title: string; category: string; fit: "men" | "women" | "unisex"; material: string | null; origin: string;
-  mrp: number; grade: Grade; off: number; note: string | null; many: boolean;
+  mrp: number | null; grade: Grade; off: number | null; price: number | null; note: string | null; many: boolean;
   sizes: Size[]; label: number; flaws: Flaw[];
   photos: { keep: string; src: string }[];
 };
@@ -78,7 +78,11 @@ function PinBox({ src, pin, onPick, label }: { src: string; pin: { x: number; y:
 }
 
 export function ProductForm({ start }: { start: FormStart }) {
-  const [f, setF] = useState(() => ({ ...start, material: start.material ?? "", note: start.note ?? "" }));
+  const [f, setF] = useState(() => ({
+    ...start, material: start.material ?? "", note: start.note ?? "",
+    mode: (start.mrp === null && (start.price !== null || !start.editing) ? "set" : "tag") as "set" | "tag",
+    mrp: start.mrp ?? 0, off: start.off ?? 75, price: start.price ?? 0,
+  }));
   const [photos, setPhotos] = useState<Photo[]>(start.photos);
   const [label, setLabel] = useState(start.label);
   const [sizes, setSizes] = useState<Size[]>(start.sizes);
@@ -90,7 +94,7 @@ export function ProductForm({ start }: { start: FormStart }) {
   const live = useLiveWatch();
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
   const g = GRADES[f.grade];
-  const price = useMemo(() => (f.mrp > 0 ? priceFor(f.mrp, f.off) : 0), [f.mrp, f.off]);
+  const price = useMemo(() => (f.mode === "set" ? f.price : f.mrp > 0 ? priceFor(f.mrp, f.off) : 0), [f.mode, f.price, f.mrp, f.off]);
 
   const addFiles = async (files: FileList | null) => {
     if (!files?.length) return;
@@ -152,7 +156,8 @@ export function ProductForm({ start }: { start: FormStart }) {
     const body = {
       editing: start.editing,
       brand: f.brand, title: f.title, category: f.category, fit: f.fit, material: f.material.trim() || null, origin: f.origin,
-      mrp: f.mrp, grade: f.grade, off: f.off, note: f.note.trim() || null, many: f.many,
+      mrp: f.mode === "tag" ? f.mrp : null, off: f.mode === "tag" ? f.off : null, price: f.mode === "set" ? f.price : null,
+      grade: f.grade, note: f.note.trim() || null, many: f.many,
       sizes, label, flaws,
       photos: photos.map((p) => ("keep" in p ? { keep: p.keep } : { upload: p.upload })),
     };
@@ -236,23 +241,39 @@ export function ProductForm({ start }: { start: FormStart }) {
 
       <section className="adm-card adm-section">
         <h3>Price</h3>
+        {!start.editing && (
+          <div className="adm-pick" role="group" aria-label="How the price shows">
+            <button type="button" aria-pressed={f.mode === "set"} onClick={() => set("mode", "set")}>Set price</button>
+            <button type="button" aria-pressed={f.mode === "tag"} onClick={() => set("mode", "tag")}>Tag price with a discount</button>
+          </div>
+        )}
         <div className="adm-row">
-          <label className="adm-field"><span>Price on the tag (₹)</span>
-            <input type="number" inputMode="numeric" min={100} value={f.mrp || ""} onChange={(e) => set("mrp", Math.floor(Number(e.target.value)))} required
-              readOnly={Boolean(start.editing)} />
-            {start.editing && <small>The tag price stays as listed.</small>}</label>
+          {f.mode === "set" ? (
+            <label className="adm-field"><span>Price shoppers pay (₹)</span>
+              <input type="number" inputMode="numeric" min={9} value={f.price || ""} onChange={(e) => set("price", Math.floor(Number(e.target.value)))} required />
+              {start.editing && <small>You can lower it; it can't go up once listed.</small>}</label>
+          ) : (
+            <label className="adm-field"><span>Price on the tag (₹)</span>
+              <input type="number" inputMode="numeric" min={100} value={f.mrp || ""} onChange={(e) => set("mrp", Math.floor(Number(e.target.value)))} required
+                readOnly={Boolean(start.editing)} />
+              {start.editing && <small>The tag price stays as listed.</small>}</label>
+          )}
           <label className="adm-field"><span>Flaw size</span>
             <select value={f.grade} onChange={(e) => {
               const next = e.target.value as Grade;
               setF((x) => ({ ...x, grade: next, off: Math.min(GRADES[next].max, Math.max(GRADES[next].min, x.off)) }));
             }}>
-              {GRADE_ORDER.map((k) => <option key={k} value={k}>{GRADES[k].label} ({GRADES[k].min} to {GRADES[k].max}% off)</option>)}
+              {GRADE_ORDER.map((k) => <option key={k} value={k}>{GRADES[k].label}{f.mode === "tag" ? ` (${GRADES[k].min} to ${GRADES[k].max}% off)` : ""}</option>)}
             </select></label>
-          <label className="adm-field"><span>Discount: {f.off}% off</span>
-            <input type="range" min={g.min} max={g.max} step={1} value={f.off} onChange={(e) => set("off", Number(e.target.value))} /></label>
+          {f.mode === "tag" && (
+            <label className="adm-field"><span>Discount: {f.off}% off</span>
+              <input type="range" min={g.min} max={g.max} step={1} value={f.off} onChange={(e) => set("off", Number(e.target.value))} /></label>
+          )}
         </div>
         <p style={{ margin: 0 }}>
-          {price > 0 ? <>Shoppers pay <b>{inr(price)}</b> ({offShown(f.mrp, price)}% off {inr(f.mrp)}). Prices end in 9 and round down.</> : "Enter the tag price to see the price."}
+          {price <= 0 ? (f.mode === "set" ? "Enter the price." : "Enter the tag price to see the price.")
+            : f.mode === "set" ? <>Shoppers pay <b>{inr(price)}</b>. No tag price or discount is shown.</>
+            : <>Shoppers pay <b>{inr(price)}</b> ({offShown(f.mrp, price)}% off {inr(f.mrp)}). Prices end in 9 and round down.</>}
         </p>
       </section>
 

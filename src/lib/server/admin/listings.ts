@@ -51,9 +51,11 @@ export const ModelInput = z.object({
   fit: z.enum(["men", "women", "unisex"]),
   material: z.string().trim().max(60).nullable(),
   origin: z.string().trim().min(2).max(40),
-  mrp: z.number().int().min(100).max(200_000),
+  /** tag price and discount, or (owner's call, 25 Dec 2026) a set price with no tag price shown */
+  mrp: z.number().int().min(100).max(200_000).nullable(),
   grade: z.enum(["small", "medium", "large"]),
-  off: z.number().int().min(70).max(90),
+  off: z.number().int().min(70).max(90).nullable(),
+  price: z.number().int().min(9).max(200_000).nullable().default(null),
   note: z.string().trim().max(300).nullable(),
   /** true: the owner has several of each size, so each size can be ordered again and again */
   many: z.boolean(),
@@ -62,6 +64,9 @@ export const ModelInput = z.object({
   /** which photo (index) is the brand label */
   label: z.number().int().min(1).max(7),
   flaws: z.array(FlawInput).min(1).max(4),
+}).refine((m) => (m.mrp === null ? m.off === null && m.price !== null : m.off !== null && m.price === null), {
+  message: "Give the tag price and discount, or a set price",
+  path: ["price"],
 });
 export type ModelInput = z.infer<typeof ModelInput>;
 
@@ -185,6 +190,7 @@ export function buildModel(input: ModelInput, current: Product[], now: string, r
       mrp: input.mrp,
       grade: input.grade,
       off: input.off,
+      price: input.price,
       // keys the form does not show (added by hand) are kept
       measurements: { ...extraMeasures(before), ...s.measurements },
       material: input.material || null,
@@ -267,7 +273,7 @@ export function inputFor(m: Model, units: Record<string, number>): ModelInput {
   return {
     editing: m.key,
     brand: f.brand, title: f.title, category: f.category, fit: f.fit, material: f.material, origin: f.origin ?? "",
-    mrp: f.mrp, grade: f.grade, off: f.off, note: f.note, many: f.stock === "many",
+    mrp: f.mrp, grade: f.grade, off: f.off, price: f.price, note: f.note, many: f.stock === "many",
     sizes: m.listings.map((p) => ({
       size: p.size,
       status: p.status === "sold" ? "sold" : "available",

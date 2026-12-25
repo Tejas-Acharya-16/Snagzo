@@ -178,8 +178,13 @@ describe("listing rules", () => {
   });
   it("allow a lower price and refuse a higher one", () => {
     const p = catalogue.find((x) => !x.sample)!;
-    expect(priceChangeProblem(p, { ...p, off: p.off + 1 })).toBeNull();
-    expect(priceChangeProblem(p, { ...p, off: p.off - 1 })).toMatch(/only go down/);
+    const tagged = { ...p, mrp: 3999, off: 75, price: null };
+    expect(priceChangeProblem(tagged, { ...tagged, off: 76 })).toBeNull();
+    expect(priceChangeProblem(tagged, { ...tagged, off: 74 })).toMatch(/only go down/);
+    const set = { ...p, mrp: null, off: null, price: 799 };
+    expect(priceChangeProblem(set, { ...set, price: 749 })).toBeNull();
+    expect(priceChangeProblem(set, { ...set, price: 899 })).toMatch(/only go down/);
+    expect(priceChangeProblem(set, tagged)).toMatch(/set price can't get a tag price/);
   });
 });
 
@@ -326,5 +331,18 @@ describe("admin: sign-in safety", () => {
   });
   it("is off until the database secrets exist", () => {
     expect(adminConfigured()).toBe(false);
+  });
+});
+
+describe("admin: set price (no tag price shown)", () => {
+  it("lists a piece at a set price with no tag price or discount", () => {
+    const r = buildModel(input({ mrp: null, off: null, price: 799 }), catalogue, NOW, rand);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.listings.every((p) => p.mrp === null && p.off === null && p.price === 799 && priceOf(p) === 799)).toBe(true);
+  });
+  it("needs one or the other, not both or neither", () => {
+    expect(ModelInput.safeParse({ ...input(), mrp: 3999, off: 75, price: 799 }).success).toBe(false);
+    expect(ModelInput.safeParse({ ...input(), mrp: null, off: null, price: null }).success).toBe(false);
   });
 });

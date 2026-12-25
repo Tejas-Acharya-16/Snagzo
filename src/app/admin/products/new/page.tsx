@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Add a piece" };
 const START: FormStart = {
   editing: null,
   brand: "", title: "", category: "shirt", fit: "men", material: "", origin: "India",
-  mrp: 0, grade: "small", off: 75, note: "", many: true,
+  mrp: null, grade: "small", off: null, price: null, note: "", many: true,
   sizes: [], label: 1, photos: [],
   flaws: [{ image: 2, x: 50, y: 50, at: null, note: "", side: "outside", fix: null }],
 };
