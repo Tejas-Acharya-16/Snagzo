@@ -23,6 +23,14 @@ jobs:
       - run: npm run check
         env:
           CHROME_PATH: /usr/bin/google-chrome
+      # pictures of the install card, iPhone tip and offline page from the browser tests (e2e/pwa.spec.ts)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: install-flow-screenshots
+          path: e2e-shots/
+          if-no-files-found: ignore
+          retention-days: 14
 
   # No keys or passwords in the code or its history (gitleaks, free for personal accounts).
   secrets:

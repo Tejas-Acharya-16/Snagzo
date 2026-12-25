@@ -12,6 +12,7 @@ next-env.d.ts
 .DS_Store
 incoming
 shots
+e2e-shots
 .open-next
 .wrangler
 .dev.vars
