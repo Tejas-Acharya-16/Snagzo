@@ -107,6 +107,8 @@ test("a chosen fix is added to the bag and the checkout total", async ({ page })
   await page.getByRole("link", { name: "Checkout" }).click();
   await expect(page.locator(".co-side .sum")).toContainText("Fix before shipping (1 piece)");
   await expect(page.locator(".co-side")).toContainText("We send you a photo of each fixed piece");
+  // a one-of-a-kind piece is held while the buyer pays, and the page says so
+  await expect(page.locator(".co-side")).toContainText("One-of-a-kind pieces are held for you for 15 minutes while you pay.");
 });
 
 test("wrong pincode and phone are caught with clear messages", async ({ page }) => {
@@ -213,4 +215,20 @@ test("checkout answers the pincode at once and fills what it already tells us", 
   await expect(page.locator(".eta-express .eta-by")).toHaveText(/^Get it (today|tomorrow, \w{3}, \d{1,2} \w{3})$/);
   await expect(page.getByLabel("City")).toHaveValue("Bengaluru");
   await expect(page.getByLabel("State")).toHaveValue("Karnataka");
+});
+
+test("honest nudges: the delivery cut-off, the guarantee by the bag's checkout, and no hold line for a size with many", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/p/hoalen-overshirt-blue-s");
+  // worked out from the stated express hours, never a timer
+  await expect(page.locator(".deliver-cutoff")).toHaveText(/^Order (before 9 pm and it reaches Bengaluru today|now and it reaches Bengaluru tomorrow)\.$/);
+  // no count entered, so no low-stock line
+  await expect(page.locator(".few-left")).toHaveCount(0);
+  await page.locator(".buy").getByRole("button", { name: "Add to bag" }).click();
+  await page.goto("/bag");
+  await expect(page.locator(".bag-sum .g-line")).toHaveText("Not as shown? Full refund within 7 days of delivery, under the Snagzo Guarantee.");
+  await page.goto("/checkout");
+  await expect(page.locator(".co-side")).toContainText("By placing the order you agree to the terms and returns policy.");
+  // sizes the owner has several of are never held, so the page does not say they are
+  await expect(page.locator(".co-side")).not.toContainText("held for you");
 });

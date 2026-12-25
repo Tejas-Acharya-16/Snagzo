@@ -14,6 +14,7 @@ import { ProductRatings, ratingsFor } from "@/components/ProductRatings";
 import { reviewStats } from "@/components/Reviews";
 import { TrustRow } from "@/components/TrustRow";
 import { DeliveryCheck } from "@/components/DeliveryCheck";
+import { FewLeft } from "@/components/FewLeft";
 import { DELIVERY_SUMMARY } from "@/lib/delivery";
 import { GuaranteeBadge } from "@/components/GuaranteeBadge";
 import { inr } from "@/lib/pricing";
@@ -136,6 +137,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
               {guide}
             </div>
           )}
+          {!p.sample && p.status === "available" && <FewLeft id={p.id} size={p.size} />}
           {!isShownSample(p) && p.status !== "sold" && freeDelivery && <p className="free-strip">Free delivery on every order</p>}
 
           <FlawBox p={p} />

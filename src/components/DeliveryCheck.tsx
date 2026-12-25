@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ADDR_KEY } from "@/lib/address";
-import { EXPRESS_LINE, etaFor } from "@/lib/delivery";
+import { EXPRESS_LINE, cutoffLine, etaFor } from "@/lib/delivery";
 import { site } from "@/config/site";
 import { useBag } from "@/lib/useBag";
 
@@ -10,6 +10,8 @@ import { useBag } from "@/lib/useBag";
 export function DeliveryCheck({ productId }: { productId: string }) {
   const bag = useBag();
   const [pin, setPin] = useState("");
+  // worked out on the device after the page loads, because the page itself is built ahead of time
+  const [cutoff, setCutoff] = useState<string | null>(null);
 
   // the pincode from an earlier checkout on this device, if there is one
   useEffect(() => {
@@ -17,6 +19,7 @@ export function DeliveryCheck({ productId }: { productId: string }) {
       const saved = JSON.parse(localStorage.getItem(ADDR_KEY) ?? "null") as { pincode?: unknown } | null;
       if (saved && typeof saved.pincode === "string" && /^\d{6}$/.test(saved.pincode)) setPin(saved.pincode);
     } catch { /* storage blocked */ }
+    setCutoff(cutoffLine());
   }, []);
 
   const eta = etaFor(pin, bag.wantsFix(productId));
@@ -28,6 +31,7 @@ export function DeliveryCheck({ productId }: { productId: string }) {
         </svg>
         <span><strong>{EXPRESS_LINE}</strong> {site.shipping.karnatakaDays} in the rest of Karnataka</span>
       </p>
+      {cutoff && <p className="deliver-cutoff">{cutoff}</p>}
       {site.shipping.onlyKarnataka && <p className="deliver-area">We deliver only in Karnataka for now.</p>}
       <label className="deliver-pin">
         <span>Check your pincode</span>

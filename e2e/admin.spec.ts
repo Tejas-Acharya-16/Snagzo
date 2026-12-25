@@ -92,14 +92,32 @@ test("the owner marks a size sold out and keeps a private count", async ({ page 
   await xl.getByRole("button", { name: "Sold out" }).click();
   await expect(xl.getByRole("button", { name: "Sold out" })).toHaveAttribute("aria-pressed", "true");
   await expect(card.getByRole("status").first()).toContainText("Saved. The shop is updating");
-  const count = card.getByLabel("How many M you have (only you see this)");
+  const count = card.getByLabel("How many M you have (shoppers see it only at 3 or fewer)");
   await count.fill("6");
   await count.press("Enter");
   await expect(card.getByText("Count saved. Only you see it.")).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/4-products.png`, fullPage: true });
-  // shoppers never see the count
+  // shoppers never see a big count
   await page.goto("/p/hoalen-overshirt-blue-m");
   await expect(page.locator("main")).not.toContainText(/6 (left|in stock)/);
+  await expect(page.locator(".few-left")).toHaveCount(0);
+
+  // a real low count shows, on the piece and in the bag, and goes away when the owner clears it
+  await page.goto("/admin/products");
+  await count.fill("2");
+  await count.press("Enter");
+  await expect(card.getByText('Count saved. Shoppers now see "Only 2 left in size M."')).toBeVisible();
+  await page.goto("/p/hoalen-overshirt-blue-m");
+  await expect(page.locator("main .few-left")).toHaveText("Only 2 left in size M.");
+  await page.screenshot({ path: `${SHOTS}/4b-few-left.png` });
+  await page.goto("/p/hoalen-overshirt-blue-l");
+  await expect(page.locator(".few-left")).toHaveCount(0);
+  await page.goto("/admin/products");
+  await count.fill("");
+  await count.press("Enter");
+  await expect(card.getByText("Count cleared.")).toBeVisible();
+  await page.goto("/p/hoalen-overshirt-blue-m");
+  await expect(page.locator(".few-left")).toHaveCount(0);
 });
 
 test("an order moves from packed to shipped with a tracking number, and the dashboard counts it", async ({ page, browser }) => {

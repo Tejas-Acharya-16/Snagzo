@@ -1184,3 +1184,9 @@ body:has(.chat-panel) .install-card { display: none; }
   body { background: #fff; }
   .order-help { border: 0; padding: 0; }
 }
+
+/* real low stock (owner's own count) and the delivery cut-off: plain facts, no red, no timer */
+.few-left { margin: -6px 0 14px; padding: 6px 10px; border-left: 4px solid var(--lime); background: var(--white); border-radius: 6px; font-size: 0.92rem; font-weight: 700; }
+.few-left-bag { margin: 4px 0 6px; }
+.deliver-cutoff { margin: 6px 0 0 32px; font-size: 0.9rem; }
+.bag-sum .g-line { margin-top: 10px; }

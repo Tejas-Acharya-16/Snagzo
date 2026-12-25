@@ -1,5 +1,6 @@
 "use client";
 
+import { site } from "@/config/site";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { FIXES, FIX_KINDS, type FixKind } from "@/config/fixes";
@@ -307,7 +308,7 @@ export function ProductForm({ start }: { start: FormStart }) {
               <label className="adm-field"><span>How many you have</span>
                 <input type="number" inputMode="numeric" min={0} value={s.units ?? ""} placeholder="not counted"
                   onChange={(e) => patchSize(i, { units: e.target.value === "" ? null : Math.max(0, Math.floor(Number(e.target.value))) })} />
-                <small>Only you see this.</small></label>
+                <small>Only you see the number. At {site.lowStockAt} or fewer, shoppers see &quot;Only {site.lowStockAt} left&quot;.</small></label>
             </div>
             <p className="adm-sub" style={{ margin: "4px 0 6px" }}>Flat measurements in cm (leave empty if you don't have them):</p>
             <div className="adm-row">

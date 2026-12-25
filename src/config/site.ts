@@ -56,6 +56,12 @@ export const site = {
    */
   drops: { active: true as boolean, weekday: 5, dayName: "Friday", first: "2027-01-01" },
 
+  /**
+   * DRAFT: "Only 2 left in size M" shows on a size the owner has several of, once his private count on /admin
+   * (Stock) is between 1 and this number. With no count entered, nothing shows. Never a made-up number.
+   */
+  lowStockAt: 3,
+
   /** Business rules the owner decides. Shown on the shipping and bag pages. */
   shipping: {
     flat: 0, // owner, 25 Dec: free delivery on every order (was 70, free above 999)

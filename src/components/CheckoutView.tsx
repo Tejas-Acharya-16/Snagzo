@@ -108,6 +108,8 @@ export function CheckoutView() {
   }, [bag, bag.ready, items, code, payment, bag.fixes, phoneOk ? addr.phone : ""]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const q = serverQuote ?? quoteCart(items, { code, payment, fixes: bag.fixes });
+  // the server holds only one-of-a-kind pieces while the buyer pays; sizes the owner has several of are never held
+  const holdsPieces = items.some((p) => p.stock !== "many");
   const anyFix = items.some((p) => bag.wantsFix(p.id) && fixFor(p));
 
   if (!bag.ready) return <p className="muted">Loading…</p>;
@@ -218,7 +220,7 @@ export function CheckoutView() {
           setBusy(false);
           showError(`${v.data.error ?? "We could not confirm the payment."} If money was taken, it is safe: write to us with order ${orderId}.`);
         },
-        modal: { ondismiss: () => { funnelStep("pay_closed"); setBusy(false); showError("Payment window closed. Your pieces are held for 15 minutes, so you can try again."); } },
+        modal: { ondismiss: () => { funnelStep("pay_closed"); setBusy(false); showError(holdsPieces ? "Payment window closed. One-of-a-kind pieces stay held for 15 minutes, so you can try again." : "Payment window closed. You can try again."); } },
       });
       rzp.on("payment.failed", () => { funnelStep("pay_failed"); setBusy(false); showError("The payment did not go through. No money was taken. Try another method."); });
       rzp.open();
@@ -363,7 +365,7 @@ export function CheckoutView() {
           </button>
         )}
         <p className="g-line">Every piece is covered by the <Link href="/guarantee">Snagzo Guarantee</Link>: original brand, exactly as shown, {site.guarantee.stitchDays}-day stitch guarantee.</p>
-        <p className="muted small">By placing the order you agree to the <Link href="/policies/terms">terms</Link> and <Link href="/policies/returns">returns policy</Link>. Each piece is held for you for 15 minutes while you pay.</p>
+        <p className="muted small">By placing the order you agree to the <Link href="/policies/terms">terms</Link> and <Link href="/policies/returns">returns policy</Link>.{holdsPieces ? " One-of-a-kind pieces are held for you for 15 minutes while you pay." : ""}</p>
       </aside>
     </form>
   );

@@ -1,5 +1,7 @@
 "use client";
 
+import { site } from "@/config/site";
+import { fewLine } from "@/lib/lowStock";
 import { useState } from "react";
 import { useLiveWatch } from "./useLiveWatch";
 
@@ -40,7 +42,9 @@ export function SizeControls({ id, size, status, units }: { id: string; size: st
     if (res?.status === 401) { location.reload(); return; }
     if (!res?.ok) { setMsg("The count didn't save. Try again."); return; }
     setSaved(count);
-    setMsg(units === null ? "Count cleared." : "Count saved. Only you see it.");
+    setMsg(units === null ? "Count cleared."
+      : units >= 1 && units <= site.lowStockAt ? `Count saved. Shoppers now see "${fewLine(units, size)}"`
+      : "Count saved. Only you see it.");
   };
 
   return (
@@ -52,7 +56,7 @@ export function SizeControls({ id, size, status, units }: { id: string; size: st
           <button type="button" aria-pressed={state === "sold"} disabled={busy} onClick={() => flip("sold")}>Sold out</button>
         </div>
         <label>
-          <span className="sr-only">How many {size} you have (only you see this)</span>
+          <span className="sr-only">How many {size} you have (shoppers see it only at {site.lowStockAt} or fewer)</span>
           <input type="number" inputMode="numeric" min={0} placeholder="count" value={count}
             onChange={(e) => setCount(e.target.value)} onBlur={saveCount}
             onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }} />

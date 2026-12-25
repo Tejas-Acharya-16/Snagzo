@@ -46,6 +46,21 @@ export function deliveryBy(pincode: string, now: Date = new Date()): string | nu
   return `Get it by ${indiaDay(now, days)}`;
 }
 
+/** 21 -> "9 pm", 9 -> "9 am" */
+function hourLabel(h: number): string {
+  return `${h % 12 === 0 ? 12 : h % 12} ${h < 12 ? "am" : "pm"}`;
+}
+
+/**
+ * The delivery cut-off, from the stated express hours (no timer, no countdown): before the last express hour an order
+ * reaches Bengaluru the same day, after it the next day. The same rule as deliveryBy.
+ */
+export function cutoffLine(now: Date = new Date()): string {
+  return indiaParts(now).h < ex.lastHour
+    ? `Order before ${hourLabel(ex.lastHour)} and it reaches ${ex.area} today.`
+    : `Order now and it reaches ${ex.area} tomorrow.`;
+}
+
 /**
  * How fast a piece reaches this pincode. null until the pincode has 6 digits.
  * A fix does not change the time (owner's call, 19 Dec): it is done before dispatch, and we send a photo of it.

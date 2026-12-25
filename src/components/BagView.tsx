@@ -9,6 +9,7 @@ import { offers } from "@/config/offers";
 import { site } from "@/config/site";
 import { PriceSummary } from "./PriceSummary";
 import { EXPRESS_LINE } from "@/lib/delivery";
+import { FewLeft } from "./FewLeft";
 import { FixOption } from "./FixOption";
 
 export function BagView() {
@@ -52,6 +53,7 @@ export function BagView() {
                 <Link href={`/p/${p.id}`}><strong>{p.title}</strong></Link>
                 <p className="muted">Size {p.size}. {gradeLabel(p)}.</p>
                 <p className="card-price"><span className="now">{inr(priceOf(p))}</span>{p.mrp !== null && <> <s>{inr(p.mrp)}</s> <span className="off">{offOf(p)}% off</span></>}</p>
+                <FewLeft id={p.id} size={p.size} className="few-left few-left-bag" />
                 <FixOption p={p} compact />
               </div>
               <button type="button" className="link-btn" onClick={() => bag.remove(p.id)} aria-label={`Remove ${p.title} from the bag`}>Remove</button>
@@ -67,6 +69,7 @@ export function BagView() {
         <p className="muted small">Coupons and referral codes go in at checkout. {offers.multiBuy.active ? `${offers.multiBuy.label} is applied automatically.` : ""}</p>
         {!site.orderingOpen && <p className="muted small">Payments are being switched on. You can keep pieces in your bag now and pay once checkout opens.</p>}
         <Link className="btn btn-dark btn-wide" href="/checkout">Checkout</Link>
+        <p className="g-line">Not as shown? Full refund within {site.guarantee.asShownDays} days of delivery, under the <Link href="/guarantee">Snagzo Guarantee</Link>.</p>
         <button type="button" className="link-btn bag-empty-btn" onClick={bag.clear}>Empty the bag</button>
       </aside>
       {/* on phones the price details sit under the list; this keeps the way to checkout in reach */}

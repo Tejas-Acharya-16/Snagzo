@@ -2,21 +2,42 @@
 
 import { useEffect, useState } from "react";
 import { previewMode, site } from "@/config/site";
+import { parseFew } from "@/lib/lowStock";
 
-let pending: Promise<Set<string>> | null = null;
+type Live = { unavailable: Set<string>; few: Record<string, number> };
+const EMPTY: Live = { unavailable: new Set(), few: {} };
 
-/** Pieces sold or being paid for right now (the pages themselves are built ahead of time). */
-export function useLiveUnavailable(): Set<string> {
-  const [set, setSet] = useState<Set<string>>(new Set());
+let pending: Promise<Live> | null = null;
+
+function load(): Promise<Live> {
+  pending ??= fetch("/api/stock")
+    .then((r) => (r.ok ? r.json() : {}))
+    .then((d: { unavailable?: unknown; few?: unknown }) => ({
+      unavailable: new Set(Array.isArray(d.unavailable) ? d.unavailable.filter((x): x is string => typeof x === "string") : []),
+      few: parseFew(d.few, site.lowStockAt),
+    }))
+    .catch(() => EMPTY);
+  return pending;
+}
+
+/** Live stock (the pages themselves are built ahead of time). */
+function useLive(): Live {
+  const [live, setLive] = useState<Live>(EMPTY);
   useEffect(() => {
     if (!site.orderingOpen || previewMode) return;
-    pending ??= fetch("/api/stock")
-      .then((r) => (r.ok ? r.json() : { unavailable: [] }))
-      .then((d: { unavailable?: unknown }) => new Set(Array.isArray(d.unavailable) ? d.unavailable.filter((x): x is string => typeof x === "string") : []))
-      .catch(() => new Set<string>());
-    let live = true;
-    pending.then((s) => live && setSet(s));
-    return () => { live = false; };
+    let on = true;
+    load().then((l) => on && setLive(l));
+    return () => { on = false; };
   }, []);
-  return set;
+  return live;
+}
+
+/** Pieces sold or being paid for right now. */
+export function useLiveUnavailable(): Set<string> {
+  return useLive().unavailable;
+}
+
+/** Sizes with only a few left, by the owner's own count: listing id to units (1 to site.lowStockAt). */
+export function useFewLeft(): Record<string, number> {
+  return useLive().few;
 }
