@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ProductCard } from "./ProductCard";
 import { GRADES, GRADE_ORDER, type Grade } from "@/lib/pricing";
 import { BUDGETS } from "@/lib/budgets";
-import { CATEGORY_LABEL, brandSlug, forGender, offOf, priceOf, type Category, type Gender, type Product, oneCardPerGroup, isShownSample } from "@/lib/products";
+import { CATEGORY_LABEL, brandSlug, forGender, offOf, priceOf, type Category, type Gender, type Product, oneCardPerGroup } from "@/lib/products";
 
 const SORTS = ["new", "price-low", "price-high", "discount"] as const;
 type Sort = (typeof SORTS)[number];
@@ -37,11 +37,10 @@ function readFilters(params: URLSearchParams, categories: string[], sizes: strin
 
 /** "3 pieces" or "2 pieces, 1 sold out": sold-out pieces show, but are not counted as ones you can buy */
 function countText(list: Product[]): string {
-  const samples = list.filter((p) => p.status === "sold" && isShownSample(p)).length;
-  const sold = list.filter((p) => p.status === "sold").length - samples;
-  const open = list.length - sold - samples;
+  const sold = list.filter((p) => p.status === "sold").length;
+  const open = list.length - sold;
   const main = `${open} ${open === 1 ? "piece" : "pieces"}`;
-  return main + (sold ? `, ${sold} sold out` : "") + (samples ? `, ${samples} out of stock` : "");
+  return main + (sold ? `, ${sold} sold out` : "");
 }
 
 function toQuery(f: Filters, fixedGender: Gender | null): string {

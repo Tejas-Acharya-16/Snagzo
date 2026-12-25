@@ -15,13 +15,13 @@ export function ReserveButton({ p, compact = false }: { p: Product; compact?: bo
   const taken = useLiveUnavailable();
   const alert = dropAlertLink();
 
-  if (isShownSample(p)) return <button className="btn btn-wide" disabled>Out of stock</button>;
+  if (isShownSample(p)) return <button className="btn btn-wide" disabled>Sold out</button>;
   if (p.status === "sold") return <button className="btn btn-wide" disabled>Sold out</button>;
   if (p.status === "reserved") return <button className="btn btn-wide" disabled>On hold: someone is paying</button>;
   if (p.sample && !testMode && !previewMode) {
     return (
       <div className="reserve-note">
-        <button className="btn btn-wide" disabled>Out of stock</button>
+        <button className="btn btn-wide" disabled>Sold out</button>
         {alert && !compact && <a className="btn btn-ghost btn-wide" href={alert} rel="noopener noreferrer" target="_blank">Get the drop alert</a>}
       </div>
     );

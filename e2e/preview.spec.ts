@@ -165,7 +165,7 @@ test("lifestyle pictures are never product photos; no page says AI-generated; pi
     }
   }
   expect(await page.locator(".gallery img[src^='/look/']").count()).toBe(0);
-  await expect(page.locator(".sample-note")).toHaveText("Out of stock right now.");
+  await expect(page.locator(".sample-note")).toHaveText("Sold out. More in the next drop.");
 });
 
 test("360° view: only the front photo loads on Data Saver until the buyer opens it, then it turns", async ({ page }) => {
@@ -263,7 +263,7 @@ test("product page: clean first photo, then the flaw box with inside/outside bef
   await box.getByRole("button", { name: /See it/ }).click();
   await expect(box.locator("figcaption")).toContainText("Loose thread");
   await expect(box.locator(".flawbox-photo .ring")).toHaveCount(1);
-  await expect(page.locator(".buy").getByRole("button", { name: "Out of stock" })).toBeDisabled();
+  await expect(page.locator(".buy").getByRole("button", { name: "Sold out" })).toBeDisabled();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });
 
@@ -423,7 +423,9 @@ test("cards: a heart saves the piece and + adds a size to the bag; samples get n
   await page.goto("/saved");
   await expect(page.locator("main")).toContainText("Hoalen");
   await page.goto("/men");
-  const sample = page.locator(".card").filter({ hasText: "Out of stock" }).first();
+  // a shown sample reads "..., sold out" in its link label; a piece that really sold keeps its size and price there.
+  // This e2e build keeps sample stock for sale (build:e2e), so it only guards builds that show samples as sold out.
+  const sample = page.locator(".card").filter({ has: page.locator('a[aria-label$=", sold out"]') }).first();
   await expect(sample.locator(".card-heart, .card-plus")).toHaveCount(0);
 });
 

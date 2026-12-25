@@ -86,7 +86,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           </p>
           <h1>{p.title}</h1>
           {!isShownSample(p) && <SaveShare id={p.id} title={`${p.brand} ${p.title}`} />}
-          {p.sample && <p className="sample-note">Out of stock right now.</p>}
+          {p.sample && <p className="sample-note">Sold out. More in the next drop.</p>}
           {!p.sample && p.note && <p className="piece-note">{p.note}</p>}
           {!p.sample && (() => {
             const r = reviewStats(ratingsFor(p));

@@ -1089,7 +1089,7 @@ body:has(.chat-panel) .install-card { display: none; }
 .sg-table tbody th { text-align: left; }
 .sg-table [aria-current="true"] { background: var(--lime); font-weight: 800; }
 
-/* Out of stock and sold out: a bold band across the photo, like the big stores (owner, 25 Dec) */
+/* Sold out: a bold band across the photo, like the big stores (owner, 25 Dec) */
 .card-sold .card-img img { opacity: 0.45; filter: grayscale(1); }
 .card.card-sold .state { top: 50%; bottom: auto; left: 0; right: 0; transform: translateY(-50%); border-radius: 0; background: rgba(13,16,14,.86); color: var(--white); text-align: center; text-transform: uppercase; letter-spacing: .08em; font-size: 0.9rem; font-weight: 800; padding: 9px 8px; }
 .card-sold .chip-360 { display: none; }

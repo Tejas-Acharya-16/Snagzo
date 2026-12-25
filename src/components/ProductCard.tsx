@@ -17,7 +17,7 @@ export function ProductCard({ p, first = false }: { p: Product; first?: boolean 
   const buyable = sizesOf(p).filter((x) => x.status === "available" && !x.sample).map((x) => ({ id: x.id, size: x.size }));
   return (
     <article className={`card card-${p.status}`}>
-      <Link href={`/p/${p.id}`} className="card-link" aria-label={isShownSample(p) ? `${p.brand} ${p.title}, out of stock` : `${p.brand} ${p.title}, size ${p.size}, ${inr(priceOf(p))}${offOf(p) !== null ? `, ${offOf(p)}% off` : ""}`}>
+      <Link href={`/p/${p.id}`} className="card-link" aria-label={isShownSample(p) ? `${p.brand} ${p.title}, sold out` : `${p.brand} ${p.title}, size ${p.size}, ${inr(priceOf(p))}${offOf(p) !== null ? `, ${offOf(p)}% off` : ""}`}>
         <div className="card-img">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={imageUrl(p, p.images[0] ?? "")} alt="" width={600} height={Math.round(600 * p.aspect)} loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : "auto"} decoding="async" />
@@ -26,14 +26,14 @@ export function ProductCard({ p, first = false }: { p: Product; first?: boolean 
             <img className="card-img-2" src={imageUrl(p, second)} alt="" width={600} height={Math.round(600 * p.aspect)} loading="lazy" decoding="async" />
           )}
           {p.spin && <span className="chip-360" aria-label="Has a 360° view">360°</span>}
-          {p.status !== "available" && <span className="state">{isShownSample(p) ? "Out of stock" : p.status === "sold" ? "Sold out" : "On hold"}</span>}
+          {p.status !== "available" && <span className="state">{p.status === "sold" ? "Sold out" : "On hold"}</span>}
         </div>
         <div className="card-body">
           {/* the brand is highlighted in the text, never painted on the photo (owner, 19 Dec) */}
           <p className="card-brand"><mark>{p.brand}</mark></p>
           <h3>{p.title}</h3>
           {isShownSample(p) ? (
-            <p className="card-price muted">Out of stock</p>
+            <p className="card-price muted">Sold out</p>
           ) : (
             <p className="card-price">
               <span className="now">{inr(priceOf(p))}</span>{p.mrp !== null && <> <s>{inr(p.mrp)}</s> <span className="off">{offOf(p)}% off</span></>}
