@@ -243,7 +243,7 @@ s { color: var(--graphite); }
 .size-other { background: var(--white); color: var(--ink); text-decoration: none; }
 .size-other:hover, .size-other:focus-visible { background: var(--lime); }
 .size-off { background: transparent; color: var(--graphite); border-color: var(--line); }
-.highlights { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.9rem; font-weight: 600; }
+.highlights { list-style: none; padding: 0; margin: 10px 0 12px; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.9rem; font-weight: 600; }
 .highlights li::before { content: "✓ "; color: var(--ink); }
 .rate-line { margin: 6px 0 0; font-size: 0.92rem; }
 .rate-line a { color: var(--graphite); text-decoration: none; }
