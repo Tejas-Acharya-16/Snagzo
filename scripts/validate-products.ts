@@ -1,6 +1,7 @@
 import { existsSync, statSync } from "node:fs";
 import { allProducts, imageUrl, offOf } from "../src/lib/products";
 import { GRADES } from "../src/lib/pricing";
+import { BUYER_PHOTOS } from "../src/lib/buyerPhotos";
 
 // Run with: npm run validate
 // Fails (exit 1) on anything that would put a wrong or unsafe listing on the site.
@@ -48,6 +49,10 @@ for (const p of allProducts()) {
   for (const d of p.defects) {
     if (d.image >= p.images.length) fail(p.id, `a flaw points at image ${d.image}, which does not exist`);
   }
+}
+for (const b of BUYER_PHOTOS) {
+  if (!ids.has(b.piece)) fail(b.file, `buyer photo for unknown piece ${b.piece}`);
+  if (!existsSync(`public/customers/${b.file}`)) fail(b.file, "buyer photo file missing in public/customers");
 }
 console.log(problems === 0 ? `ok: ${ids.size} products valid` : `${problems} problem(s)`);
 process.exit(problems === 0 ? 0 : 1);

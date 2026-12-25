@@ -64,6 +64,10 @@ export const ProductSchema = z.object({
   status: z.enum(["available", "reserved", "sold"]),
   addedAt: z.string(),
   note: z.string().max(300).nullable(),
+  /** the same model in other sizes: listings that share a group show size buttons and one card in grids */
+  group: z.string().regex(/^[a-z0-9-]{3,32}$/).nullable().default(null),
+  /** use the photos of another listing in the same group (same model, photographed once); null: its own folder */
+  photosFrom: z.string().regex(/^[a-z0-9-]{3,32}$/).nullable().default(null),
 }).refine((p) => offInRange(p.grade, p.off), {
   message: "off must be inside the grade's range (small 70-80, medium 75-80, large 80-90)",
   path: ["off"],
@@ -85,7 +89,7 @@ const keepSampleStock = testMode || process.env.NEXT_PUBLIC_SNAGZO_KEEP_SAMPLE_S
 const parsed = withSampleStock(z.array(ProductSchema).parse(raw), site.samplesSoldOut && !keepSampleStock);
 
 export function imageUrl(p: Product, file: string): string {
-  return p.sample ? `/sample/${file}` : `/products/${p.id}/${file}`;
+  return p.sample ? `/sample/${file}` : `/products/${p.photosFrom ?? p.id}/${file}`;
 }
 
 export function priceOf(p: Product): number {
@@ -126,6 +130,29 @@ export function allProducts(includeSamples = true): Product[] {
 
 export function getProduct(id: string): Product | undefined {
   return parsed.find((p) => p.id === id);
+}
+
+const SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL"];
+function sizeRank(s: string): number {
+  const i = SIZE_ORDER.indexOf(s.toUpperCase());
+  return i >= 0 ? i : 100 + (Number(s) || 0);
+}
+
+/** Every listing of the same model (its group), smallest size first; just the piece itself when it has no group. */
+export function sizesOf(p: Product): Product[] {
+  if (!p.group) return [p];
+  return parsed.filter((x) => x.group === p.group).sort((a, b) => sizeRank(a.size) - sizeRank(b.size));
+}
+
+/** Grids show a model once: the first listing of each group in the list's order (the list puts available pieces first). */
+export function oneCardPerGroup(list: Product[]): Product[] {
+  const seen = new Set<string>();
+  return list.filter((p) => {
+    if (!p.group) return true;
+    if (seen.has(p.group)) return false;
+    seen.add(p.group);
+    return true;
+  });
 }
 
 export function gradeIndex(g: Grade): number {

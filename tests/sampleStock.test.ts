@@ -17,3 +17,23 @@ describe("sample pieces sold out once real pieces are on sale", () => {
     expect(real!.defects.every((d) => d.side === "inside")).toBe(true);
   });
 });
+
+import { getProduct, oneCardPerGroup, sizesOf } from "@/lib/products";
+import { buyerPhotosFor } from "@/lib/buyerPhotos";
+
+describe("one model in several sizes", () => {
+  const m = getProduct("hoalen-overshirt-blue-m")!;
+  it("lists the sizes smallest first and shares the size M photos", () => {
+    expect(sizesOf(m).map((p) => p.size)).toEqual(["S", "M", "L", "XL", "XXL"]);
+    expect(getProduct("hoalen-overshirt-blue-xl")!.photosFrom).toBe("hoalen-overshirt-blue-m");
+  });
+  it("grids show the model once", () => {
+    const cards = oneCardPerGroup(allProducts());
+    expect(cards.filter((p) => p.group === "hoalen-overshirt-blue")).toHaveLength(1);
+  });
+  it("buyer photos show on every size of the model, and only real consented ones exist", () => {
+    const photo = { piece: "hoalen-overshirt-blue-s", file: "x-1.webp", name: "Asha", date: "2027-01-02", consented: true as const };
+    expect(buyerPhotosFor(m, [photo])).toHaveLength(1);
+    expect(buyerPhotosFor(getProduct("smp-shirt-sky")!, [photo])).toHaveLength(0);
+  });
+});

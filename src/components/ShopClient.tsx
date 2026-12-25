@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ProductCard } from "./ProductCard";
 import { GRADES, GRADE_ORDER, type Grade } from "@/lib/pricing";
 import { BUDGETS } from "@/lib/budgets";
-import { CATEGORY_LABEL, brandSlug, forGender, offOf, priceOf, type Category, type Gender, type Product } from "@/lib/products";
+import { CATEGORY_LABEL, brandSlug, forGender, offOf, priceOf, type Category, type Gender, type Product, oneCardPerGroup } from "@/lib/products";
 
 const SORTS = ["new", "price-low", "price-high", "discount"] as const;
 type Sort = (typeof SORTS)[number];
@@ -117,7 +117,7 @@ function ShopView({ products, fixed, filters, update, clear }: ViewProps) {
     if (sort === "price-high") list = [...list].sort((a, b) => priceOf(b) - priceOf(a));
     if (sort === "discount") list = [...list].sort((a, b) => offOf(b) - offOf(a));
     // sold-out pieces stay in view (they show what goes fast) but always after the ones you can buy
-    return [...list.filter((p) => p.status !== "sold"), ...list.filter((p) => p.status === "sold")];
+    return oneCardPerGroup([...list.filter((p) => p.status !== "sold"), ...list.filter((p) => p.status === "sold")]);
   }, [scoped, grade, category, brand, size, max, sort, hideSold, inside]);
 
   const active = [grade, brand, size, max, hideSold || null, inside || null].filter(Boolean).length;

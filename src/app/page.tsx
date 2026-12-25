@@ -6,7 +6,7 @@ import { Faq } from "@/components/Faq";
 import { ReviewsBand, reviewStats } from "@/components/Reviews";
 import { PromiseBand } from "@/components/PromiseBand";
 import { GRADES, GRADE_ORDER } from "@/lib/pricing";
-import { CATEGORIES, CATEGORY_LABEL, allProducts, brandSlug, forGender, imageUrl, offOf, priceOf, type Gender, type Product } from "@/lib/products";
+import { CATEGORIES, CATEGORY_LABEL, allProducts, brandSlug, forGender, imageUrl, offOf, oneCardPerGroup, priceOf, type Gender, type Product } from "@/lib/products";
 import { LOOK_ALT, look, lookSrcSet } from "@/lib/looks";
 import { offers, liveCoupons, festive } from "@/config/offers";
 import { FestiveBand } from "@/components/FestiveBand";
@@ -36,7 +36,7 @@ export const metadata: Metadata = pageMeta({ description: SITE_DESCRIPTION, path
 export default function Home() {
   const all = allProducts(site.showSamples);
   const available = all.filter((p) => p.status === "available");
-  const fresh = available.slice(0, 8);
+  const fresh = oneCardPerGroup(available).slice(0, 8);
   // a budget that shows the same pieces as the one before it adds nothing
   const budgets = BUDGETS.map((b) => ({ b, n: available.filter((p) => priceOf(p) <= b).length }))
     .filter((x, i, all) => x.n > 0 && (i === 0 || x.n !== all[i - 1]!.n));
@@ -298,7 +298,7 @@ export default function Home() {
             <Link href="/shop?side=inside" className="text-link">See all</Link>
           </div>
           <p className="muted">Inside a seam, a hem or the lining. Outside, it looks new.</p>
-          <div className="grid">{insideOnly.slice(0, 4).map((p) => <ProductCard key={p.id} p={p} />)}</div>
+          <div className="grid">{oneCardPerGroup(insideOnly).slice(0, 4).map((p) => <ProductCard key={p.id} p={p} />)}</div>
         </section>
       )}
 

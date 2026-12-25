@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { inr } from "@/lib/pricing";
-import { gradeLabel, imageUrl, offOf, priceOf, type Product } from "@/lib/products";
+import { gradeLabel, imageUrl, offOf, priceOf, sizesOf, type Product } from "@/lib/products";
 
 /**
  * A store card: the clean first photo (never the flaw), the price and the saving.
@@ -11,6 +11,8 @@ import { gradeLabel, imageUrl, offOf, priceOf, type Product } from "@/lib/produc
 export function ProductCard({ p, first = false }: { p: Product; first?: boolean }) {
   // hover shows a second clean photo (back, styled shot), never the flaw close-up: the grid stays clean
   const second = p.defects.some((d) => d.image === 1) ? undefined : p.images[1];
+  const open = sizesOf(p).filter((x) => x.status === "available").map((x) => x.size);
+  const sizeText = p.group && open.length > 1 ? `Sizes ${open.join(", ")}` : `Size ${p.size}`;
   return (
     <article className={`card card-${p.status}`}>
       <Link href={`/p/${p.id}`} className="card-link" aria-label={`${p.brand} ${p.title}, size ${p.size}, ${inr(priceOf(p))}, ${offOf(p)}% off`}>
@@ -31,7 +33,7 @@ export function ProductCard({ p, first = false }: { p: Product; first?: boolean 
           <p className="card-price">
             <span className="now">{inr(priceOf(p))}</span> <s>{inr(p.mrp)}</s> <span className="off">{offOf(p)}% off</span>
           </p>
-          <p className="card-meta">Size {p.size}, {gradeLabel(p).toLowerCase()}{p.defects.every((d) => d.side === "inside") ? " inside" : ""}{p.sample && <span className="card-sample">Sample</span>}</p>
+          <p className="card-meta">{sizeText}, {gradeLabel(p).toLowerCase()}{p.defects.every((d) => d.side === "inside") ? " inside" : ""}{p.sample && <span className="card-sample">Sample</span>}</p>
         </div>
       </Link>
     </article>

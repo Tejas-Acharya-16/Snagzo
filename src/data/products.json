@@ -6,7 +6,7 @@
     "category": "shirt",
     "fit": "men",
     "size": "M",
-    "mrp": 3999,
+    "mrp": 3199,
     "grade": "small",
     "off": 75,
     "measurements": {
@@ -60,7 +60,249 @@
     "labelPhoto": "6-label.webp",
     "status": "available",
     "addedAt": "2026-12-25T11:30:00.000Z",
-    "note": "Photos 1 and 3 show the fit on a model made with AI. Every other photo is this exact piece, with its inner flaw. Spare buttons come on the care label."
+    "note": "Photos 1 and 3 show the fit on a model made with AI. Every other photo is this exact piece, with its inner flaw. Spare buttons come on the care label.",
+    "group": "hoalen-overshirt-blue",
+    "photosFrom": null
+  },
+  {
+    "id": "hoalen-overshirt-blue-s",
+    "brand": "Hoalen",
+    "title": "Plaid flannel overshirt, dusty blue",
+    "category": "shirt",
+    "fit": "men",
+    "size": "S",
+    "mrp": 3199,
+    "grade": "small",
+    "off": 75,
+    "measurements": {},
+    "material": "100% cotton flannel",
+    "origin": "India",
+    "sample": false,
+    "defects": [
+      {
+        "x": 43.8,
+        "y": 15.8,
+        "r": 8,
+        "at": {
+          "x": 44,
+          "y": 62
+        },
+        "image": 3,
+        "note": "Inside: a small mended spot with a few loose threads on an inner seam, about 2 cm. Not seen when worn.",
+        "side": "inside",
+        "fix": "thread"
+      },
+      {
+        "x": 59.9,
+        "y": 43.8,
+        "r": 7,
+        "at": {
+          "x": 45,
+          "y": 66
+        },
+        "image": 3,
+        "note": "Inside: a short re-stitched line on the same seam, about 3 cm. Holds firm. Not seen when worn.",
+        "side": "inside",
+        "fix": null
+      }
+    ],
+    "images": [
+      "1-model.webp",
+      "2-front.webp",
+      "3-model.webp",
+      "4-flaw.webp",
+      "5-flaw-open.webp",
+      "6-label.webp",
+      "7-care-label.webp"
+    ],
+    "spin": null,
+    "aspect": 1.25,
+    "labelPhoto": "6-label.webp",
+    "status": "available",
+    "addedAt": "2026-12-25T11:30:00.000Z",
+    "note": "Photos 1 and 3 show the fit on a model made with AI. Every other photo is this exact piece, with its inner flaw. Spare buttons come on the care label. Photos show size M; this listing is size S.",
+    "group": "hoalen-overshirt-blue",
+    "photosFrom": "hoalen-overshirt-blue-m"
+  },
+  {
+    "id": "hoalen-overshirt-blue-l",
+    "brand": "Hoalen",
+    "title": "Plaid flannel overshirt, dusty blue",
+    "category": "shirt",
+    "fit": "men",
+    "size": "L",
+    "mrp": 3199,
+    "grade": "small",
+    "off": 75,
+    "measurements": {},
+    "material": "100% cotton flannel",
+    "origin": "India",
+    "sample": false,
+    "defects": [
+      {
+        "x": 43.8,
+        "y": 15.8,
+        "r": 8,
+        "at": {
+          "x": 44,
+          "y": 62
+        },
+        "image": 3,
+        "note": "Inside: a small mended spot with a few loose threads on an inner seam, about 2 cm. Not seen when worn.",
+        "side": "inside",
+        "fix": "thread"
+      },
+      {
+        "x": 59.9,
+        "y": 43.8,
+        "r": 7,
+        "at": {
+          "x": 45,
+          "y": 66
+        },
+        "image": 3,
+        "note": "Inside: a short re-stitched line on the same seam, about 3 cm. Holds firm. Not seen when worn.",
+        "side": "inside",
+        "fix": null
+      }
+    ],
+    "images": [
+      "1-model.webp",
+      "2-front.webp",
+      "3-model.webp",
+      "4-flaw.webp",
+      "5-flaw-open.webp",
+      "6-label.webp",
+      "7-care-label.webp"
+    ],
+    "spin": null,
+    "aspect": 1.25,
+    "labelPhoto": "6-label.webp",
+    "status": "available",
+    "addedAt": "2026-12-25T11:30:00.000Z",
+    "note": "Photos 1 and 3 show the fit on a model made with AI. Every other photo is this exact piece, with its inner flaw. Spare buttons come on the care label. Photos show size M; this listing is size L.",
+    "group": "hoalen-overshirt-blue",
+    "photosFrom": "hoalen-overshirt-blue-m"
+  },
+  {
+    "id": "hoalen-overshirt-blue-xl",
+    "brand": "Hoalen",
+    "title": "Plaid flannel overshirt, dusty blue",
+    "category": "shirt",
+    "fit": "men",
+    "size": "XL",
+    "mrp": 3199,
+    "grade": "small",
+    "off": 75,
+    "measurements": {},
+    "material": "100% cotton flannel",
+    "origin": "India",
+    "sample": false,
+    "defects": [
+      {
+        "x": 43.8,
+        "y": 15.8,
+        "r": 8,
+        "at": {
+          "x": 44,
+          "y": 62
+        },
+        "image": 3,
+        "note": "Inside: a small mended spot with a few loose threads on an inner seam, about 2 cm. Not seen when worn.",
+        "side": "inside",
+        "fix": "thread"
+      },
+      {
+        "x": 59.9,
+        "y": 43.8,
+        "r": 7,
+        "at": {
+          "x": 45,
+          "y": 66
+        },
+        "image": 3,
+        "note": "Inside: a short re-stitched line on the same seam, about 3 cm. Holds firm. Not seen when worn.",
+        "side": "inside",
+        "fix": null
+      }
+    ],
+    "images": [
+      "1-model.webp",
+      "2-front.webp",
+      "3-model.webp",
+      "4-flaw.webp",
+      "5-flaw-open.webp",
+      "6-label.webp",
+      "7-care-label.webp"
+    ],
+    "spin": null,
+    "aspect": 1.25,
+    "labelPhoto": "6-label.webp",
+    "status": "available",
+    "addedAt": "2026-12-25T11:30:00.000Z",
+    "note": "Photos 1 and 3 show the fit on a model made with AI. Every other photo is this exact piece, with its inner flaw. Spare buttons come on the care label. Photos show size M; this listing is size XL.",
+    "group": "hoalen-overshirt-blue",
+    "photosFrom": "hoalen-overshirt-blue-m"
+  },
+  {
+    "id": "hoalen-overshirt-blue-xxl",
+    "brand": "Hoalen",
+    "title": "Plaid flannel overshirt, dusty blue",
+    "category": "shirt",
+    "fit": "men",
+    "size": "XXL",
+    "mrp": 3199,
+    "grade": "small",
+    "off": 75,
+    "measurements": {},
+    "material": "100% cotton flannel",
+    "origin": "India",
+    "sample": false,
+    "defects": [
+      {
+        "x": 43.8,
+        "y": 15.8,
+        "r": 8,
+        "at": {
+          "x": 44,
+          "y": 62
+        },
+        "image": 3,
+        "note": "Inside: a small mended spot with a few loose threads on an inner seam, about 2 cm. Not seen when worn.",
+        "side": "inside",
+        "fix": "thread"
+      },
+      {
+        "x": 59.9,
+        "y": 43.8,
+        "r": 7,
+        "at": {
+          "x": 45,
+          "y": 66
+        },
+        "image": 3,
+        "note": "Inside: a short re-stitched line on the same seam, about 3 cm. Holds firm. Not seen when worn.",
+        "side": "inside",
+        "fix": null
+      }
+    ],
+    "images": [
+      "1-model.webp",
+      "2-front.webp",
+      "3-model.webp",
+      "4-flaw.webp",
+      "5-flaw-open.webp",
+      "6-label.webp",
+      "7-care-label.webp"
+    ],
+    "spin": null,
+    "aspect": 1.25,
+    "labelPhoto": "6-label.webp",
+    "status": "available",
+    "addedAt": "2026-12-25T11:30:00.000Z",
+    "note": "Photos 1 and 3 show the fit on a model made with AI. Every other photo is this exact piece, with its inner flaw. Spare buttons come on the care label. Photos show size M; this listing is size XXL.",
+    "group": "hoalen-overshirt-blue",
+    "photosFrom": "hoalen-overshirt-blue-m"
   },
   {
     "id": "smp-bomber-black",

@@ -8,12 +8,13 @@ import { FlawBox } from "@/components/FlawBox";
 import { ReserveButton } from "@/components/ReserveButton";
 import { StickyBuy } from "@/components/StickyBuy";
 import { ReviewsBand } from "@/components/Reviews";
+import { BuyerPhotos } from "@/components/BuyerPhotos";
 import { TrustRow } from "@/components/TrustRow";
 import { DeliveryCheck } from "@/components/DeliveryCheck";
 import { DELIVERY_SUMMARY } from "@/lib/delivery";
 import { GuaranteeBadge } from "@/components/GuaranteeBadge";
 import { inr } from "@/lib/pricing";
-import { CATEGORY_LABEL, allProducts, brandSlug, forGender, getProduct, gradeLabel, imageUrl, offOf, priceOf, savingOf, type Gender } from "@/lib/products";
+import { CATEGORY_LABEL, allProducts, brandSlug, forGender, getProduct, gradeLabel, imageUrl, offOf, priceOf, savingOf, sizesOf, type Gender } from "@/lib/products";
 import { site } from "@/config/site";
 import { askLink } from "@/lib/whatsapp";
 import { shippingSentence } from "@/lib/shippingText";
@@ -91,11 +92,29 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
             <p className="price-low">Lowest price on Snagzo in the last 30 days: {inr(priceOf(p))}</p>
           </div>
 
-          <div className="size-row">
-            <span className="size-label">Size</span>
-            <span className="size-chip" aria-label={`Size ${p.size}, the only one`}>{p.size}</span>
-            <span className="muted">Only this one piece. <a href="#size-h">See measurements</a></span>
-          </div>
+          {p.group ? (
+            <div className="size-row">
+              <span className="size-label" id="sizes-h">Size</span>
+              <nav className="size-pick" aria-labelledby="sizes-h">
+                {sizesOf(p).map((x) =>
+                  x.id === p.id ? (
+                    <span key={x.id} className="size-chip" aria-current="page">{x.size}</span>
+                  ) : x.status === "sold" ? (
+                    <s key={x.id} className="size-chip size-off" aria-label={`Size ${x.size}, sold out`}>{x.size}</s>
+                  ) : (
+                    <Link key={x.id} href={`/p/${x.id}`} className="size-chip size-other" aria-label={`Size ${x.size}`}>{x.size}</Link>
+                  ),
+                )}
+              </nav>
+              <span className="muted"><a href="#size-h">See measurements</a></span>
+            </div>
+          ) : (
+            <div className="size-row">
+              <span className="size-label">Size</span>
+              <span className="size-chip" aria-label={`Size ${p.size}, the only one`}>{p.size}</span>
+              <span className="muted">Only this one piece. <a href="#size-h">See measurements</a></span>
+            </div>
+          )}
 
           <FlawBox p={p} />
 
@@ -108,6 +127,8 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           <GuaranteeBadge />
 
           <TrustRow sample={p.sample} />
+
+          <BuyerPhotos p={p} />
 
           <div className="acc">
             <details open>

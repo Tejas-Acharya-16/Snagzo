@@ -239,6 +239,14 @@ s { color: var(--graphite); }
 .size-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 0 0 16px; font-size: 0.92rem; }
 .size-label { font-weight: 700; }
 .size-chip { min-width: 48px; height: 44px; padding: 0 12px; display: inline-grid; place-items: center; border: 2px solid var(--ink); border-radius: 10px; background: var(--ink); color: var(--paper); font-weight: 800; }
+.size-pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.size-other { background: var(--white); color: var(--ink); text-decoration: none; }
+.size-other:hover, .size-other:focus-visible { background: var(--lime); }
+.size-off { background: transparent; color: var(--graphite); border-color: var(--line); }
+.buyer-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }
+.buyer-photos figure { margin: 0; }
+.buyer-photos img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 12px; background: var(--stone); }
+.buyer-photos figcaption { font-size: 0.86rem; color: var(--graphite); margin-top: 4px; }
 .flawbox { border: 2px dashed var(--ink); border-radius: 14px; padding: 14px; margin: 0 0 16px; background: var(--white); }
 .flawbox-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .flawbox h2 { font-size: 1.35rem; margin: 0; }
