@@ -243,6 +243,8 @@ s { color: var(--graphite); }
 .size-other { background: var(--white); color: var(--ink); text-decoration: none; }
 .size-other:hover, .size-other:focus-visible { background: var(--lime); }
 .size-off { background: transparent; color: var(--graphite); border-color: var(--line); }
+.buyers { margin: 18px 0 8px; }
+.buyers h2 { font-size: 1.15rem; margin: 0 0 6px; }
 .buyer-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }
 .buyer-photos figure { margin: 0; }
 .buyer-photos img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 12px; background: var(--stone); }
