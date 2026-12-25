@@ -18,6 +18,9 @@ export type OrderStatus =
   | "pending_payment" | "paid" | "cod_placed" | "failed" | "cancelled" | "needs_refund"
   | "packed" | "shipped" | "delivered" | "refunded";
 
+/** A cash-on-delivery order still waiting for its cash: placed, packed or on the way. */
+export const OPEN_COD: ReadonlySet<OrderStatus> = new Set<OrderStatus>(["cod_placed", "packed", "shipped"]);
+
 /** A real purchase: paid or placed for cash on delivery, at any step after that. */
 export const PLACED_STATUSES: ReadonlySet<OrderStatus> = new Set(["paid", "cod_placed", "packed", "shipped", "delivered"]);
 /** Orders the admin list leaves out: checkouts that never got paid or placed. */
@@ -80,6 +83,8 @@ export interface Store {
   markCodPlaced(id: string): Promise<PayResult>;
   markFailed(id: string): Promise<void>;
   paidOrdersForPhone(phone: string): Promise<number>;
+  /** Cash-on-delivery orders for this phone that are placed but not yet delivered or closed. */
+  openCodOrdersForPhone(phone: string): Promise<number>;
   referralOwner(code: string): Promise<string | null>;
   referralCodeFor(phone: string): Promise<string>;
   recordReferralUse(code: string, orderId: string, friendPhone: string): Promise<void>;
@@ -227,6 +232,9 @@ export class MemoryStore implements Store, EventSource {
   }
   async paidOrdersForPhone(phone: string) {
     return [...this.orders.values()].filter((o) => o.phone === phone && PLACED_STATUSES.has(o.status)).length;
+  }
+  async openCodOrdersForPhone(phone: string) {
+    return [...this.orders.values()].filter((o) => o.phone === phone && o.payment === "cod" && OPEN_COD.has(o.status)).length;
   }
   async shipmentFor(orderId: string) { return this.shipments.get(orderId) ?? null; }
   /** Test mode only: what the back office does to an order (compare-and-set, like FulfilmentService). */
@@ -392,6 +400,10 @@ export class SupabaseStore implements Store {
   async markFailed(id: string) { await this.rpc("mark_failed", { p_order: id }); }
   async paidOrdersForPhone(phone: string) {
     const rows = await this.call<unknown[]>(`orders?${this.phoneFilter("phone", phone)}&status=in.(${[...PLACED_STATUSES].join(",")})&select=id&limit=1`);
+    return rows.length;
+  }
+  async openCodOrdersForPhone(phone: string) {
+    const rows = await this.call<unknown[]>(`orders?${this.phoneFilter("phone", phone)}&payment=eq.cod&status=in.(${[...OPEN_COD].join(",")})&select=id&limit=1`);
     return rows.length;
   }
   async shipmentFor(orderId: string): Promise<Shipment | null> {

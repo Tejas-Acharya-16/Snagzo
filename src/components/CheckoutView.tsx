@@ -320,7 +320,7 @@ export function CheckoutView() {
               {methods.cod && (
                 <label className={payment === "cod" ? "on" : ""}>
                   <input type="radio" name="pay" checked={payment === "cod"} onChange={() => setPayment("cod")} />
-                  <span><strong>Cash on delivery</strong><small>Pay when it arrives. {inr(site.codFee)} extra.</small></span>
+                  <span><strong>Cash on delivery</strong><small>Pay {inr(site.codFee)} extra in cash when it arrives. UPI has no extra fee.</small></span>
                 </label>
               )}
             </fieldset>

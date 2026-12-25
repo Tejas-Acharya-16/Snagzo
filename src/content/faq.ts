@@ -46,7 +46,7 @@ export const FAQ: FaqItem[] = [
   { group: "delivery", q: "Where do you deliver?", a: `${site.shipping.cities}.` },
   { group: "delivery", q: "How much is shipping?", a: shippingSentence() },
   { group: "delivery", home: true, q: "How do I pay?", a: `UPI, card or netbanking. Your piece is held for ${PIECE_HOLD_MINUTES} minutes while you pay.` },
-  { group: "delivery", q: "Is cash on delivery available?", a: site.cod ? `Yes, where your courier offers it, for a ₹${site.codFee} fee shown before you order.` : "Not yet. You can pay by UPI, card or netbanking." },
+  { group: "delivery", q: "Is cash on delivery available?", a: site.cod ? `Yes, in Karnataka. It costs ₹${site.codFee} extra, shown before you order, and you pay in cash when it arrives. One cash-on-delivery order at a time per phone number. Paying online by UPI has no extra fee.` : "Not yet. You can pay by UPI, card or netbanking." },
   // Returns and the guarantee
   { group: "returns", home: true, q: "Can I return a piece?", a: "Yes, if the size is wrong or a flaw was not shown. The flaw we showed is not a reason to return." },
   { group: "returns", home: true, q: "Is there a guarantee?", a: `Yes, Snagzo's own: original brand, exactly as shown, and a ${G.stitchDays}-day stitch guarantee.` },

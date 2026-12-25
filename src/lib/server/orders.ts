@@ -83,6 +83,10 @@ export async function placeOrder(store: Store, body: CheckoutIn): Promise<PlaceR
   if (body.payment === "prepaid" && !m.prepaid) return { ok: false, status: 503, error: "Online payment is not set up yet." };
   if (body.payment === "cod" && !m.cod) return { ok: false, status: 400, error: "Cash on delivery is not available." };
   if (!deliverable(body.address.pincode)) return { ok: false, status: 400, error: "We do not deliver to this pincode yet." };
+  // one cash-on-delivery order at a time per phone, so a fake number cannot tie up stock and courier trips
+  if (body.payment === "cod" && (await store.openCodOrdersForPhone(body.address.phone)) > 0) {
+    return { ok: false, status: 409, error: "You already have a cash-on-delivery order on the way. Pay online for this one, or wait until the first one is delivered." };
+  }
 
   const r = resolveItems(body.ids);
   if (!r.ok) return r;

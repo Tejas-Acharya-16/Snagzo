@@ -28,7 +28,7 @@ export const POLICIES: Record<string, Policy> = {
       { h: "You can return a piece if", p: ["We sent the wrong size or the wrong piece.", "It has a flaw that is not in the photos, or a flaw that is clearly bigger than we described.", "It does not match its photos in some other way."] },
       { h: "You cannot return a piece for", p: ["The flaw we photographed and described. That is what the discount pays for."] },
       { h: "How", p: [`Write to us (WhatsApp or email, with your order number) within ${s.returns.windowDays} days of delivery, with photos of the problem. A short video of opening the parcel helps us settle it faster, but you do not need one.`, "We arrange the pickup or tell you where to send it back. When the mistake is ours, we pay the return shipping."] },
-      { h: "Refund", p: [`We refund to the way you paid within ${s.returns.refundDays} working days after the piece reaches us and we check it.`] },
+      { h: "Refund", p: [`We refund to the way you paid within ${s.returns.refundDays} working days after the piece reaches us and we check it.`, ...(s.cod ? [`Cash-on-delivery orders are refunded by UPI to a number you give us. The ₹${s.codFee} cash-on-delivery fee is refunded too when the mistake is ours.`] : [])] },
       { h: "Snagzo Guarantee", p: [`On top of this policy, every piece has the Snagzo Guarantee: original brand (${s.guarantee.originalDays} days), exactly as shown (${s.guarantee.asShownDays} days) and a ${s.guarantee.stitchDays}-day stitch guarantee. It is Snagzo's own promise, not the brand's warranty. See the Snagzo Guarantee page for the full terms.`] },
     ],
   },

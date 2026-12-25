@@ -75,10 +75,11 @@ export const site = {
   payment: "Online through Razorpay (UPI, cards, netbanking, wallets), or cash on delivery where it is available",
   /**
    * Cash on delivery. Many first-time buyers in India only order from a new shop with COD.
-   * DRAFT: off until you set it up with your courier (they collect the cash; there is a fee).
+   * On since 25 Dec 2026 (owner's call). The owner or his delivery person collects the cash.
+   * One open cash-on-delivery order per phone at a time (src/lib/server/orders.ts).
    */
-  cod: false as boolean,
-  /** DRAFT: extra charge for cash on delivery, shown before the order is placed */
+  cod: true as boolean,
+  /** Extra charge for cash on delivery, shown before the order is placed (owner left the amount to us: ₹49). */
   codFee: 49,
   /** Set true only after the policy pages were checked and approved by the owner. */
   policiesReviewed: false,

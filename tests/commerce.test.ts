@@ -145,6 +145,18 @@ describe("orders (memory store, demo payments)", () => {
     expect(await store.unavailable()).not.toContain(id);
   });
 
+  it("one open cash-on-delivery order per phone; paying online is never limited", async () => {
+    const id = "hoalen-overshirt-blue-xl";
+    const addr = { ...ADDR, phone: "9555500001" };
+    const first = await placeOrder(store, { ids: [id], code: "", payment: "cod", address: addr });
+    const second = await placeOrder(store, { ids: [id], code: "", payment: "cod", address: addr });
+    const online = await placeOrder(store, { ids: [id], code: "", payment: "prepaid", address: addr });
+    expect(first.ok).toBe(true);
+    expect(second.ok).toBe(false);
+    if (!second.ok) expect(second.error).toMatch(/already have a cash-on-delivery order/);
+    expect(online.ok).toBe(true);
+  });
+
   it("in a basket with a many-stock size, a single piece still sells once", async () => {
     const ids = ["hoalen-overshirt-blue-l", "smp-shirt-sky"];
     const a = await placeOrder(store, { ids, code: "", payment: "cod", address: ADDR });
