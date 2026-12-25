@@ -12,7 +12,7 @@ async function signIn(page: Page, next = "/admin") {
   await page.getByLabel("Email").fill(OWNER.email);
   await page.getByLabel("Password").fill(OWNER.password);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(new RegExp(`${next.replace(/\//g, "\\/")}$`));
+  await expect(page).toHaveURL((url) => url.pathname === next);
 }
 
 /** A plain photo made in the browser, the way a phone photo would arrive. */
