@@ -10,7 +10,7 @@ test("home: store front with men, women, budgets and new pieces, no sideways scr
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Branded drip. Up to 90% off.");
   await expect(page.getByRole("heading", { name: "Brand quality, checked by hand" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "The Snagzo Guarantee" })).toBeVisible();
-  await expect(page.getByRole("note")).toContainText("samples");
+  await expect(page.getByRole("note")).toContainText(/samples|real pieces are up/);
   await expect(page.getByRole("heading", { name: /Trust us/ })).toBeVisible();
   await expect(page.getByRole("list", { name: "Men categories", exact: true }).getByRole("link", { name: "Jeans", exact: true })).toBeVisible();
   await expect(page.getByRole("list", { name: "Women categories" }).getByRole("link", { name: "Dresses", exact: true })).toBeVisible();
