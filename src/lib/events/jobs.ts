@@ -2,6 +2,7 @@
 import { drain, consume, type MessageLike, type QueueLike } from "./pipeline";
 import { SupabaseEvents, type EventSource } from "./source";
 import { makeNotifier, ownerAlerts } from "./handlers";
+import { supabaseUrl } from "@/lib/supabaseKey";
 
 export type JobEnv = {
   SUPABASE_URL?: string;
@@ -12,7 +13,7 @@ export type JobEnv = {
 };
 
 export function eventSource(env: JobEnv, fetchImpl: typeof fetch = fetch): EventSource | null {
-  const url = env.SUPABASE_URL?.trim();
+  const url = supabaseUrl(env.SUPABASE_URL);
   const key = env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   return url && key ? new SupabaseEvents(url, key, fetchImpl) : null;
 }

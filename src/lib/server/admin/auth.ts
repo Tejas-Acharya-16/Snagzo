@@ -1,6 +1,6 @@
 import "server-only";
 import { testMode } from "@/config/site";
-import { supabaseKeyHeaders } from "@/lib/supabaseKey";
+import { supabaseKeyHeaders, supabaseUrl } from "@/lib/supabaseKey";
 
 /**
  * Who may open /admin. Sign-in is Supabase Auth (email and password; the owner adds himself in the Supabase
@@ -23,11 +23,11 @@ const TEST_ACCESS = "test-admin-access";
 const TEST_REFRESH = "test-admin-refresh";
 
 function config(): { url: string; service: string; apikey: string } | null {
-  const url = process.env.SUPABASE_URL;
-  const service = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = supabaseUrl(process.env.SUPABASE_URL);
+  const service = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !service) return null;
   // The auth endpoints only need a key that names the project. The anon key is enough; the service key works too.
-  return { url: url.replace(/\/+$/, ""), service, apikey: process.env.SUPABASE_ANON_KEY || service };
+  return { url, service, apikey: process.env.SUPABASE_ANON_KEY || service };
 }
 
 /** True when the admin page can work at all on this deploy. */

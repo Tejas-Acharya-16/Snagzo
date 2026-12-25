@@ -1,6 +1,6 @@
 import "server-only";
 import { testMode } from "@/config/site";
-import { supabaseKeyHeaders } from "@/lib/supabaseKey";
+import { supabaseKeyHeaders, supabaseUrl } from "@/lib/supabaseKey";
 
 /**
  * The admin page's numbers and actions in the database (supabase/migrations/008_admin.sql), through PostgREST with
@@ -169,8 +169,8 @@ declare global {
 
 export function adminData(): AdminData | null {
   if (globalThis.__snagzoAdminData) return globalThis.__snagzoAdminData;
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = supabaseUrl(process.env.SUPABASE_URL);
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (url && key) globalThis.__snagzoAdminData = new SupabaseAdminData(url, key);
   else if (testMode || process.env.NODE_ENV === "development") globalThis.__snagzoAdminData = new MemoryAdminData();
   return globalThis.__snagzoAdminData ?? null;

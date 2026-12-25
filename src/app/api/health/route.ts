@@ -2,6 +2,7 @@ import { site } from "@/config/site";
 import { api, cloudflareContext, json } from "@/lib/server/http";
 import { breakerStates } from "@/lib/server/resilience";
 import { piiKeys } from "@/lib/server/pii";
+import { supabaseUrl } from "@/lib/supabaseKey";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
  */
 export const GET = api("health", async () => {
   const env = cloudflareContext()?.env;
-  const store = process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY ? "supabase" : "not set up";
+  const store = supabaseUrl(process.env.SUPABASE_URL) && process.env.SUPABASE_SERVICE_ROLE_KEY ? "supabase" : "not set up";
   let customerData: "encrypted" | "not encrypted" | "key error" = "not encrypted";
   try { customerData = piiKeys() ? "encrypted" : "not encrypted"; } catch { customerData = "key error"; }
   return json({

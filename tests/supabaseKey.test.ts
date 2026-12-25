@@ -13,3 +13,19 @@ describe("Supabase server key headers", () => {
     expect(supabaseKeyHeaders(legacyJwt)).toEqual({ apikey: legacyJwt, Authorization: `Bearer ${legacyJwt}` });
   });
 });
+
+import { supabaseUrl } from "@/lib/supabaseKey";
+
+describe("Supabase project address", () => {
+  const ref = "abcdefghijklmnopqrst";
+  it("accepts the full address, the bare project ref or a dashboard link", () => {
+    expect(supabaseUrl(`https://${ref}.supabase.co/`)).toBe(`https://${ref}.supabase.co`);
+    expect(supabaseUrl(` ${ref} `)).toBe(`https://${ref}.supabase.co`);
+    expect(supabaseUrl(`https://supabase.com/dashboard/project/${ref}/settings/api`)).toBe(`https://${ref}.supabase.co`);
+  });
+  it("refuses anything else", () => {
+    expect(supabaseUrl(undefined)).toBeNull();
+    expect(supabaseUrl("not a url")).toBeNull();
+    expect(supabaseUrl(`http://${ref}.supabase.co`)).toBeNull();
+  });
+});

@@ -8,7 +8,7 @@ import type { EventSource } from "@/lib/events/source";
 import type { StoredEvent } from "@/lib/events/types";
 import { breakers, isRetryable, retry, UpstreamError } from "./resilience";
 import { open, phoneHash, piiKeys, seal, type PiiKeys } from "./pii";
-import { supabaseKeyHeaders } from "@/lib/supabaseKey";
+import { supabaseKeyHeaders, supabaseUrl } from "@/lib/supabaseKey";
 
 /**
  * needs_refund: money arrived for a piece that another order already owns. The owner refunds it by hand.
@@ -450,8 +450,8 @@ declare global {
 /** The live store when Supabase is configured; the memory store only in test mode or local dev. */
 export function getStore(): Store | null {
   if (globalThis.__snagzoStore) return globalThis.__snagzoStore;
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = supabaseUrl(process.env.SUPABASE_URL);
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (url && key) globalThis.__snagzoStore = new SupabaseStore(url, key);
   else if (testMode || process.env.NODE_ENV === "development") globalThis.__snagzoStore = new MemoryStore();
   return globalThis.__snagzoStore ?? null;
