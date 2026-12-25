@@ -254,7 +254,7 @@ export function CheckoutView() {
             {(() => {
               const eta = etaFor(addr.pincode, anyFix);
               if (!eta) return null;
-              return <p className={`eta eta-${eta.kind}`} role="status"><strong>{eta.headline}</strong> {eta.detail}</p>;
+              return <p className={`eta eta-${eta.kind}`} role="status">{eta.by && <span className="eta-by">{eta.by}</span>}<strong>{eta.headline}</strong> {eta.detail}</p>;
             })()}
             {field("line1", "House, building, street", { autoComplete: "address-line1", required: true })}
             {field("line2", "Area, landmark (optional)", { autoComplete: "address-line2" })}

@@ -37,7 +37,7 @@ export function DeliveryCheck({ productId }: { productId: string }) {
         />
       </label>
       <p id="deliver-result" className={`deliver-result${eta ? ` eta-${eta.kind}` : ""}`} role="status" aria-live="polite">
-        {eta ? <><strong>{eta.headline}</strong> {eta.detail}</> : null}
+        {eta ? <>{eta.by && <span className="eta-by">{eta.by}</span>}<strong>{eta.headline}</strong> {eta.detail}</> : null}
       </p>
     </div>
   );

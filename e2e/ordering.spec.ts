@@ -32,6 +32,15 @@ test("buy now, pay online (test payment), see the order and a referral code", as
   await expect(page.getByRole("heading", { name: /Order confirmed, Asha/ })).toBeVisible();
   await expect(page.locator(".ref-code")).toHaveText(/^R-[A-Z2-9]{6}$/);
   await expect(page.getByRole("link", { name: /^Bag/ })).not.toContainText(/\d/);
+  // where the order is, and help with the order number filled in
+  await expect(page.locator(".order-steps [aria-current=step]")).toContainText("Ordered");
+  await expect(page.getByRole("link", { name: "Ask to cancel" })).toHaveAttribute("href", /^mailto:.+subject=Cancel%20order%20SZ/);
+  await expect(page.getByRole("button", { name: "Print or save as PDF" })).toBeVisible();
+  const orderId = new URL(page.url()).searchParams.get("id")!;
+  // the order is remembered on this device
+  await page.goto("/order");
+  await expect(page.getByRole("heading", { name: "Your orders on this device" })).toBeVisible();
+  await expect(page.locator(".my-orders").getByRole("link", { name: orderId })).toBeVisible();
   // the piece is now sold everywhere
   await page.goto("/p/smp-jeans-indigo-34");
   await expect(page.locator(".buy").getByRole("button", { name: "Sold out" })).toBeDisabled();
@@ -201,6 +210,7 @@ test("checkout answers the pincode at once and fills what it already tells us", 
   await expect(page.locator(".eta-none")).toContainText("We do not deliver here yet.");
   await pin.fill("560034");
   await expect(page.locator(".eta-express")).toBeVisible();
+  await expect(page.locator(".eta-express .eta-by")).toHaveText(/^Get it (today|tomorrow, \w{3}, \d{1,2} \w{3})$/);
   await expect(page.getByLabel("City")).toHaveValue("Bengaluru");
   await expect(page.getByLabel("State")).toHaveValue("Karnataka");
 });

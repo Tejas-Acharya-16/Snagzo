@@ -175,6 +175,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
                 <li>For: {FOR[p.fit]}</li>
                 {p.material && <li>Fabric: {p.material}</li>}
                 {p.origin && <li>Country of origin: {p.origin}</li>}
+                {!p.sample && site.legalName && <li>Sold by: {site.legalName}{site.address ? `, ${site.address}` : ""}. Snagzo is not the brand&apos;s own store.</li>}
                 {p.mrp !== null && <li>Price on the tag (MRP): {inr(p.mrp)}</li>}
                 <li>Quality: made by {p.brand}, with the brand&apos;s own fabric, stitching and fit. Unworn.</li>
                 <li>Checked by hand by Snagzo: seams, stitches, buttons and zips. Sold as photographed, with the flaw shown.</li>

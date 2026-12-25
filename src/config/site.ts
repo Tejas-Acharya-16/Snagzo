@@ -65,10 +65,13 @@ export const site = {
      * DRAFT: 120-minute delivery inside Bengaluru (pincodes starting 560), by a same-day bike courier.
      * hours: when a paid order still goes out at once; later orders leave first thing next morning.
      */
-    express: { minutes: 120, area: "Bengaluru", pincodePrefixes: ["560"], hours: "9 am and 9 pm" },
+    express: { minutes: 120, area: "Bengaluru", pincodePrefixes: ["560"], hours: "9 am and 9 pm", lastHour: 21 },
     /** DRAFT: the rest of Karnataka, and India once onlyKarnataka is off */
     karnatakaDays: "1 to 3 days",
     indiaDays: "3 to 6 days",
+    /** The last day of each range above, for the "Get it by" date (keep in step with the text). */
+    karnatakaMaxDays: 3,
+    indiaMaxDays: 6,
     /** DRAFT: deliver only to Karnataka pincodes (56xxxx to 59xxxx) at first */
     onlyKarnataka: true as boolean,
   },

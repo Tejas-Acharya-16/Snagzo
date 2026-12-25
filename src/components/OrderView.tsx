@@ -10,6 +10,7 @@ import { site } from "@/config/site";
 import { PriceSummary } from "./PriceSummary";
 import { DELIVERY_SUMMARY } from "@/lib/delivery";
 import { ReviewForm } from "./ReviewForm";
+import { ORDER_ID, ORDER_STEPS, canAskCancel, helpMail, orderStep, readMyOrders, rememberOrder, type MyOrder } from "@/lib/myOrders";
 
 type PublicOrder = {
   id: string; status: string; payment: "prepaid" | "cod"; firstName: string; city: string; createdAt: string; referral: string | null;
@@ -39,10 +40,14 @@ export function OrderView() {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    if (!/^SZ[A-Z0-9x]{8,20}$/i.test(id)) { setMissing(true); return; }
+    if (!id) return;
+    if (!ORDER_ID.test(id)) { setMissing(true); return; }
     fetch(`/api/order/${encodeURIComponent(id)}`).then(async (r) => {
       if (!r.ok) return setMissing(true);
-      setOrder((await r.json()) as PublicOrder);
+      const o = (await r.json()) as PublicOrder;
+      setOrder(o);
+      // remember it on this device, so "Your orders" can list it later (no accounts on Snagzo)
+      if (o.status !== "failed") rememberOrder({ id: o.id, at: o.createdAt });
     }).catch(() => setMissing(true));
   }, [id]);
 
@@ -65,7 +70,9 @@ export function OrderView() {
         {order.shipment ? (
           <p className="order-track">Courier: {order.shipment.courier}. Tracking number: <strong>{order.shipment.trackingNumber}</strong></p>
         ) : null}
+        <p className="muted small">Ordered on {orderDate(order.createdAt)}</p>
       </div>
+      <OrderSteps status={order.status} />
       <ul className="co-items">
         {order.items.map((it) => (
           <li key={it.id}>
@@ -79,6 +86,7 @@ export function OrderView() {
       <PriceSummary q={order.quote} />
       {order.items.some((it) => it.fix) && <p className="fix-order-note">We fix your pieces first and send you a photo of each one before it ships.</p>}
       <p className="muted small">Delivering to {order.city}. Keep this page or the order number for any question.</p>
+      <OrderHelp order={order} />
 
       {PLACED.has(order.status) && (
         <ReviewForm orderId={order.id} firstName={order.firstName} items={order.items} />
@@ -102,16 +110,86 @@ export function OrderView() {
   );
 }
 
+function orderDate(iso: string): string {
+  const t = Date.parse(iso);
+  return Number.isNaN(t) ? "" : new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+}
+
+/** Ordered, packed, on the way, delivered: where the order is now. */
+function OrderSteps({ status }: { status: string }) {
+  const at = orderStep(status);
+  if (at === null) return null;
+  return (
+    <ol className="order-steps" aria-label="Where your order is">
+      {ORDER_STEPS.map((name, i) => (
+        <li key={name} className={i < at ? "done" : i === at ? "now" : undefined} aria-current={i === at ? "step" : undefined}>
+          <span className="step-dot" aria-hidden="true" />
+          <span>{name}<span className="sr-only">{i < at ? ", done" : i === at ? ", now" : ", not yet"}</span></span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Ask to cancel, ask for a return, ask a question, or keep a copy: the order number goes in by itself. */
+function OrderHelp({ order }: { order: PublicOrder }) {
+  const to = site.email;
+  return (
+    <section className="order-help" aria-labelledby="help-h">
+      <h2 id="help-h">Need help with this order?</h2>
+      {to ? (
+        <>
+          {canAskCancel(order.status) && <p className="muted small">Want to cancel? Write to us as soon as you can. The sooner you write, the easier it is to stop it before it leaves.</p>}
+          {order.status === "delivered" && <p className="muted small">You can ask for a return within {site.returns.windowDays} days of delivery. {site.returns.summary}</p>}
+          <div className="actions">
+            {canAskCancel(order.status) && <a className="btn btn-ghost" href={helpMail(to, "cancel", order.id)}>Ask to cancel</a>}
+            {order.status === "delivered" && <a className="btn btn-ghost" href={helpMail(to, "return", order.id)}>Ask for a return</a>}
+            <a className="btn btn-ghost" href={helpMail(to, "question", order.id)}>Ask a question</a>
+            <button type="button" className="btn btn-ghost" onClick={() => window.print()}>Print or save as PDF</button>
+          </div>
+          <p className="muted small">These open your email app with the order number filled in. We reply within 48 hours.{site.gstin ? "" : " The printed page is an order summary, not a tax invoice."}</p>
+        </>
+      ) : (
+        <div className="actions"><button type="button" className="btn btn-ghost" onClick={() => window.print()}>Print or save as PDF</button></div>
+      )}
+    </section>
+  );
+}
+
+/** Orders placed from this browser, newest first. */
+function MyOrders() {
+  const [list, setList] = useState<MyOrder[] | null>(null);
+  useEffect(() => { setList(readMyOrders()); }, []);
+  if (!list || list.length === 0) return null;
+  return (
+    <section className="my-orders" aria-labelledby="mine-h">
+      <h2 id="mine-h">Your orders on this device</h2>
+      <ul>
+        {list.map((o) => (
+          <li key={o.id}>
+            <Link href={`/order?id=${encodeURIComponent(o.id)}`}>{o.id}</Link>
+            {o.at && <span className="muted small">{orderDate(o.at)}</span>}
+          </li>
+        ))}
+      </ul>
+      <p className="muted small">Kept only in this browser. Ordered on another phone? Type the order number below.</p>
+    </section>
+  );
+}
+
 /** Track an order by its number (it starts with SZ and is on the confirmation page and in the SMS or WhatsApp). */
 function TrackForm() {
   const [v, setV] = useState("");
-  const ok = /^SZ[A-Z0-9x]{8,20}$/i.test(v.trim());
+  const ok = ORDER_ID.test(v.trim());
   return (
+    <>
+    <MyOrders />
     <form className="track-form" onSubmit={(e) => { e.preventDefault(); if (ok) window.location.assign(`/order?id=${encodeURIComponent(v.trim().toUpperCase())}`); }}>
       <h2>Track your order</h2>
       <p className="muted">Type the order number from your confirmation page. It starts with SZ.</p>
       <label className="field"><span>Order number</span><input value={v} onChange={(e) => setV(e.target.value)} placeholder="SZ…" autoComplete="off" inputMode="text" /></label>
       <button type="submit" className="btn btn-dark btn-wide" disabled={!ok}>Track order</button>
     </form>
+    </>
   );
 }

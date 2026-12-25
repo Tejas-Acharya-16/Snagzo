@@ -1141,3 +1141,46 @@ body:has(.chat-panel) .install-card { display: none; }
   body:has(.bag-bar) .chat-fab { bottom: calc(150px + env(safe-area-inset-bottom)); }
 }
 @media (min-width: 760px) and (max-width: 859px) { .bag-bar { bottom: 12px; } }
+
+/* Delivery date: the "Get it by" line in the pincode check and at checkout */
+.eta-by { display: block; font-family: var(--display); font-weight: 700; font-size: 1.05rem; letter-spacing: 0.01em; margin-bottom: 2px; }
+
+/* Order page: where the order is, help, orders on this device */
+.order-steps { list-style: none; margin: 18px 0 6px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; counter-reset: none; }
+.order-steps li { position: relative; display: grid; justify-items: center; gap: 6px; text-align: center; font-size: 0.85rem; color: var(--graphite); }
+.order-steps li::before { content: ""; position: absolute; top: 7px; left: -50%; width: 100%; border-top: 2px dashed var(--line); z-index: 0; }
+.order-steps li:first-child::before { display: none; }
+.order-steps li.done::before, .order-steps li.now::before { border-top-style: solid; border-color: var(--ink); }
+.step-dot { position: relative; z-index: 1; width: 16px; height: 16px; border-radius: 50%; background: var(--paper); border: 2px solid var(--line); }
+.order-steps li.done .step-dot { background: var(--ink); border-color: var(--ink); }
+.order-steps li.now .step-dot { background: var(--lime); border-color: var(--ink); }
+.order-steps li.now, .order-steps li.done { color: var(--ink); }
+.order-steps li.now { font-weight: 600; }
+.order-help { margin: 22px 0; padding: 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--white); }
+.order-help h2 { margin: 0 0 6px; font-size: 1.15rem; }
+.order-help .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.my-orders { margin: 0 0 22px; }
+.my-orders h2 { font-size: 1.15rem; margin: 0 0 8px; }
+.my-orders ul { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--white); }
+.my-orders li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--line); }
+.my-orders li:first-child { border-top: 0; }
+.my-orders a { font-weight: 600; color: var(--ink); }
+
+/* Full-screen photo viewer (tap a photo to zoom) */
+.zoom-btn { position: absolute; right: 10px; bottom: 10px; z-index: 3; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; background: var(--white); color: var(--ink); cursor: zoom-in; }
+.zoom-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.zoom-dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--paper); }
+.zoom-dialog::backdrop { background: rgba(13, 16, 14, 0.6); }
+.zoom-stage { position: absolute; inset: 62px 0 0 0; overflow: auto; touch-action: pan-x pan-y pinch-zoom; display: grid; place-items: center; }
+.zoom-stage img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; cursor: zoom-in; }
+.zoom-stage.big { place-items: start; }
+.zoom-stage.big img { max-width: none; max-height: none; width: 200%; cursor: zoom-out; }
+.zoom-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; background: var(--paper); border-bottom: 1px solid var(--line); font-size: 0.92rem; }
+.zoom-bar .btn { min-height: 40px; padding: 6px 14px; }
+.zoom-nav { display: flex; gap: 8px; }
+
+@media print {
+  .site-header, .site-footer, .tabbar, .offer-bar, .drop-strip, .chat-fab, .chat-panel, .install-card, .order-help .actions, .refer-card, .review-card, .skip, .zoom-btn { display: none !important; }
+  body { background: #fff; }
+  .order-help { border: 0; padding: 0; }
+}

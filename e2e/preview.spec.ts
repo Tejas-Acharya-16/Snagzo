@@ -446,3 +446,23 @@ test("product page: size guide sheet with every size, tax line and free delivery
   await page.locator(".shop-sizes").getByRole("link", { name: /Size M/ }).click();
   await expect(page).toHaveURL(/\/shop\?size=M$/);
 });
+
+test("big-store touches: a date to expect it, a photo to zoom, and who sells it", async ({ page }) => {
+  await page.goto("/p/hoalen-overshirt-blue-m");
+  // the pincode check gives a date, worked out from the longest delivery time we state
+  await page.locator(".deliver-pin input").fill("575001");
+  await expect(page.locator(".deliver-result .eta-by")).toHaveText(/^Get it by \w{3}, \d{1,2} \w{3}$/);
+  await page.locator(".deliver-pin input").fill("110001");
+  await expect(page.locator(".deliver-result .eta-by")).toHaveCount(0);
+  // any photo opens full screen, and the flaw photo opens unmarked
+  const zoom = page.getByRole("button", { name: /^Zoom photo 1:/ });
+  await zoom.click();
+  const viewer = page.locator("dialog.zoom-dialog");
+  await expect(viewer).toBeVisible();
+  await expect(viewer).toContainText("Photo 1 of");
+  await viewer.getByRole("button", { name: "Next photo" }).click();
+  await expect(viewer).toContainText("Photo 2 of");
+  await page.keyboard.press("Escape");
+  await expect(viewer).toHaveCount(0);
+  await expect(page.getByText(/Sold by: Tejas, Bengaluru, Karnataka/)).toBeAttached();
+});
