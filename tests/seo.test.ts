@@ -4,7 +4,10 @@ import { dayRange, ldJson, pageMeta, productJsonLd, productSnippet, shippingDeta
 import { allProducts, getProduct, priceOf, type Product } from "@/lib/products";
 import { site } from "@/config/site";
 import sitemap from "@/app/sitemap";
-import robots from "@/app/robots";
+import robots, { AI_SEARCH_BOTS } from "@/app/robots";
+import { breadcrumbJsonLd, faqJsonLd, articleJsonLd } from "@/lib/seo";
+import { FAQ, HOME_FAQ, FAQ_GROUPS } from "@/content/faq";
+import { llmsText } from "@/lib/llms";
 
 // A real (non-sample) piece built from a sample, since the catalogue has only samples until real stock is listed.
 const sample = getProduct("smp-overshirt-olive")!;
@@ -98,5 +101,83 @@ describe("sitemap and robots", () => {
     const rule = Array.isArray(r.rules) ? r.rules[0]! : r.rules;
     expect(rule.disallow).toContain("/api/");
     expect(r.sitemap).toBe(`${site.url}/sitemap.xml`);
+  });
+});
+
+describe("answer engines and AI search", () => {
+  it("names the AI search crawlers in robots.txt and lets them in", () => {
+    const rules = robots().rules;
+    const list = Array.isArray(rules) ? rules : [rules];
+    const ai = list.find((r) => Array.isArray(r.userAgent) && r.userAgent.includes("OAI-SearchBot"))!;
+    for (const bot of AI_SEARCH_BOTS) expect(ai.userAgent).toContain(bot);
+    expect(ai.allow).toBe("/");
+    expect(ai.disallow).toContain("/api/");
+  });
+
+  it("lists the guide and the FAQ in the sitemap", () => {
+    const urls = sitemap().map((e) => e.url);
+    expect(urls).toContain(`${site.url}/factory-seconds`);
+    expect(urls).toContain(`${site.url}/faq`);
+  });
+
+  it("marks up every FAQ question with the same words the page shows", () => {
+    const ld = faqJsonLd(FAQ, "/faq") as { mainEntity: { name: string; acceptedAnswer: { text: string } }[] };
+    expect(ld.mainEntity).toHaveLength(FAQ.length);
+    ld.mainEntity.forEach((q, i) => {
+      expect(q.name).toBe(FAQ[i]!.q);
+      expect(q.acceptedAnswer.text).toBe(FAQ[i]!.a);
+    });
+  });
+
+  it("keeps FAQ answers short enough to be quoted whole, and every question in a group", () => {
+    const groups = new Set(FAQ_GROUPS.map((g) => g.id));
+    for (const i of FAQ) {
+      expect(i.a.length, i.q).toBeLessThanOrEqual(240);
+      expect(i.q.endsWith("?"), i.q).toBe(true);
+      expect(groups.has(i.group)).toBe(true);
+    }
+    expect(new Set(FAQ.map((i) => i.q)).size).toBe(FAQ.length);
+    expect(HOME_FAQ).toHaveLength(10);
+  });
+
+  it("never claims what the shop cannot back up: no ratings, no brand ties", () => {
+    const all = JSON.stringify([faqJsonLd(FAQ, "/faq"), storeJsonLd(), llmsText()]);
+    expect(all).not.toMatch(/aggregateRating|ratingValue|reviewCount/);
+    expect(all).not.toMatch(/authori[sz]ed (dealer|seller|retailer)|official (store|partner)/i);
+  });
+
+  it("builds breadcrumbs from the home page down, with absolute URLs", () => {
+    const b = breadcrumbJsonLd([{ name: "Questions", path: "/faq" }]) as { itemListElement: { position: number; item: string; name: string }[] };
+    expect(b.itemListElement.map((i) => i.position)).toEqual([1, 2]);
+    expect(b.itemListElement[0]).toMatchObject({ name: "Home", item: `${site.url}/` });
+    expect(b.itemListElement[1]!.item).toBe(`${site.url}/faq`);
+  });
+
+  it("dates the guide and names Snagzo as its author", () => {
+    const a = articleJsonLd({ headline: "h", description: "d", path: "/factory-seconds", published: "2026-12-25", modified: "2026-12-25" });
+    expect(a).toMatchObject({ "@type": "Article", datePublished: "2026-12-25", author: { "@type": "Organization", name: site.name } });
+  });
+
+  it("puts the shop in Bengaluru without inventing a street address", () => {
+    const store = graph(storeJsonLd())[0]!;
+    expect(store.address).toMatchObject({ addressLocality: "Bengaluru", addressCountry: "IN" });
+    expect(JSON.stringify(store.address)).not.toMatch(/streetAddress|postalCode/);
+  });
+
+  it("describes each real piece's flaw as product properties", () => {
+    const props = graph(productJsonLd(real))[0]!.additionalProperty as { name: string; value: string }[];
+    expect(props[0]!.name).toBe("Flaw grade");
+    expect(props.length).toBe(1 + real.defects.length);
+    expect(props[1]!.value).toContain(real.defects[0]!.note);
+  });
+
+  it("writes llms.txt from config: honest about samples, links on this site only", () => {
+    const t = llmsText();
+    expect(t.startsWith(`# ${site.name}\n`)).toBe(true);
+    expect(t).toContain(`${site.url}/factory-seconds`);
+    if (site.showSamples || !site.orderingOpen) expect(t).toContain("not taking orders yet");
+    const links = [...t.matchAll(/\]\((https?:[^)]+)\)/g)].map((m) => m[1]!);
+    expect(links.length).toBeGreaterThan(5);
+    for (const l of links) expect(l.startsWith(site.url), l).toBe(true);
   });
 });

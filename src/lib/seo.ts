@@ -15,8 +15,8 @@ const abs = (path: string) => `${site.url}${path}`;
 
 /** The site-wide search snippet (under 155 characters). */
 export const SITE_DESCRIPTION =
-  "Original brand clothes for men and women, 70 to 90% off the tag price. Each piece has one flaw, shown clearly before you buy.";
-export const SITE_TITLE = "Snagzo: branded quality, up to 90% off";
+  "Original brand factory seconds for men and women from Bengaluru, 70 to 90% off the tag. Each has one flaw, shown clearly before you buy.";
+export const SITE_TITLE = "Snagzo: branded factory seconds, up to 90% off";
 const OG_IMAGE = { url: "/og.png", width: 1200, height: 630, alt: "Snagzo: branded clothes with one honest flaw" };
 
 /**
@@ -98,6 +98,11 @@ export function productJsonLd(p: Product) {
         size: p.size,
         ...(p.material ? { material: p.material } : {}),
         ...(p.origin ? { countryOfOrigin: p.origin } : {}),
+        // the flaw, in words a shopping or AI answer can repeat: grade, size and side of every flaw
+        additionalProperty: [
+          { "@type": "PropertyValue", name: "Flaw grade", value: gradeLabel(p) },
+          ...p.defects.map((d, i) => ({ "@type": "PropertyValue", name: p.defects.length > 1 ? `Flaw ${i + 1}` : "Flaw", value: `${d.side === "inside" ? "Inside" : "Outside"}: ${d.note}` })),
+        ],
         offers: {
           "@type": "Offer",
           url,
@@ -135,17 +140,62 @@ export function storeJsonLd() {
         logo: abs("/icon.svg"),
         slogan: site.tagline,
         description: SITE_DESCRIPTION,
-        areaServed: { "@type": "Country", name: "India" },
-        currenciesAccepted: "INR",
+        // where the shop is and where it delivers today; no street address until the owner publishes one
+        address: { "@type": "PostalAddress", addressLocality: "Bengaluru", addressRegion: "Karnataka", addressCountry: "IN" },
+        areaServed: site.shipping.onlyKarnataka
+          ? [{ "@type": "City", name: "Bengaluru" }, { "@type": "State", name: "Karnataka" }]
+          : [{ "@type": "City", name: "Bengaluru" }, { "@type": "Country", name: "India" }],
+        knowsAbout: ["Factory seconds", "Branded surplus clothing", "Clothing flaw grading"],
         ...(site.legalName ? { legalName: site.legalName } : {}),
         ...(site.email ? { email: site.email } : {}),
         ...(sameAs.length ? { sameAs } : {}),
         hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", merchantReturnLink: abs("/policies/returns") },
       },
-      { "@type": "WebSite", "@id": `${site.url}#website`, name: site.name, url: site.url, publisher: { "@id": `${site.url}#store` } },
+      { "@type": "WebSite", "@id": `${site.url}#website`, name: site.name, url: site.url, inLanguage: "en-IN", publisher: { "@id": `${site.url}#store` } },
     ],
   };
 }
+
+/** Breadcrumb trail for an info page: Home, then each step. The last step is the page itself. */
+export function breadcrumbJsonLd(trail: { name: string; path: string }[]) {
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: [{ name: "Home", path: "/" }, ...trail].map((t, i) => ({ "@type": "ListItem", position: i + 1, name: t.name, item: abs(t.path) })),
+  };
+}
+
+/** FAQPage markup. Every question and answer must also be shown on the page, word for word. */
+export function faqJsonLd(items: { q: string; a: string }[], path: string) {
+  return {
+    "@type": "FAQPage",
+    "@id": `${abs(path)}#faq`,
+    url: abs(path),
+    inLanguage: "en-IN",
+    mainEntity: items.map((i) => ({ "@type": "Question", name: i.q, acceptedAnswer: { "@type": "Answer", text: i.a } })),
+  };
+}
+
+/** A guide written by the shop. Dates are when the text was written and last changed, set by hand. */
+export function articleJsonLd(o: { headline: string; description: string; path: string; published: string; modified: string; about?: string }) {
+  return {
+    "@type": "Article",
+    "@id": `${abs(o.path)}#article`,
+    headline: o.headline,
+    description: o.description,
+    url: abs(o.path),
+    mainEntityOfPage: abs(o.path),
+    inLanguage: "en-IN",
+    datePublished: o.published,
+    dateModified: o.modified,
+    image: abs("/og.png"),
+    author: { "@type": "Organization", name: site.name, url: site.url },
+    publisher: { "@id": `${site.url}#store` },
+    ...(o.about ? { about: { "@type": "Thing", name: o.about } } : {}),
+  };
+}
+
+/** Wrap several nodes in one graph for a page. */
+export const graphOf = (...nodes: object[]) => ({ "@context": "https://schema.org", "@graph": nodes });
 
 /** JSON for a <script type="application/ld+json">, safe to put inside HTML. */
 export const ldJson = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u003c");

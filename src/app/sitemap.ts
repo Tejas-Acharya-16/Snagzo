@@ -10,7 +10,7 @@ import { POLICY_SLUGS } from "@/content/policies";
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const url = (p: string) => `${site.url}${p}`;
-  const pages = ["", "/guarantee", "/grades", "/offers", "/refer", "/about", ...POLICY_SLUGS.map((s) => `/policies/${s}`)];
+  const pages = ["", "/factory-seconds", "/faq", "/guarantee", "/grades", "/offers", "/refer", "/about", ...POLICY_SLUGS.map((s) => `/policies/${s}`)];
   const shop = site.showSamples ? [] : ["/men", "/women", "/shop"];
   const products = allProducts(false)
     .filter((p) => !p.sample)

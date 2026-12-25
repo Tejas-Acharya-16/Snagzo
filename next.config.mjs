@@ -30,7 +30,7 @@ const preview = process.env.NEXT_PUBLIC_SNAGZO_PREVIEW === "1";
 // Cloudflare Workers, which has no file system: looking for the files while a page renders there always
 // failed, so every banner fell back to its drawing. src/lib/looks.ts reads this list.
 const LOOKS = existsSync("public/look")
-  ? readdirSync("public/look").filter((f) => /^(hero|men|women|quality)\.(webp|jpg|png)$/.test(f)).sort().join(",")
+  ? readdirSync("public/look").filter((f) => /^(hero|men|women|quality)(-800)?\.(webp|jpg|png)$/.test(f)).sort().join(",")
   : "";
 
 /** @type {import('next').NextConfig} */

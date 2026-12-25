@@ -69,6 +69,8 @@ export function Footer() {
         </nav>
         <nav aria-label="Help">
           <h2>Help</h2>
+          <Link href="/faq">Questions</Link>
+          <Link href="/factory-seconds">What is a factory second?</Link>
           <Link href="/guarantee">Snagzo Guarantee</Link>
           <Link href="/grades">How pricing works</Link>
           <Link href="/about">Where the pieces come from</Link>

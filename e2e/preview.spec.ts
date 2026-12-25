@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 // The real build, as it ships today: preview mode, sample pieces, ordering closed.
-const PAGES = ["/", "/men", "/women", "/shop", "/p/smp-jeans-indigo", "/grades", "/about", "/guarantee", "/offers", "/refer", "/policies/returns", "/bag", "/checkout"];
+const PAGES = ["/", "/men", "/women", "/shop", "/p/smp-jeans-indigo", "/grades", "/about", "/guarantee", "/offers", "/refer", "/policies/returns", "/bag", "/checkout", "/faq", "/factory-seconds"];
 
 test("home: store front with men, women, budgets and new pieces, no sideways scroll", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -24,7 +24,7 @@ test("home: store front with men, women, budgets and new pieces, no sideways scr
   await expect(page.locator("body")).not.toContainText(/first \d+ buyers|ratings, \d+ reviews|before the site opened/);
   await expect(band.getByRole("img", { name: "4.5 out of 5" }).first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Shop by budget" })).toBeVisible();
-  for (const p of ["/", "/p/smp-jeans-indigo", "/women", "/checkout"]) {
+  for (const p of ["/", "/p/smp-jeans-indigo", "/women", "/checkout", "/faq", "/factory-seconds"]) {
     await page.goto(p);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, p).toBeLessThanOrEqual(0);
@@ -371,3 +371,18 @@ for (const [name, size] of [["phone", { width: 390, height: 844 }], ["laptop", {
     }
   });
 }
+
+test("answer pages: FAQ and the factory-seconds guide are one click from every page", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/grades");
+  await page.locator("footer").getByRole("link", { name: "Questions" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Questions");
+  await page.getByRole("group").filter({ hasText: "What is a factory second?" }).first().locator("summary").click();
+  await expect(page.getByText("A new piece that a brand's factory set aside").first()).toBeVisible();
+  await page.goto("/factory-seconds");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What is a factory second?");
+  await expect(page.getByRole("table")).toContainText("First copy");
+  const res = await page.request.get("/llms.txt");
+  expect(res.ok()).toBe(true);
+  expect(await res.text()).toContain("# Snagzo");
+});
