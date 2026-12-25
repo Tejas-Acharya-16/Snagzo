@@ -19,6 +19,12 @@ async function controlled(page: Page) {
   });
 }
 
+/** Opens a page and waits until it has counted itself (the card waits for the second page of a visit). */
+async function visit(page: Page, path: string) {
+  await page.goto(path);
+  await page.waitForFunction(() => Number(sessionStorage.getItem("snagzo:views:v1")) > 0);
+}
+
 /** Pretends to be Chrome offering an install, the way Android Chrome does once a site is installable. */
 async function fakeInstallOffer(page: Page, outcome: "accepted" | "dismissed" = "dismissed") {
   await page.addInitScript((o) => {
@@ -70,7 +76,7 @@ test("service worker: live pages online, offline page without a connection, neve
   await context.setOffline(true);
   await page.goto("/shop");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("You are offline");
-  await page.screenshot({ path: `${SHOTS}/offline-page.png` });
+  await page.screenshot({ path: `${SHOTS}/offline-page.jpg`, quality: 80 });
   await page.goto("/checkout");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("You are offline");
   await page.goto("/faq");
@@ -92,9 +98,9 @@ test("service worker: live pages online, offline page without a connection, neve
 test("Android: the install card waits for a second page, installs on a tap, and stays away after Not now", async ({ page }) => {
   await page.setViewportSize(PHONE);
   await fakeInstallOffer(page);
-  await page.goto("/");
+  await visit(page, "/");
   await expect(page.locator(".install-card")).toHaveCount(0); // not on the first page
-  await page.getByRole("navigation", { name: "Quick links" }).getByRole("link", { name: "Men" }).click();
+  await page.getByRole("navigation", { name: "Quick links" }).getByRole("link", { name: "Men", exact: true }).click();
   const card = page.getByRole("region", { name: "Add Snagzo to your home screen" });
   await expect(card).toBeVisible();
   await expect(card).toContainText("No app store needed");
@@ -104,7 +110,7 @@ test("Android: the install card waits for a second page, installs on a tap, and 
   const chat = (await page.locator(".chat-fab").boundingBox())!;
   expect(box.y + box.height).toBeLessThanOrEqual(tabs.y);
   expect(box.y + box.height).toBeLessThanOrEqual(chat.y);
-  await page.screenshot({ path: `${SHOTS}/android-install-card.png` });
+  await page.screenshot({ path: `${SHOTS}/android-install-card.jpg`, quality: 80 });
   const axe = await new AxeBuilder({ page }).include(".install-card").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(axe.violations.map((v) => v.id)).toEqual([]);
 
@@ -137,12 +143,12 @@ test("Android: Not now hides the card for good this month; never on product or c
 test("iPhone Safari: a Share, then Add to Home Screen tip", async ({ browser }) => {
   const context = await browser.newContext({ userAgent: IPHONE_SAFARI, viewport: PHONE, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   const page = await context.newPage();
-  await page.goto("/");
+  await visit(page, "/");
   await page.goto("/women");
   const card = page.getByRole("region", { name: "Add Snagzo to your home screen" });
   await expect(card).toContainText("Tap Share");
   await expect(card).toContainText("then Add to Home Screen");
-  await page.screenshot({ path: `${SHOTS}/iphone-add-to-home-screen.png` });
+  await page.screenshot({ path: `${SHOTS}/iphone-add-to-home-screen.jpg`, quality: 80 });
   await card.getByRole("button", { name: "Got it" }).click();
   await page.goto("/shop");
   await expect(page.locator(".install-card")).toHaveCount(0);
@@ -152,12 +158,12 @@ test("iPhone Safari: a Share, then Add to Home Screen tip", async ({ browser }) 
 test("desktop: the card sits bottom left, clear of the chat button", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await fakeInstallOffer(page);
-  await page.goto("/");
+  await visit(page, "/");
   await page.goto("/grades");
   const card = page.locator(".install-card");
   await expect(card).toBeVisible();
   const box = (await card.boundingBox())!;
   const chat = (await page.locator(".chat-fab").boundingBox())!;
   expect(box.x + box.width).toBeLessThan(chat.x);
-  await page.screenshot({ path: `${SHOTS}/desktop-install-card.png` });
+  await page.screenshot({ path: `${SHOTS}/desktop-install-card.jpg`, quality: 80 });
 });

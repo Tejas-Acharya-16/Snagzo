@@ -31,6 +31,9 @@ jobs:
           path: e2e-shots/
           if-no-files-found: ignore
           retention-days: 14
+      # TEMPORARY (PR #33 review): prints the pictures into the log so they can be read without the artifact download
+      - if: always()
+        run: for f in e2e-shots/pwa/*.jpg; do echo "SHOT $f"; base64 -w0 "$f"; echo; echo "END $f"; done
 
   # No keys or passwords in the code or its history (gitleaks, free for personal accounts).
   secrets:
