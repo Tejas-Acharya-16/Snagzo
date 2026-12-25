@@ -27,6 +27,9 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
   // installed on an iPhone: opens full screen with the ink top bar (the manifest covers Android and computers)
   appleWebApp: { capable: true, title: "Snagzo", statusBarStyle: "black" },
+  // Google Search Console ownership check for the URL-prefix property https://snagzo.snagzoindia.workers.dev/.
+  // Keep it: removing the tag un-verifies the site. A new domain needs its own property and tag.
+  verification: { google: "qq0GObyniVBCBTRZ0ck3lMbTEBLeAw7bIBwuUm1qZWk" },
 };
 
 export const viewport: Viewport = { themeColor: "#0D100E", width: "device-width", initialScale: 1 };
