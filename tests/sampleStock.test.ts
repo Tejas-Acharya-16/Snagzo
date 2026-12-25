@@ -37,3 +37,17 @@ describe("one model in several sizes", () => {
     expect(buyerPhotosFor(getProduct("smp-shirt-sky")!, [photo])).toHaveLength(0);
   });
 });
+
+import { ratingsFor, starBreakdown } from "@/components/ProductRatings";
+
+describe("ratings on a product page", () => {
+  const m = getProduct("hoalen-overshirt-blue-m")!;
+  const r = (pieceId: string | undefined, rating: number) => ({ name: "A", text: "Good shirt, as shown.", date: "2027-01-02", rating, consented: true as const, ...(pieceId ? { pieceId } : {}) });
+  it("counts only reviews of this model, never store-wide ones", () => {
+    expect(ratingsFor(m, [r(undefined, 5), r("smp-shirt-sky", 4)])).toHaveLength(0);
+    expect(ratingsFor(m, [r("hoalen-overshirt-blue-xl", 4.5)])).toHaveLength(1);
+  });
+  it("puts each rating under its star bar", () => {
+    expect(starBreakdown([r("x-1", 5), r("x-1", 4.5), r("x-1", 4)])).toEqual([{ star: 5, n: 1 }, { star: 4, n: 2 }, { star: 3, n: 0 }, { star: 2, n: 0 }, { star: 1, n: 0 }]);
+  });
+});

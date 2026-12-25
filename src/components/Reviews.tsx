@@ -9,6 +9,8 @@ const Review = z.object({
   city: z.string().min(1).max(40).optional(),
   /** leave out if not known: never guess it */
   piece: z.string().min(1).max(80).optional(),
+  /** the listing id the review is about (set by reviews:pull from the order); product pages show only these */
+  pieceId: z.string().regex(/^[a-z0-9-]{3,32}$/).optional(),
   text: z.string().min(10).max(400),
   date: z.string(),
   /** 1 to 5 in half steps, as the buyer gave it; leave out if they gave none */
@@ -32,7 +34,7 @@ export function reviewStats(list: ReviewItem[] = REVIEWS): { avg: number | null;
   return { avg, rated: rated.length, total: list.length };
 }
 
-function Stars({ n, label }: { n: number; label: string }) {
+export function Stars({ n, label }: { n: number; label: string }) {
   // nearest half star, so 4.5 shows four and a half
   const shown = Math.round(n * 2) / 2;
   return (

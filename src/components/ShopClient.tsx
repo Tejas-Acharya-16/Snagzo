@@ -162,7 +162,7 @@ function ShopView({ products, fixed, filters, update, clear }: ViewProps) {
         <fieldset className="chips">
           <legend>Flaw</legend>
           <button type="button" aria-pressed={!grade} onClick={() => update({ grade: null })}>Any</button>
-          {GRADE_ORDER.map((g) => (
+          {GRADE_ORDER.filter((g) => g === grade || scoped.some((p) => p.grade === g && p.status !== "sold")).map((g) => (
             <button key={g} type="button" aria-pressed={grade === g} onClick={() => update({ grade: grade === g ? null : g })}>
               {GRADES[g].label.replace(" flaw", "")}
             </button>

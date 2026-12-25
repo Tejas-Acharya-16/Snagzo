@@ -14,7 +14,7 @@ if (!url || !key) {
 }
 
 const res = await fetch(
-  `${url}/rest/v1/reviews?status=eq.approved&consented=is.true&select=id,name,piece,rating,text,created_at&order=created_at.asc`,
+  `${url}/rest/v1/reviews?status=eq.approved&consented=is.true&select=id,name,piece,piece_id,rating,text,created_at&order=created_at.asc`,
   { headers: { apikey: key, Authorization: `Bearer ${key}` } },
 );
 if (!res.ok) {
@@ -32,6 +32,7 @@ const added = rows
     id: r.id,
     name: r.name,
     piece: r.piece,
+    pieceId: r.piece_id,
     text: r.text,
     date: String(r.created_at).slice(0, 10),
     rating: Number(r.rating),

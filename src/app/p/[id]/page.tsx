@@ -9,6 +9,9 @@ import { ReserveButton } from "@/components/ReserveButton";
 import { StickyBuy } from "@/components/StickyBuy";
 import { ReviewsBand } from "@/components/Reviews";
 import { BuyerPhotos } from "@/components/BuyerPhotos";
+import { BuyHighlights } from "@/components/BuyHighlights";
+import { ProductRatings, ratingsFor } from "@/components/ProductRatings";
+import { reviewStats } from "@/components/Reviews";
 import { TrustRow } from "@/components/TrustRow";
 import { DeliveryCheck } from "@/components/DeliveryCheck";
 import { DELIVERY_SUMMARY } from "@/lib/delivery";
@@ -79,6 +82,14 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           <h1>{p.title}</h1>
           {p.sample && <p className="sample-note">Sample listing. Not for sale.</p>}
           {!p.sample && p.note && <p className="piece-note">{p.note}</p>}
+          {!p.sample && (() => {
+            const r = reviewStats(ratingsFor(p));
+            return (
+              <p className="rate-line">
+                <a href="#pr-h">{r.avg !== null ? <><span className="pr-chip">{r.avg.toFixed(1)} ★</span> {r.rated} {r.rated === 1 ? "rating" : "ratings"}</> : "New, no ratings yet"}</a>
+              </p>
+            );
+          })()}
 
           <div className="price-block">
             <p className="price-row">
@@ -91,6 +102,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
                 Snagzo prices are set once and never change, so it is the same price. */}
             <p className="price-low">Lowest price on Snagzo in the last 30 days: {inr(priceOf(p))}</p>
           </div>
+          <BuyHighlights p={p} />
 
           {p.group ? (
             <div className="size-row">
@@ -129,6 +141,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           <TrustRow sample={p.sample} />
 
           <BuyerPhotos p={p} />
+          <ProductRatings p={p} />
 
           <div className="acc">
             <details open>
