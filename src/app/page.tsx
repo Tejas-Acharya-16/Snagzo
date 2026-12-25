@@ -142,7 +142,7 @@ export default function Home() {
               <span className="hero3-tag-hole" aria-hidden="true" />
               <span className="hero3-tag-title">Honest prices</span>
               <span className="hero3-tag-rows">
-                <span className="hero3-tag-row"><span>Payment</span><strong>UPI &amp; cards</strong></span>
+                <span className="hero3-tag-row"><span>Returns</span><strong>{site.returns.windowDays} days</strong></span>
                 <span className="hero3-tag-row"><span>Delivery</span><strong>Free</strong></span>
                 <span className="hero3-tag-row"><span>The flaw</span><strong>Shown first</strong></span>
               </span>
