@@ -49,6 +49,13 @@ export const site = {
   /** phone: null until the owner sends a WhatsApp or phone number; the site then shows email only. */
   grievanceOfficer: { name: "Tejas", role: "Founder", phone: null, email: "tp5063144@gmail.com" } as { name: string; role: string; phone: string | null; email: string } | null,
 
+  /**
+   * Weekly drops. Owner, 25 Dec 2026: "every friday the new stocks comes". His "by Sunday it will be sold" is not
+   * known yet; he picked this wording (25 Dec): "New drop every Friday. Limited pieces in each size. Order early to get yours."
+   * No countdown (rule: no countdown timers). weekday: 0 Sunday ... 5 Friday, India time.
+   */
+  drops: { active: true as boolean, weekday: 5, dayName: "Friday", first: "2027-01-01" },
+
   /** Business rules the owner decides. Shown on the shipping and bag pages. */
   shipping: {
     flat: 0, // owner, 25 Dec: free delivery on every order (was 70, free above 999)

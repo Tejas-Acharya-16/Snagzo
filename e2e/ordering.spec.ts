@@ -174,14 +174,33 @@ test("a code that does not fit the cart never blocks paying; the fix can be remo
   await fillAddress(page, "9000000077");
   await page.getByRole("button", { name: /Remove the fix for Hoalen/ }).click();
   await expect(page.getByRole("button", { name: /^Pay ₹799$/ })).toBeVisible();
-  // SNAG5 needs ₹1,499: the message shows, and clearing the box clears it
-  await page.getByRole("button", { name: /^SNAG5/ }).click();
+  // SNAG5 needs ₹1,499: the list says how much more is needed instead of offering it as a tap
+  await expect(page.getByRole("button", { name: /^SNAG5/ })).toHaveCount(0);
+  await expect(page.locator(".coupon-later").filter({ hasText: "SNAG5" })).toContainText("Add ₹700 more to your bag to use it.");
+  // typed anyway: the message shows, and clearing the box clears it
+  const box = page.getByLabel("Coupon or referral code");
+  await box.fill("SNAG5");
+  await page.getByRole("button", { name: "Apply" }).click();
   await expect(page.locator(".field-err")).toContainText("SNAG5 needs a cart of");
-  await page.getByLabel("Coupon or referral code").fill("");
+  await box.fill("");
   await expect(page.locator(".field-err")).toHaveCount(0);
   // a code left in place is dropped at pay time instead of stopping the order
-  await page.getByRole("button", { name: /^SNAG5/ }).click();
+  await box.fill("SNAG5");
+  await page.getByRole("button", { name: "Apply" }).click();
   await page.getByRole("button", { name: /^Pay ₹799$/ }).click();
   await page.getByRole("button", { name: /\(test\)/ }).click();
   await expect(page).toHaveURL(/\/order\?id=SZ/);
+});
+
+test("checkout answers the pincode at once and fills what it already tells us", async ({ page }) => {
+  await page.goto("/p/hoalen-overshirt-blue-l");
+  await page.locator(".buy").getByRole("button", { name: "Add to bag" }).click();
+  await page.goto("/checkout");
+  const pin = page.getByLabel("Pincode");
+  await pin.fill("110001");
+  await expect(page.locator(".eta-none")).toContainText("We do not deliver here yet.");
+  await pin.fill("560034");
+  await expect(page.locator(".eta-express")).toBeVisible();
+  await expect(page.getByLabel("City")).toHaveValue("Bengaluru");
+  await expect(page.getByLabel("State")).toHaveValue("Karnataka");
 });

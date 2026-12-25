@@ -8,7 +8,8 @@ import { getProduct, imageUrl, priceOf, type Product } from "@/lib/products";
 import { inr } from "@/lib/pricing";
 import { quoteCart, type CartQuote, type PaymentMethod } from "@/lib/cart";
 import { ADDR_KEY, AddressSchema, STATES, deliverable } from "@/lib/address";
-import { etaFor } from "@/lib/delivery";
+import { etaFor, isExpress } from "@/lib/delivery";
+import { funnelStep } from "@/lib/funnel";
 import { offers, liveCoupons } from "@/config/offers";
 import { fixFor } from "@/lib/fixes";
 import { previewMode, site } from "@/config/site";
@@ -126,7 +127,15 @@ export function CheckoutView() {
   }
 
   const set = (k: keyof typeof EMPTY) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    setAddr({ ...addr, [k]: e.target.value });
+    const value = k === "pincode" || k === "phone" ? e.target.value.replace(/\D/g, "") : e.target.value;
+    const next = { ...addr, [k]: value };
+    // a full pincode fills what it already tells us: Karnataka pincodes start 56 to 59, and Bengaluru ones are listed
+    if (k === "pincode" && /^\d{6}$/.test(value)) {
+      if (/^5[6-9]/.test(value)) next.state = "Karnataka";
+      if (!addr.city.trim() && isExpress(value)) next.city = "Bengaluru";
+      if (!deliverable(value)) funnelStep("area_blocked");
+    }
+    setAddr(next);
     if (issues[k]) setIssues({ ...issues, [k]: "" });
   };
 
@@ -164,6 +173,7 @@ export function CheckoutView() {
       setPreviewDone(true);
       return;
     }
+    funnelStep("pay_click");
     setBusy(true);
     try { localStorage.setItem(ADDR_KEY, JSON.stringify({ ...addr })); } catch { /* fine */ }
     // a code that does not apply to this cart is dropped, so it can never block paying
@@ -208,9 +218,9 @@ export function CheckoutView() {
           setBusy(false);
           showError(`${v.data.error ?? "We could not confirm the payment."} If money was taken, it is safe: write to us with order ${orderId}.`);
         },
-        modal: { ondismiss: () => { setBusy(false); showError("Payment window closed. Your pieces are held for 15 minutes, so you can try again."); } },
+        modal: { ondismiss: () => { funnelStep("pay_closed"); setBusy(false); showError("Payment window closed. Your pieces are held for 15 minutes, so you can try again."); } },
       });
-      rzp.on("payment.failed", () => { setBusy(false); showError("The payment did not go through. No money was taken. Try another method."); });
+      rzp.on("payment.failed", () => { funnelStep("pay_failed"); setBusy(false); showError("The payment did not go through. No money was taken. Try another method."); });
       rzp.open();
     } catch (err) {
       setBusy(false);
@@ -228,6 +238,8 @@ export function CheckoutView() {
   }
 
   const couponHelp = liveCoupons();
+  // what the codes are measured against: the pieces after the multi-buy offer (src/lib/cart.ts)
+  const codeBase = q.itemsTotal - q.multiBuy;
 
   return (
     <form className="checkout" onSubmit={placeOrder} noValidate>
@@ -241,7 +253,8 @@ export function CheckoutView() {
             {field("pincode", "Pincode", { autoComplete: "postal-code", inputMode: "numeric", maxLength: 6, required: true })}
             {(() => {
               const eta = etaFor(addr.pincode, anyFix);
-              return eta && eta.kind !== "none" ? <p className={`eta eta-${eta.kind}`}><strong>{eta.headline}</strong> {eta.detail}</p> : null;
+              if (!eta) return null;
+              return <p className={`eta eta-${eta.kind}`} role="status"><strong>{eta.headline}</strong> {eta.detail}</p>;
             })()}
             {field("line1", "House, building, street", { autoComplete: "address-line1", required: true })}
             {field("line2", "Area, landmark (optional)", { autoComplete: "address-line2" })}
@@ -268,13 +281,23 @@ export function CheckoutView() {
           {code && q.codeError && <p className="field-err" role="status">{q.codeError} <button type="button" className="link-btn" onClick={() => { setCode(""); setCodeInput(""); setError(null); }}>Remove code</button></p>}
           {code && q.code && <p className="ok-msg" role="status">{q.codeLabel} applied. <button type="button" className="link-btn" onClick={() => { setCode(""); setCodeInput(""); }}>Remove</button></p>}
           <ul className="coupon-list">
-            {couponHelp.map((c) => (
-              <li key={c.code}>
-                <button type="button" onClick={() => { setCodeInput(c.code); setCode(c.code); }}>
-                  <strong>{c.code}</strong> <span>{c.label}</span>
-                </button>
-              </li>
-            ))}
+            {couponHelp.map((c) => {
+              const short = c.minSubtotal - codeBase;
+              return (
+                <li key={c.code}>
+                  {short > 0 ? (
+                    <p className="coupon-later">
+                      <strong>{c.code}</strong> <span>{c.label}</span>
+                      <small>Add {inr(short)} more to your bag to use it.</small>
+                    </p>
+                  ) : (
+                    <button type="button" onClick={() => { setCodeInput(c.code); setCode(c.code); }}>
+                      <strong>{c.code}</strong> <span>{c.label}</span> <small>Tap to apply</small>
+                    </button>
+                  )}
+                </li>
+              );
+            })}
           </ul>
           {offers.multiBuy.active && <p className="muted small">{offers.multiBuy.label}: applied automatically. One code per order.</p>}
         </section>

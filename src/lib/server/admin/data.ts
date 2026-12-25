@@ -1,6 +1,7 @@
 import "server-only";
 import { testMode } from "@/config/site";
 import { supabaseKeyHeaders, supabaseUrl } from "@/lib/supabaseKey";
+import type { FunnelStep } from "@/lib/funnel";
 
 /**
  * The admin page's numbers and actions in the database (supabase/migrations/008_admin.sql), through PostgREST with
@@ -18,6 +19,13 @@ export type Dashboard = {
   devices: Partial<Record<"phone" | "tablet" | "computer", number>>;
 };
 
+/** Visitors at each step from a visit to a placed order (009_funnel.sql); each step counts a visitor once per day. */
+export type Funnel = {
+  from: string; to: string;
+  visitors: number; viewed_piece: number; added_to_bag: number; opened_checkout: number; pressed_pay: number; placed: number;
+  closed_payment: number; payment_failed: number; outside_area: number;
+};
+
 export type MoveAction = "pack" | "ship" | "deliver" | "refunded";
 export type MoveResult = "ok" | "stale" | "bad" | "missing";
 export type View = { path: string; piece: string | null; fp: string; referrer: string | null; device: "phone" | "tablet" | "computer" };
@@ -29,6 +37,8 @@ export interface AdminData {
   moveOrder(orderId: string, action: MoveAction, expected: string, by: string, courier?: string, tracking?: string): Promise<MoveResult>;
   shipments(orderIds: string[]): Promise<Record<string, { courier: string | null; tracking: string | null }>>;
   recordView(v: View): Promise<void>;
+  funnel(from: string, to: string): Promise<Funnel>;
+  recordStep(step: FunnelStep, fp: string): Promise<void>;
 }
 
 export class SupabaseAdminData implements AdminData {
@@ -89,6 +99,12 @@ export class SupabaseAdminData implements AdminData {
   async recordView(v: View) {
     await this.rpc("record_view", { p_path: v.path, p_piece: v.piece, p_fp: v.fp, p_referrer: v.referrer, p_device: v.device });
   }
+
+  funnel(from: string, to: string) { return this.rpc<Funnel>("admin_funnel", { p_from: from, p_to: to }); }
+
+  async recordStep(step: FunnelStep, fp: string) {
+    await this.rpc("record_step", { p_step: step, p_fp: fp });
+  }
 }
 
 /** India day (YYYY-MM-DD) of a moment. */
@@ -99,6 +115,7 @@ export function indiaDay(t: number | Date = Date.now()): string {
 /** Test mode and local runs: the same numbers, kept in memory (the shape matches admin_dashboard). */
 export class MemoryAdminData implements AdminData {
   views: (View & { day: string })[] = [];
+  steps: { step: FunnelStep; fp: string; day: string }[] = [];
   stock = new Map<string, number>();
   moves: { orderId: string; action: MoveAction }[] = [];
   ship = new Map<string, { courier: string | null; tracking: string | null }>();
@@ -161,6 +178,27 @@ export class MemoryAdminData implements AdminData {
   }
   async shipments(ids: string[]) { return Object.fromEntries(ids.filter((id) => this.ship.has(id)).map((id) => [id, this.ship.get(id)!])); }
   async recordView(v: View) { this.views.push({ ...v, day: indiaDay() }); }
+  async recordStep(step: FunnelStep, fp: string) { this.steps.push({ step, fp, day: indiaDay() }); }
+  async funnel(from: string, to: string): Promise<Funnel> {
+    const inRange = (d: string) => d >= from && d <= to;
+    const v = this.views.filter((x) => inRange(x.day));
+    const s = this.steps.filter((x) => inRange(x.day));
+    const uniq = (list: { day: string; fp: string }[]) => new Set(list.map((x) => `${x.day}:${x.fp}`)).size;
+    const step = (name: FunnelStep) => uniq(s.filter((x) => x.step === name));
+    const placed = new Set(["paid", "cod_placed", "packed", "shipped", "delivered"]);
+    return {
+      from, to,
+      visitors: uniq(v),
+      viewed_piece: uniq(v.filter((x) => x.piece)),
+      added_to_bag: step("bag_add"),
+      opened_checkout: uniq(v.filter((x) => x.path === "/checkout")),
+      pressed_pay: step("pay_click"),
+      placed: this.ordersFor().filter((x) => placed.has(x.status) && inRange(indiaDay(new Date(x.createdAt)))).length,
+      closed_payment: step("pay_closed"),
+      payment_failed: step("pay_failed"),
+      outside_area: step("area_blocked"),
+    };
+  }
 }
 
 declare global {

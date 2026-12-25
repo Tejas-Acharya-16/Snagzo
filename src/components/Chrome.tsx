@@ -27,7 +27,7 @@ export function TopBar() {
   return (
     <div className="topbar">
       <p>
-        <strong>{EXPRESS_LINE}.</strong> {welcome ? <>Code {welcome.code}: {welcome.kind === "flat" ? `₹${welcome.value} off your first order` : welcome.label}. </> : null}
+        <strong>{EXPRESS_LINE}.</strong> {welcome ? <>Code {welcome.code}: {welcome.kind === "flat" ? `₹${welcome.value} off your first order above ₹${welcome.minSubtotal.toLocaleString("en-IN")}` : welcome.label}. </> : null}
         <Link href="/offers">All offers</Link>
       </p>
     </div>

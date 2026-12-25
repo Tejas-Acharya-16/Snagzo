@@ -63,12 +63,17 @@ export function BagView() {
       <aside className="bag-sum" aria-label="Price details">
         <h2>Price details</h2>
         <PriceSummary q={q} />
-        <p className="eta-line"><strong>{EXPRESS_LINE}.</strong> {site.shipping.karnatakaDays} in the rest of Karnataka.</p>
+        <p className="eta-line"><strong>{EXPRESS_LINE}.</strong> {site.shipping.karnatakaDays} in the rest of Karnataka.{site.shipping.onlyKarnataka ? " We deliver only in Karnataka for now." : ""}</p>
         <p className="muted small">Coupons and referral codes go in at checkout. {offers.multiBuy.active ? `${offers.multiBuy.label} is applied automatically.` : ""}</p>
         {!site.orderingOpen && <p className="muted small">Payments are being switched on. You can keep pieces in your bag now and pay once checkout opens.</p>}
         <Link className="btn btn-dark btn-wide" href="/checkout">Checkout</Link>
-        <button type="button" className="link-btn" onClick={bag.clear}>Empty the bag</button>
+        <button type="button" className="link-btn bag-empty-btn" onClick={bag.clear}>Empty the bag</button>
       </aside>
+      {/* on phones the price details sit under the list; this keeps the way to checkout in reach */}
+      <div className="bag-bar" aria-label="Total and checkout">
+        <p><small>To pay</small><strong>{inr(q.total)}</strong></p>
+        <Link className="btn btn-dark" href="/checkout">Checkout</Link>
+      </div>
     </div>
   );
 }

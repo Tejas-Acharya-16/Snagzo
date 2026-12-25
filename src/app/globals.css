@@ -1095,3 +1095,49 @@ body:has(.chat-panel) .install-card { display: none; }
 .card-sold .chip-360 { display: none; }
 .card-sold .card-brand mark { background: var(--stone); }
 .card-sold .card-body h3 { color: var(--graphite); }
+
+/* ---- Shopping journey pass (25 Dec 2026) ---- */
+/* Ask AI, easier to see: lime pill with an ink ring so it reads on the dark hero and on paper alike, and a short
+   pulse when a page opens (three times, then still; off for reduced motion). */
+.chat-fab { background: var(--lime); color: var(--ink); border: 2px solid var(--ink); box-shadow: 0 0 0 3px var(--paper), 0 8px 22px rgba(13, 16, 14, 0.28); min-height: 52px; padding: 0 20px 0 16px; font-size: 1.02rem; }
+.chat-fab:hover { background: var(--ink); color: var(--lime); }
+@media (prefers-reduced-motion: no-preference) {
+  .chat-fab { animation: fab-call 1.6s ease-out 1.2s 3; }
+  @keyframes fab-call {
+    0% { box-shadow: 0 0 0 3px var(--paper), 0 0 0 3px rgba(200, 241, 53, 0.9), 0 8px 22px rgba(13, 16, 14, 0.28); }
+    70% { box-shadow: 0 0 0 3px var(--paper), 0 0 0 16px rgba(200, 241, 53, 0), 0 8px 22px rgba(13, 16, 14, 0.28); }
+    100% { box-shadow: 0 0 0 3px var(--paper), 0 0 0 16px rgba(200, 241, 53, 0), 0 8px 22px rgba(13, 16, 14, 0.28); }
+  }
+}
+@media (max-width: 640px) { .chat-fab { min-height: 50px; padding: 0 18px 0 14px; font-size: 1rem; } }
+
+/* weekly drop strip under the hero */
+.drop-strip { background: var(--lime); border-bottom: 2px dashed var(--ink); }
+.drop-strip-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding-top: 12px; padding-bottom: 12px; }
+.drop-strip p { margin: 0; font-size: 0.98rem; line-height: 1.4; }
+.drop-when { font-weight: 800; white-space: nowrap; background: var(--ink); color: var(--lime); padding: 4px 12px; border-radius: 999px; font-size: 0.9rem; }
+
+/* a list page where nothing can be bought right now */
+.none-open { margin: 14px 0 6px; padding: 14px 16px; border: 2px dashed var(--ink); border-radius: 12px; background: var(--white); display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+.none-open p { margin: 0; max-width: 38rem; }
+
+/* delivery area, said before checkout */
+.deliver-area { margin: 6px 0 0 32px; font-size: 0.9rem; font-weight: 600; }
+.eta-none { background: #fff1ef; color: var(--ink); border: 1px solid #f3c2bc; }
+
+/* coupons the bag is not big enough for yet */
+.coupon-list .coupon-later { margin: 0; display: flex; gap: 4px 10px; align-items: baseline; flex-wrap: wrap; border: 2px dashed var(--line); border-radius: 10px; padding: 10px 12px; font-size: 0.92rem; color: var(--graphite); }
+.coupon-list .coupon-later small, .coupon-list button small { flex-basis: 100%; font-size: 0.82rem; }
+.coupon-list button small { color: var(--graphite); }
+
+/* bag: on phones the total and Checkout stay in reach above the tab bar */
+.bag-bar { display: none; }
+@media (max-width: 859px) {
+  .bag-bar { display: flex; position: sticky; bottom: calc(68px + env(safe-area-inset-bottom)); z-index: 30; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; background: var(--paper); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 0 -4px 16px rgba(13, 16, 14, 0.1); }
+  .bag-bar p { margin: 0; display: grid; }
+  .bag-bar small { color: var(--graphite); font-size: 0.8rem; }
+  .bag-bar strong { font-size: 1.25rem; }
+  .bag-bar .btn { flex: 1; max-width: 220px; }
+  body:has(.bag-bar) .chat-fab { bottom: calc(150px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 760px) and (max-width: 859px) { .bag-bar { bottom: 12px; } }

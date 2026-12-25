@@ -26,6 +26,7 @@ flowchart LR
 | Private counts | `stock_counts` in the database only, never in the public repository. A placed order takes one off (trigger); a size is only sold out when the owner says so. |
 | Orders | Newest 200 past checkout, contact details opened with PII_KEY. Pack, ship (courier and tracking), deliver, refunded: the same steps as the back office, as a compare-and-set in `admin_move_order`. |
 | Visitors | `components/ViewBeacon.tsx` sends `/api/v` the page and referrer. The Worker drops bots, link previews, GPC and Do Not Track, and sends the database sha256(address + browser). The database salts it with a random value made each day and deleted after two days, so a visitor counts once a day and can't be followed across days. No cookies, nothing on the device, no third party. Raw rows are kept 400 days. |
+| Drop-off funnel | `lib/funnel.ts` sends `/api/v` a step name (bag_add, pay_click, pay_closed, pay_failed, area_blocked) with the same hashing, into `funnel_steps` (009_funnel.sql). `admin_funnel` counts each step once per visitor per day; checkout opens and piece views come from page views, placed orders from `orders`. |
 | Dashboard | `admin_dashboard(from, to)`: visitors (once a day each), views, orders, sales, paid online vs COD, visitors who ordered, devices, top pieces viewed and ordered, referrers, top pages, a day-by-day chart, and sizes down to 2 or fewer. |
 | Test mode | `npm run demo` signs in as `owner@snagzo.test` / `test-owner-password`; saves stay in memory and are never committed, even if a GITHUB_TOKEN is in the environment. |
 

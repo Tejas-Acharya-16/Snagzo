@@ -27,7 +27,7 @@ export function TrustRow({ sample }: { sample: boolean }) {
       </li>
       <li>
         <Icon d="M6 4h12M6 9h12M14 4c3 0 3 10-3 10H6l8 6" />
-        <span>{site.cod ? "Cash on delivery or UPI" : "Pay by UPI after we confirm"}</span>
+        <span>{site.cod ? "Pay online or cash on delivery" : site.orderingOpen ? "Pay online: UPI, cards or netbanking" : "Pay by UPI after we confirm"}</span>
       </li>
     </ul>
   );

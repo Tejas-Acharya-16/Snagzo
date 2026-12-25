@@ -120,6 +120,8 @@ function ShopView({ products, fixed, filters, update, clear }: ViewProps) {
     return oneCardPerGroup([...list.filter((p) => p.status !== "sold"), ...list.filter((p) => p.status === "sold")]);
   }, [scoped, grade, category, brand, size, max, sort, hideSold, inside]);
 
+  // pieces you can buy anywhere in the shop, one card per model, for the note on a page where everything is sold out
+  const openElsewhere = useMemo(() => oneCardPerGroup(products.filter((p) => p.status === "available")).length, [products]);
   const active = [grade, brand, size, max, hideSold || null, inside || null].filter(Boolean).length;
   const anyFilter = Boolean(active || category || sort !== "new" || (!fixed && gender));
 
@@ -201,6 +203,15 @@ function ShopView({ products, fixed, filters, update, clear }: ViewProps) {
         </label>
         {anyFilter && <button type="button" className="link-btn" onClick={clear}>Clear all</button>}
       </form>
+
+      {shown.length > 0 && !shown.some((p) => p.status !== "sold") && (
+        <div className="none-open" role="note">
+          <p><strong>Nothing here is in stock right now.</strong> Sold-out pieces stay up so you can see what comes in. New pieces drop every Friday.</p>
+          {openElsewhere > 0 && (
+            <a className="btn btn-dark" href="/shop?sold=0">{openElsewhere === 1 ? "See the piece in stock" : `See the ${openElsewhere} pieces in stock`}</a>
+          )}
+        </div>
+      )}
 
       {shown.length === 0 ? (
         <div className="empty">

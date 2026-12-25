@@ -2,9 +2,10 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { AdminFrame } from "@/components/admin/AdminFrame";
 import { DailyChart } from "@/components/admin/DailyChart";
+import { FunnelChart } from "@/components/admin/FunnelChart";
 import { requireAdmin } from "@/lib/server/admin/guard";
 import { data } from "@/lib/server/admin/service";
-import { indiaDay, type Dashboard } from "@/lib/server/admin/data";
+import { indiaDay, type Dashboard, type Funnel } from "@/lib/server/admin/data";
 import { allProducts } from "@/lib/products";
 import { inr } from "@/lib/pricing";
 import { testMode } from "@/config/site";
@@ -31,12 +32,17 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   let dash: Dashboard | null = null;
   let counts: Record<string, number> = {};
   let failed = false;
+  let funnel: Funnel | null = null;
+  let funnelMissing = false;
   if (d) {
+    // the funnel loads on its own, so the rest of the page still works if migration 009 has not been run yet
+    const funnelLoad = d.funnel(from, to).then((f) => { funnel = f; }, () => { funnelMissing = true; });
     try {
       [dash, counts] = await Promise.all([d.dashboard(from, to), d.stockCounts()]);
     } catch {
       failed = true;
     }
+    await funnelLoad;
   }
 
   const products = allProducts(false);
@@ -81,6 +87,13 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
             <div className="adm-card adm-stat"><b>{dash.devices.phone ?? 0}</b><span>On a phone</span><small>{dash.devices.computer ?? 0} on a computer, {dash.devices.tablet ?? 0} on a tablet</small></div>
             <div className="adm-card adm-stat"><b>{dash.views && dash.visitors ? (dash.views / dash.visitors).toFixed(1) : "–"}</b><span>Pages per visitor</span></div>
           </div>
+
+          <section className="adm-card" style={{ marginTop: 12 }} aria-labelledby="funnel-h">
+            <h3 id="funnel-h">Where shoppers stop</h3>
+            {funnel ? <FunnelChart f={funnel} /> : (
+              <p className="adm-empty">{funnelMissing ? "The drop-off funnel needs migration 009 in Supabase." : "No funnel numbers yet."}</p>
+            )}
+          </section>
 
           <div className="adm-card" style={{ marginTop: 12 }}>
             <h3>{rangeLabel(days)}</h3>

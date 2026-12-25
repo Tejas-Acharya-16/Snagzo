@@ -57,9 +57,9 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   if (!p || (p.sample && !site.showSamples)) notFound();
 
   const section: Gender = p.fit === "women" ? "women" : "men";
-  // similar pieces: same section, same category first; pieces you can buy before sold-out ones and samples
+  // similar pieces: same section, same category first; only pieces you can buy, so the row never leads to a dead end
   const more = fillRow(allProducts(site.showSamples)
-    .filter((q) => q.id !== p.id && (p.group === null || q.group !== p.group) && forGender(q, section))
+    .filter((q) => q.id !== p.id && (p.group === null || q.group !== p.group) && forGender(q, section) && q.status !== "sold")
     .sort((a, b) => Number(b.category === p.category) - Number(a.category === p.category)), 4);
   const ask = !p.sample && p.status !== "sold" ? askLink(p) : null;
 

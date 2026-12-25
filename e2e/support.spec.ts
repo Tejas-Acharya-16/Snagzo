@@ -90,12 +90,13 @@ test("the reviews band sits right under the hero, then the promise", async ({ pa
   await expect(band.getByRole("heading", { name: "What buyers say" })).toBeVisible();
   await expect(band.locator(".rev-score")).toContainText("4.5");
   await expect(band.locator(".reviews li")).toHaveCount(3);
-  // order on the page: hero, reviews and refer (highlighted at the top), new pieces, promise, then brands; offers strip low
+  // order on the page: hero and the weekly drop, the pieces you can buy, reviews and refer, promise, then brands; offers strip low
   const y = async (sel: string) => (await page.locator(sel).first().boundingBox())!.y;
-  expect(await y(".hero-band")).toBeLessThan(await y(".reviews-band"));
+  expect(await y(".hero-band")).toBeLessThan(await y(".drop-strip"));
+  expect(await y(".drop-strip")).toBeLessThan(await y("#new-h"));
+  expect(await y("#new-h")).toBeLessThan(await y(".reviews-band"));
   expect(await y(".reviews-band")).toBeLessThan(await y(".refer-band"));
-  expect(await y(".refer-band")).toBeLessThan(await y("#new-h"));
-  expect(await y("#new-h")).toBeLessThan(await y(".promise"));
+  expect(await y(".refer-band")).toBeLessThan(await y(".promise"));
   expect(await y(".promise")).toBeLessThan(await y(".brand-band"));
   expect(await y(".brand-band")).toBeLessThan(await y(".offer-strip"));
 });

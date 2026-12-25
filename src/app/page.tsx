@@ -18,6 +18,7 @@ import { ShieldIcon } from "@/components/GuaranteeBadge";
 import { Confetti } from "@/components/Confetti";
 import { UntilEnd } from "@/components/UntilEnd";
 import { OfferBar } from "@/components/OfferBar";
+import { DropStrip } from "@/components/DropStrip";
 
 /** Categories that have at least one piece for this gender, for the links under each banner. */
 function cats(list: Product[], g: Gender) {
@@ -80,6 +81,17 @@ export default function Home() {
     ...(welcome ? [{ key: "welcome", big: welcome.kind === "flat" ? `₹${welcome.value} off` : `${welcome.value}% off`, text: `First order, code ${welcome.code}`, href: "/offers" }] : []),
     ...(referral.active ? [{ key: "refer", big: `₹${referral.referrerReward} each`, text: "Refer a friend, you both save", href: "/refer" }] : []),
   ];
+  // the first buttons never lead to a page where nothing can be bought: a side with no open pieces is left out, and
+  // while only a few pieces are up, the first button goes straight to them
+  const openMen = available.filter((p) => forGender(p, "men")).length;
+  const openWomen = available.filter((p) => forGender(p, "women")).length;
+  const openModels = oneCardPerGroup(available).length;
+  const heroLinks = [
+    ...(openModels > 0 && (openMen === 0 || openWomen === 0) ? [{ href: "/shop?sold=0", label: openModels === 1 ? "Shop the piece in stock" : `Shop ${openModels} pieces in stock` }] : []),
+    ...(openMen > 0 ? [{ href: "/men", label: "Shop men" }] : []),
+    ...(openWomen > 0 ? [{ href: "/women", label: "Shop women" }] : []),
+  ];
+  if (heroLinks.length === 0) heroLinks.push({ href: "/men", label: "Shop men" }, { href: "/women", label: "Shop women" });
   const heroImg = look("hero");
   const menImg = look("men");
   const womenImg = look("women");
@@ -112,8 +124,7 @@ export default function Home() {
               </UntilEnd>
             )}
             <div className="actions">
-              <Link href="/men" className="btn">Shop men</Link>
-              <Link href="/women" className="btn btn-light">Shop women</Link>
+              {heroLinks.map((l, i) => <Link key={l.href} href={l.href} className={i === 0 ? "btn" : "btn btn-light"}>{l.label}</Link>)}
             </div>
           </div>
           <div className="hero3-visual">
@@ -141,6 +152,8 @@ export default function Home() {
         </div>
       </section>
 
+      <DropStrip />
+
       {brands.length > 0 && (
         <nav className="brand-run" aria-label="Shop by brand">
           <ul>
@@ -156,6 +169,14 @@ export default function Home() {
           </ul>
         </nav>
       )}
+
+      <section className="wrap band-tight" aria-labelledby="new-h">
+        <div className="band-head">
+          <h2 id="new-h">Fresh off the rack</h2>
+          <Link href={buyable.length > 0 ? "/shop?sold=0" : "/shop"} className="text-link">See all pieces</Link>
+        </div>
+        <div className="grid">{fresh.map((p) => <ProductCard key={p.id} p={p} />)}</div>
+      </section>
 
       {offerTiles.length > 0 && (
         <section className="ny-offers" aria-labelledby="ny-offers-h">
@@ -219,13 +240,6 @@ export default function Home() {
         </section>
       )}
 
-      <section className="wrap band-tight" aria-labelledby="new-h">
-        <div className="band-head">
-          <h2 id="new-h">Fresh off the rack</h2>
-          <Link href="/shop" className="text-link">See all pieces</Link>
-        </div>
-        <div className="grid">{fresh.map((p) => <ProductCard key={p.id} p={p} />)}</div>
-      </section>
 
       <RecentlyViewed />
 

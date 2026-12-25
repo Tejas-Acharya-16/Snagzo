@@ -17,7 +17,7 @@ psqlq -d "$db" -c "do \$\$ begin
 end \$\$"
 psqlq -d "$db" -f "$mig/001_init.sql" >/dev/null
 if [ "${1:-}" != "only-001" ]; then
-  for m in 002_harden_holds 003_reviews 004_events 005_pii 006_fulfilment 007_many_stock 008_admin; do psqlq -d "$db" -f "$mig/$m.sql" >/dev/null; done
+  for m in 002_harden_holds 003_reviews 004_events 005_pii 006_fulfilment 007_many_stock 008_admin 009_funnel; do psqlq -d "$db" -f "$mig/$m.sql" >/dev/null; done
 fi
 
 fail=0
@@ -26,7 +26,7 @@ for t in "$here"/[0-9]*.sql; do
   else echo "FAIL  $(basename "$t"): $(grep -m1 -i 'error\|assert' "$here/.err" | sed 's/^psql:[^ ]* //')"; fail=1; fi
   # each test cleans up after itself, so a failure never poisons the next one
   if [ "${1:-}" = "only-001" ]; then tables="sold_pieces, piece_holds, referral_uses, referral_codes, orders"
-  else tables="page_views, visit_salts, stock_counts, admins, ops_shipments, event_receipts, order_events, idempotency_keys, sold_pieces, piece_holds, referral_uses, referral_codes, orders"; fi
+  else tables="funnel_steps, page_views, visit_salts, stock_counts, admins, ops_shipments, event_receipts, order_events, idempotency_keys, sold_pieces, piece_holds, referral_uses, referral_codes, orders"; fi
   psqlq -d "$db" -c "truncate $tables cascade" >/dev/null
 done
 rm -f "$here/.err"

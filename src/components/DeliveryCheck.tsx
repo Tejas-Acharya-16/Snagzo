@@ -28,6 +28,7 @@ export function DeliveryCheck({ productId }: { productId: string }) {
         </svg>
         <span><strong>{EXPRESS_LINE}</strong> {site.shipping.karnatakaDays} in the rest of Karnataka</span>
       </p>
+      {site.shipping.onlyKarnataka && <p className="deliver-area">We deliver only in Karnataka for now.</p>}
       <label className="deliver-pin">
         <span>Check your pincode</span>
         <input

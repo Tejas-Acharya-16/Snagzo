@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { funnelStep } from "@/lib/funnel";
 import { BAG_MAX, readBag, readFixes, sanitizeBag, sanitizeFixes, writeBag, writeFixes } from "./bag";
 
 type BagApi = {
@@ -55,7 +56,10 @@ export function BagProvider({ children }: { children: ReactNode }) {
       ready,
       has: (id) => ids.includes(id),
       add: (id) => {
-        if (ids.length < BAG_MAX) commit([...ids, id]);
+        if (ids.length < BAG_MAX && !ids.includes(id)) {
+          commit([...ids, id]);
+          funnelStep("bag_add");
+        }
       },
       remove: (id) => {
         commit(ids.filter((x) => x !== id));
