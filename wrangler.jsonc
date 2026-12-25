@@ -11,8 +11,7 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
-  // Shown by /api/health; the deploy workflow stamps the commit here.
-  "vars": { "SNAGZO_VERSION": "dev" },
+  // SNAGZO_VERSION (shown by /api/health) is set in the Cloudflare dashboard; a var here would clash with it.
   // Keep variables added in the Cloudflare dashboard on every deploy (wrangler removes them otherwise).
   "keep_vars": true,
   // Every minute: publish new order events to the queue and tidy expired holds (src/lib/events/jobs.ts).

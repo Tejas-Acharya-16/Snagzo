@@ -33,10 +33,7 @@ jobs:
       - run: npm ci
       # The same gate as every pull request, so a deploy can never skip it.
       - run: npm run typecheck && npm test && npm run validate
-      - name: Stamp the version shown by /api/health
-        run: |
-          sed -i "s/\"SNAGZO_VERSION\": \"dev\"/\"SNAGZO_VERSION\": \"${GITHUB_SHA::7}\"/" wrangler.jsonc
-          grep -q "\"SNAGZO_VERSION\": \"${GITHUB_SHA::7}\"" wrangler.jsonc
+      # SNAGZO_VERSION (shown by /api/health) is set in the Cloudflare dashboard, not stamped here.
       - run: npm run cf:deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

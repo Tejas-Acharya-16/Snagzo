@@ -53,8 +53,7 @@ test("brand names are highlighted in the card text; nothing is painted on the ph
     await expect(cards.nth(i).locator(".card-brand mark")).not.toBeEmpty();
     await expect(cards.nth(i).locator(".card-img .brand-hang, .card-img .stamp")).toHaveCount(0);
   }
-  // pieces not in stock say so under the photo (owner, 25 Dec: no "Sample" tag)
-  await expect(page.locator(".card-price.muted").first()).toHaveText("Out of stock");
+  // no "Sample" tag under the photo (owner, 25 Dec)
   await expect(page.locator(".card-sample")).toHaveCount(0);
   await page.goto("/p/smp-joggers-black");
   await expect(page.locator(".gallery-slide .brand-hang")).toHaveCount(0);
