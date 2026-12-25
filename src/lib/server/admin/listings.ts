@@ -221,9 +221,9 @@ export function buildModel(input: ModelInput, current: Product[], now: string, r
     const p = parsed.data;
     const lookup = (path: string) => {
       if (sizes2.has(path)) return sizes2.get(path)!;
-      // a kept photo is already on the site, in the model's folder
-      const file = path.split("/").pop()!;
-      return onSite.has(file) && path === `public/products/${folder}/${file}` ? 0 : null;
+      // a kept photo or 360° frame is already on the site, in the model's folder (frames sit in spin/)
+      const prefix = `public/products/${folder}/`;
+      return path.startsWith(prefix) && onSite.has(path.slice(prefix.length)) ? 0 : null;
     };
     for (const msg of listingProblems(p, lookup)) problems.push(`Size ${p.size}: ${msg}`);
     if (before) {
