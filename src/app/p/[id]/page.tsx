@@ -23,7 +23,8 @@ import { OffersBox } from "@/components/OffersBox";
 import { CATEGORY_LABEL, allProducts, brandSlug, fillRow, isShownSample, forGender, getProduct, gradeLabel, imageUrl, offOf, priceOf, savingOf, sizesOf, type Gender } from "@/lib/products";
 import { site } from "@/config/site";
 import { askLink } from "@/lib/whatsapp";
-import { shippingSentence } from "@/lib/shippingText";
+import { freeDelivery, shippingSentence } from "@/lib/shippingText";
+import { SizeGuide } from "@/components/SizeGuide";
 
 type Params = { id: string };
 
@@ -63,6 +64,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   const ask = !p.sample && p.status !== "sold" ? askLink(p) : null;
 
   const ld = productJsonLd(p);
+  const guide = <SizeGuide rows={sizesOf(p).map((x) => ({ size: x.size, measurements: x.measurements }))} current={p.size} ask={ask} />;
 
   return (
     <>
@@ -107,9 +109,8 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
                   Snagzo prices are set once and never change, so it is the same price. */}
               <p className="price-low">Lowest price on Snagzo in the last 30 days: {inr(priceOf(p))}</p>
             </>}
+            {!isShownSample(p) && <p className="tax-note">Inclusive of all taxes</p>}
           </div>
-          <BuyHighlights p={p} />
-          {!p.sample && p.status === "available" && <OffersBox />}
 
           {p.group ? (
             <div className="size-row">
@@ -125,15 +126,17 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
                   ),
                 )}
               </nav>
-              <span className="muted"><a href="#size-h">See measurements</a></span>
+              {guide}
             </div>
           ) : (
             <div className="size-row">
               <span className="size-label">Size</span>
               <span className="size-chip" aria-label={`Size ${p.size}, the only one`}>{p.size}</span>
-              <span className="muted">Only this one piece. <a href="#size-h">See measurements</a></span>
+              <span className="muted">Only this one piece.</span>
+              {guide}
             </div>
           )}
+          {!isShownSample(p) && p.status !== "sold" && freeDelivery && <p className="free-strip">Free delivery on every order</p>}
 
           <FlawBox p={p} />
 
@@ -142,6 +145,8 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
             {ask && <a href={ask} className="btn btn-ghost btn-wide" target="_blank" rel="noopener noreferrer">Ask about this piece on WhatsApp</a>}
           </div>
           {p.status !== "sold" && <DeliveryCheck productId={p.id} />}
+          {!p.sample && p.status === "available" && <OffersBox />}
+          <BuyHighlights p={p} />
 
           <GuaranteeBadge />
 

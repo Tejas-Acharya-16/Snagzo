@@ -411,3 +411,36 @@ test("a real piece shows its brand label, says which photos are AI, and its flaw
   await page.locator(".size-pick").getByRole("link", { name: "Size L" }).click();
   await expect(page).toHaveURL(/\/p\/hoalen-overshirt-blue-l$/);
 });
+
+test("cards: a heart saves the piece and + adds a size to the bag; samples get neither button", async ({ page }) => {
+  await page.goto("/men");
+  const card = page.locator(".card").filter({ has: page.locator('a[href="/p/hoalen-overshirt-blue-m"]') });
+  await card.getByRole("button", { name: /^Save Hoalen/ }).click();
+  await expect(card.getByRole("button", { name: /^Remove Hoalen/ })).toHaveAttribute("aria-pressed", "true");
+  await card.getByRole("button", { name: /^Add Hoalen.* to bag$/ }).click();
+  await card.getByRole("button", { name: "Size L, add to bag" }).click();
+  await expect(card.getByRole("status")).toHaveText("Size L in bag");
+  await page.goto("/saved");
+  await expect(page.locator("main")).toContainText("Hoalen");
+  await page.goto("/men");
+  const sample = page.locator(".card").filter({ hasText: "Not for sale" }).first();
+  await expect(sample.locator(".card-heart, .card-plus")).toHaveCount(0);
+});
+
+test("product page: size guide sheet with every size, tax line and free delivery above the buttons", async ({ page }) => {
+  await page.goto("/p/hoalen-overshirt-blue-m");
+  await expect(page.locator(".tax-note")).toHaveText("Inclusive of all taxes");
+  await expect(page.locator(".free-strip")).toHaveText("Free delivery on every order");
+  await page.getByRole("button", { name: "Size guide" }).click();
+  const sheet = page.getByRole("dialog", { name: "Size guide" });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator("thead th")).toHaveText(["Size", "S", "M", "L", "XL", "XXL"]);
+  await expect(sheet.locator('td[aria-current="true"]').first()).toHaveText("56");
+  await expect(sheet).toContainText("not measured yet");
+  await sheet.getByRole("button", { name: "Close size guide" }).click();
+  await expect(sheet).toBeHidden();
+  await page.goto("/");
+  await page.getByRole("heading", { name: "Shop your size" }).scrollIntoViewIfNeeded();
+  await page.locator(".shop-sizes").getByRole("link", { name: /Size M/ }).click();
+  await expect(page).toHaveURL(/\/shop\?size=M$/);
+});

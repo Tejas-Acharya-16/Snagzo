@@ -1056,3 +1056,35 @@ body:has(.chat-panel) .install-card { display: none; }
 .track-form { display: grid; gap: 12px; max-width: 420px; }
 .track-form h2 { margin: 0; }
 @media (max-width: 420px) { .head-end .bag-link { width: 40px; height: 40px; } .head-end { gap: 4px; } .saved-link { display: none; } }
+
+/* Store card: save heart on the photo and a quick add to bag (patterns from big fashion stores) */
+.card { position: relative; }
+.card .state { right: auto; left: 8px; }
+.card-heart { position: absolute; top: 8px; right: 8px; z-index: 2; width: 40px; height: 40px; border-radius: 999px; border: 0; background: rgba(255,255,255,.92); color: var(--ink); font-size: 1.25rem; line-height: 1; display: grid; place-items: center; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.card-heart.on { color: #c4122f; }
+.card-heart:hover { background: var(--white); }
+.card-quick { position: absolute; right: 0; bottom: 0; z-index: 2; }
+.card-plus { width: 40px; height: 40px; border-radius: 10px; border: 2px solid var(--ink); background: var(--lime); color: var(--ink); font-size: 1.4rem; font-weight: 800; line-height: 1; display: grid; place-items: center; cursor: pointer; }
+.card-plus:hover, .card-plus[aria-expanded="true"] { background: var(--ink); color: var(--lime); }
+.card-added { display: inline-block; font-size: 0.8rem; font-weight: 700; background: var(--ink); color: var(--lime); border-radius: 8px; padding: 6px 9px; text-decoration: none; }
+.card-sizes { position: absolute; right: 0; bottom: 46px; width: max-content; max-width: 230px; background: var(--white); border: 2px solid var(--ink); border-radius: 12px; padding: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+.card-sizes p { margin: 0 0 8px; font-weight: 700; font-size: 0.88rem; }
+.card-sizes div { display: flex; flex-wrap: wrap; gap: 6px; }
+.card-sizes button { min-width: 44px; min-height: 40px; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--paper); font-weight: 700; cursor: pointer; }
+.card-sizes button:hover { background: var(--lime); }
+.card .card-body { padding-right: 46px; }
+
+/* Product page: tax line, free delivery strip and the size guide sheet */
+.tax-note { margin: 2px 0 0; font-size: 0.82rem; color: var(--graphite); }
+.free-strip { margin: -4px 0 16px; padding: 8px 12px; background: var(--stone); border-radius: 8px; text-align: center; font-size: 0.9rem; font-weight: 600; }
+.size-guide-btn { margin-left: auto; background: none; border: 0; padding: 4px 0; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; color: var(--ink); }
+.size-guide { border: 2px solid var(--ink); border-radius: 16px; padding: 0; width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 40px); background: var(--white); color: var(--ink); }
+.size-guide::backdrop { background: rgba(13,16,14,.55); }
+.sg-inner { padding: 18px 18px 20px; }
+.sg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sg-head h2 { margin: 0; }
+.sg-close { width: 40px; height: 40px; border-radius: 999px; border: 2px solid var(--ink); background: var(--paper); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.sg-scroll { overflow-x: auto; margin: 10px 0; }
+.sg-table th, .sg-table td { text-align: center; white-space: nowrap; }
+.sg-table tbody th { text-align: left; }
+.sg-table [aria-current="true"] { background: var(--lime); font-weight: 800; }

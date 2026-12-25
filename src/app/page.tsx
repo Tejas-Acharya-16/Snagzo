@@ -44,6 +44,13 @@ export default function Home() {
   // a budget that shows the same pieces as the one before it adds nothing
   const budgets = BUDGETS.map((b) => ({ b, n: available.filter((p) => priceOf(p) <= b).length }))
     .filter((x, i, all) => x.n > 0 && (i === 0 || x.n !== all[i - 1]!.n));
+  // sizes you can buy today (real pieces only), each counted once per model
+  const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
+  const sizeCounts = new Map<string, Set<string>>();
+  for (const p of buyable) sizeCounts.set(p.size, (sizeCounts.get(p.size) ?? new Set()).add(p.group ?? p.id));
+  const shopSizes = [...sizeCounts.entries()]
+    .map(([size, models]) => ({ size, n: models.size }))
+    .sort((x, y) => (SIZE_ORDER.indexOf(x.size) + 1 || 99) - (SIZE_ORDER.indexOf(y.size) + 1 || 99) || (Number(x.size) || 0) - (Number(y.size) || 0));
   const welcome = liveCoupons().find((c) => c.firstOrderOnly);
   const festiveCode = festive?.code;
   const festiveCoupon = festiveCode ? liveCoupons().find((c) => c.code === festiveCode) : undefined;
@@ -303,6 +310,17 @@ export default function Home() {
             <Link href="/offers" className="text-link">All offers</Link>
           </div>
         </div>
+      )}
+
+      {shopSizes.length > 0 && (
+        <section className="wrap band-tight" aria-labelledby="size-shop-h">
+          <h2 id="size-shop-h">Shop your size</h2>
+          <ul className="budgets shop-sizes">
+            {shopSizes.map(({ size, n }) => (
+              <li key={size}><Link href={`/shop?size=${encodeURIComponent(size)}`}><span>Size</span> <strong>{size}</strong> <small>{n} {n === 1 ? "piece" : "pieces"}</small></Link></li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {budgets.length > 0 && (

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { inr } from "@/lib/pricing";
-import { gradeLabel, imageUrl, offOf, priceOf, sizesOf, type Product, isShownSample } from "@/lib/products";
+import { cartOpen, gradeLabel, imageUrl, offOf, priceOf, sizesOf, type Product, isShownSample } from "@/lib/products";
+import { CardActions } from "./CardActions";
 
 /**
  * A store card: the clean first photo (never the flaw), the price and the saving.
@@ -13,6 +14,7 @@ export function ProductCard({ p, first = false }: { p: Product; first?: boolean 
   const second = p.defects.some((d) => d.image === 1) ? undefined : p.images[1];
   const open = sizesOf(p).filter((x) => x.status === "available").map((x) => x.size);
   const sizeText = p.group && open.length > 1 ? `Sizes ${open.join(", ")}` : `Size ${p.size}`;
+  const buyable = sizesOf(p).filter((x) => x.status === "available" && !x.sample).map((x) => ({ id: x.id, size: x.size }));
   return (
     <article className={`card card-${p.status}`}>
       <Link href={`/p/${p.id}`} className="card-link" aria-label={isShownSample(p) ? `${p.brand} ${p.title}, sample, not for sale` : `${p.brand} ${p.title}, size ${p.size}, ${inr(priceOf(p))}${offOf(p) !== null ? `, ${offOf(p)}% off` : ""}`}>
@@ -40,6 +42,9 @@ export function ProductCard({ p, first = false }: { p: Product; first?: boolean 
           <p className="card-meta">{sizeText}, {gradeLabel(p).toLowerCase()}{p.defects.every((d) => d.side === "inside") ? " inside" : ""}{p.sample && <span className="card-sample">Sample</span>}</p>
         </div>
       </Link>
+      {!isShownSample(p) && (
+        <CardActions id={p.id} label={`${p.brand} ${p.title}`} sizes={buyable} canAdd={cartOpen && !p.sample && p.status === "available"} />
+      )}
     </article>
   );
 }
