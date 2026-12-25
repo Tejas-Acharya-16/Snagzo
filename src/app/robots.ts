@@ -15,7 +15,7 @@ export const AI_TRAINING_BOTS = ["GPTBot", "ClaudeBot", "Google-Extended", "Appl
  * engines can read their noindex tag.
  */
 export default function robots(): MetadataRoute.Robots {
-  const disallow = ["/api/", "/bag"];
+  const disallow = ["/api/", "/bag", "/admin"];
   return {
     rules: [
       { userAgent: "*", allow: "/", disallow },

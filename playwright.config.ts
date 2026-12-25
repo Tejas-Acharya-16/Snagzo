@@ -12,7 +12,7 @@ export default defineConfig({
   },
   projects: [
     { name: "preview", testMatch: /(preview|pwa)\.spec\.ts/, use: { baseURL: "http://localhost:3100" } },
-    { name: "ordering", testMatch: /(ordering|support)\.spec\.ts/, use: { baseURL: "http://localhost:3101" } },
+    { name: "ordering", testMatch: /(ordering|support|admin)\.spec\.ts/, use: { baseURL: "http://localhost:3101" } },
     { name: "tools", testMatch: /tool\.spec\.ts/ },
   ],
   webServer: [

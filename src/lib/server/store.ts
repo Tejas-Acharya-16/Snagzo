@@ -19,6 +19,8 @@ export type OrderStatus =
 
 /** A real purchase: paid or placed for cash on delivery, at any step after that. */
 export const PLACED_STATUSES: ReadonlySet<OrderStatus> = new Set(["paid", "cod_placed", "packed", "shipped", "delivered"]);
+/** Orders the admin list leaves out: checkouts that never got paid or placed. */
+const HIDDEN_FROM_ADMIN: ReadonlySet<OrderStatus> = new Set(["pending_payment", "failed"]);
 /** Steps an order reaches only after it was paid or placed, so a repeated payment report for it changes nothing. */
 const AFTER_PLACED: ReadonlySet<OrderStatus> = new Set(["packed", "shipped", "delivered"]);
 
@@ -65,6 +67,8 @@ export interface Store {
   createOrder(o: Order): Promise<void>;
   getOrder(id: string): Promise<Order | null>;
   getOrderByRazorpayId(rzpId: string): Promise<Order | null>;
+  /** The owner's admin page: the newest orders that got past checkout (not pending or failed), newest first. */
+  recentOrders(limit: number): Promise<Order[]>;
   /**
    * pending_payment -> paid; marks pieces sold. "already" if it was paid before (webhook and browser both arrive).
    * "conflict": another order owns a piece (the hold ran out while the buyer was paying). The payment is kept on record
@@ -161,6 +165,15 @@ export class MemoryStore implements Store, EventSource {
     this.record(copy, null);
   }
   async getOrder(id: string) { return structuredClone(this.orders.get(id) ?? null); }
+  async recentOrders(limit: number) {
+    return [...this.orders.values()].filter((o) => !HIDDEN_FROM_ADMIN.has(o.status))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit).map((o) => structuredClone(o));
+  }
+  /** Admin page in test mode: the same status change the admin_move_order function makes. */
+  adminSetStatus(id: string, next: OrderStatus) {
+    const o = this.orders.get(id);
+    if (o) this.setStatus(o, next);
+  }
   async getOrderByRazorpayId(rzp: string) {
     for (const o of this.orders.values()) if (o.razorpayOrderId === rzp) return structuredClone(o);
     return null;
@@ -359,6 +372,11 @@ export class SupabaseStore implements Store {
   async getOrder(id: string) {
     const rows = await this.call<Record<string, unknown>[]>(`orders?id=eq.${encodeURIComponent(id)}&select=*`);
     return rows[0] ? this.row(rows[0]) : null;
+  }
+  async recentOrders(limit: number) {
+    const rows = await this.call<Record<string, unknown>[]>(
+      `orders?status=not.in.(${[...HIDDEN_FROM_ADMIN].join(",")})&select=*&order=created_at.desc&limit=${Math.min(Math.max(limit, 1), 200)}`);
+    return rows.map((r) => this.row(r));
   }
   async getOrderByRazorpayId(rzp: string) {
     const rows = await this.call<Record<string, unknown>[]>(`orders?razorpay_order_id=eq.${encodeURIComponent(rzp)}&select=*`);

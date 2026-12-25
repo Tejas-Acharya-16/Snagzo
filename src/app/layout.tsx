@@ -8,6 +8,8 @@ import { RefCapture } from "@/components/RefCapture";
 import { SupportChat } from "@/components/SupportChat";
 import { BottomNav } from "@/components/BottomNav";
 import { AppInstall, INSTALL_CATCHER } from "@/components/AppInstall";
+import { ShopOnly } from "@/components/ShopOnly";
+import { ViewBeacon } from "@/components/ViewBeacon";
 import { previewMode, site } from "@/config/site";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo";
 
@@ -42,18 +44,25 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <script dangerouslySetInnerHTML={{ __html: INSTALL_CATCHER }} />
         <a className="skip" href="#main">Skip to content</a>
-        {previewMode && (
-          <p className="preview-bar">Preview of the Snagzo website: sample pieces. Nothing is for sale and payments are off.</p>
-        )}
+        <ShopOnly>
+          {previewMode && (
+            <p className="preview-bar">Preview of the Snagzo website: sample pieces. Nothing is for sale and payments are off.</p>
+          )}
+        </ShopOnly>
         <BagProvider>
-          <TopBar />
-          <RefCapture />
-          <Header />
+          <ShopOnly>
+            <TopBar />
+            <RefCapture />
+            <Header />
+          </ShopOnly>
           <main id="main">{children}</main>
-          <Footer />
-          <SupportChat />
-          <BottomNav />
-          <AppInstall />
+          <ShopOnly>
+            <Footer />
+            <SupportChat />
+            <BottomNav />
+            <AppInstall />
+            <ViewBeacon />
+          </ShopOnly>
         </BagProvider>
       </body>
     </html>

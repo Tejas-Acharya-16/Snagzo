@@ -2,6 +2,7 @@
 // Secrets are NOT kept here. Add them in the Cloudflare dashboard (Workers > snagzo > Settings > Variables)
 // or with `npx wrangler secret put NAME`: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET,
 // SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, PII_KEY, PII_HASH_KEY. Optional: ANTHROPIC_API_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
+// Admin page (/admin, docs/ADMIN.md): GITHUB_TOKEN (fine-grained, this repository only, Contents read and write) to save listings.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "snagzo",
@@ -34,6 +35,8 @@
     { "name": "RL_VERIFY", "namespace_id": "4104", "simple": { "limit": 40, "period": 60 } },
     { "name": "RL_CHAT", "namespace_id": "4105", "simple": { "limit": 12, "period": 60 } },
     { "name": "RL_TRACK", "namespace_id": "4106", "simple": { "limit": 6, "period": 60 } },
-    { "name": "RL_REVIEW", "namespace_id": "4107", "simple": { "limit": 6, "period": 60 } }
+    { "name": "RL_REVIEW", "namespace_id": "4107", "simple": { "limit": 6, "period": 60 } },
+    { "name": "RL_VIEW", "namespace_id": "4108", "simple": { "limit": 120, "period": 60 } },
+    { "name": "RL_ADMIN", "namespace_id": "4109", "simple": { "limit": 10, "period": 60 } }
   ]
 }

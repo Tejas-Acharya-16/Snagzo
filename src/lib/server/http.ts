@@ -33,6 +33,8 @@ export const LIMITS = {
   chat: 12,
   track: 6,
   review: 6,
+  view: 120,
+  admin: 10,
 } as const;
 export type LimitKind = keyof typeof LIMITS;
 
@@ -45,6 +47,8 @@ export const LIMIT_BINDINGS: Record<LimitKind, string> = {
   chat: "RL_CHAT",
   track: "RL_TRACK",
   review: "RL_REVIEW",
+  view: "RL_VIEW",
+  admin: "RL_ADMIN",
 };
 
 /** Best-effort limit inside one Workers instance. */
