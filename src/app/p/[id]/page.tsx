@@ -18,6 +18,7 @@ import { DELIVERY_SUMMARY } from "@/lib/delivery";
 import { GuaranteeBadge } from "@/components/GuaranteeBadge";
 import { inr } from "@/lib/pricing";
 import { SaveShare } from "@/components/SaveShare";
+import { RecentlyViewed, RememberView } from "@/components/RecentlyViewed";
 import { OffersBox } from "@/components/OffersBox";
 import { CATEGORY_LABEL, allProducts, brandSlug, fillRow, isShownSample, forGender, getProduct, gradeLabel, imageUrl, offOf, priceOf, savingOf, sizesOf, type Gender } from "@/lib/products";
 import { site } from "@/config/site";
@@ -204,6 +205,8 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
       )}
 
     </div>
+    <RecentlyViewed except={p.id} />
+    <RememberView id={p.id} />
     <ReviewsBand compact />
     {/* room for the sticky buy bar on phones */}
     <div className="has-buybar" aria-hidden="true" />

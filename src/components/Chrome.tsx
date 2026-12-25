@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { BagLink } from "./BagLink";
+import { SavedLink } from "./SavedLink";
 import { NavLinks } from "./NavLinks";
 import { site } from "@/config/site";
 import { offers, liveCoupons } from "@/config/offers";
@@ -45,6 +46,10 @@ export function Header() {
             {site.shipping.express.minutes} min
           </Link>
         )}
+        <Link href="/search" className="bag-link" aria-label="Search">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
+        </Link>
+        <SavedLink />
         <BagLink />
       </div>
     </header>

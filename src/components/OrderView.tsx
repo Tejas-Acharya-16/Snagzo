@@ -46,6 +46,7 @@ export function OrderView() {
     }).catch(() => setMissing(true));
   }, [id]);
 
+  if (!id) return <TrackForm />;
   if (missing) return <div className="empty"><h2>We could not find that order.</h2><p>Check the link, or write to us with your order number.</p><Link className="btn" href="/">Back to the shop</Link></div>;
   if (!order) return <p className="muted">Loading your order…</p>;
 
@@ -98,5 +99,19 @@ export function OrderView() {
         </section>
       )}
     </div>
+  );
+}
+
+/** Track an order by its number (it starts with SZ and is on the confirmation page and in the SMS or WhatsApp). */
+function TrackForm() {
+  const [v, setV] = useState("");
+  const ok = /^SZ[A-Z0-9x]{8,20}$/i.test(v.trim());
+  return (
+    <form className="track-form" onSubmit={(e) => { e.preventDefault(); if (ok) window.location.assign(`/order?id=${encodeURIComponent(v.trim().toUpperCase())}`); }}>
+      <h2>Track your order</h2>
+      <p className="muted">Type the order number from your confirmation page. It starts with SZ.</p>
+      <label className="field"><span>Order number</span><input value={v} onChange={(e) => setV(e.target.value)} placeholder="SZ…" autoComplete="off" inputMode="text" /></label>
+      <button type="submit" className="btn btn-dark btn-wide" disabled={!ok}>Track order</button>
+    </form>
   );
 }

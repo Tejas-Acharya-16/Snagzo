@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ldJson, pageMeta, SITE_DESCRIPTION, storeJsonLd } from "@/lib/seo";
 import Link from "next/link";
 import { ProductCard } from "@/components/ProductCard";
+import { RecentlyViewed } from "@/components/RecentlyViewed";
 import { Faq } from "@/components/Faq";
 import { ReviewsBand } from "@/components/Reviews";
 import { PromiseBand } from "@/components/PromiseBand";
@@ -221,6 +222,8 @@ export default function Home() {
         </div>
         <div className="grid">{fresh.map((p) => <ProductCard key={p.id} p={p} />)}</div>
       </section>
+
+      <RecentlyViewed />
 
       {festive && festiveCoupon && (
         <FestiveBand title={festive.title} code={festiveCoupon.code} label={festiveCoupon.label} endsAt={festiveCoupon.endsAt} />

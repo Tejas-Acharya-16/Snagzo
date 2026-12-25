@@ -1043,3 +1043,16 @@ body:has(.chat-panel) .install-card { display: none; }
 .offers-box ul { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
 .offers-box li { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.35; }
 .offer-tag { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--lime, #c8f031); font-size: 12px; font-weight: 800; }
+
+/* Search page */
+.search-box input { width: 100%; font: inherit; font-size: 18px; padding: 14px 16px; border: 2px solid var(--ink); border-radius: 12px; background: var(--white); }
+.search-box input:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+.search-ideas { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 12px 0 18px; }
+
+/* Copy button beside an offer code */
+.copy-code { margin-left: auto; flex: none; padding: 2px 10px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--lime); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+/* Track an order */
+.track-form { display: grid; gap: 12px; max-width: 420px; }
+.track-form h2 { margin: 0; }
+@media (max-width: 420px) { .head-end .bag-link { width: 40px; height: 40px; } .head-end { gap: 4px; } .saved-link { display: none; } }
