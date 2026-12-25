@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
+import { CrumbLd } from "@/components/JsonLd";
 import { ReviewsBand } from "@/components/Reviews";
 import { PromiseBand } from "@/components/PromiseBand";
 import Link from "next/link";
@@ -14,6 +15,7 @@ export default function About() {
   return (
     <>
     <div className="wrap page narrow">
+      <CrumbLd trail={[{ name: "About Snagzo", path: "/about" }]} />
       <h1>About Snagzo</h1>
       <p className="lede">Snagzo started in a stocklot shop.</p>
       <p>

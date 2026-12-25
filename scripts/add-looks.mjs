@@ -2,7 +2,8 @@
 // 1. Export the images from Figma (file "Snagzo website photos (AI)") or your AI tool.
 // 2. Save them in incoming/looks/ as hero.png, men.png, women.png, quality.png (jpg or webp also fine).
 // 3. npm run looks
-// Each is resized to at most 1600 px, metadata removed, saved as public/look/<name>.webp.
+// Each is resized to at most 1600 px, metadata removed, saved as public/look/<name>.webp,
+// plus an 800 px copy (<name>-800.webp) that phones load instead of the big one.
 import { existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import sharp from "sharp";
 
@@ -16,7 +17,9 @@ for (const f of readdirSync(dir)) {
   if (!NAMES.includes(name)) { console.log(`skipped ${f} (name must be one of ${NAMES.join(", ")})`); continue; }
   const out = `public/look/${name}.webp`;
   await sharp(`${dir}/${f}`).rotate().resize(1600, 1600, { fit: "inside", withoutEnlargement: true }).webp({ quality: 82 }).toFile(out);
-  console.log(`${f} -> ${out} (${Math.round(statSync(out).size / 1024)} KB)`);
+  const small = `public/look/${name}-800.webp`;
+  await sharp(`${dir}/${f}`).rotate().resize({ width: 800, withoutEnlargement: true }).webp({ quality: 78 }).toFile(small);
+  console.log(`${f} -> ${out} (${Math.round(statSync(out).size / 1024)} KB), ${small} (${Math.round(statSync(small).size / 1024)} KB)`);
   n++;
 }
 console.log(n ? "Done. Rebuild the site to see them." : "No images found.");

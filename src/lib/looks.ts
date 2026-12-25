@@ -20,3 +20,13 @@ export function look(name: LookName): string | null {
   }
   return null;
 }
+
+/**
+ * srcset for a banner: the 800 px copy for phones when the build listed one, else undefined (the full file only).
+ * The full file's width is given by the caller, since banners differ (hero 1024, men and women 960, quality 1200).
+ */
+export function lookSrcSet(name: LookName, fullWidth: number): string | undefined {
+  const full = look(name);
+  if (!full || !FILES.includes(`${name}-800.webp`)) return undefined;
+  return `/look/${name}-800.webp 800w, ${full} ${fullWidth}w`;
+}

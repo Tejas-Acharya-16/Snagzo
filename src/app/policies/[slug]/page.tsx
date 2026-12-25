@@ -3,6 +3,7 @@ import { pageMeta } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { POLICIES, POLICY_SLUGS } from "@/content/policies";
 import { site } from "@/config/site";
+import { CrumbLd } from "@/components/JsonLd";
 
 type Params = { slug: string };
 
@@ -22,6 +23,7 @@ export default async function Policy({ params }: { params: Promise<Params> }) {
   if (!policy) notFound();
   return (
     <div className="wrap page narrow">
+      <CrumbLd trail={[{ name: policy.title, path: `/policies/${slug}` }]} />
       <h1>{policy.title}</h1>
       <p className="lede">{policy.intro}</p>
       {!site.policiesReviewed && (

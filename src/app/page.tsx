@@ -7,7 +7,7 @@ import { ReviewsBand, reviewStats } from "@/components/Reviews";
 import { PromiseBand } from "@/components/PromiseBand";
 import { GRADES, GRADE_ORDER } from "@/lib/pricing";
 import { CATEGORIES, CATEGORY_LABEL, allProducts, brandSlug, forGender, imageUrl, offOf, priceOf, type Gender, type Product } from "@/lib/products";
-import { LOOK_ALT, look } from "@/lib/looks";
+import { LOOK_ALT, look, lookSrcSet } from "@/lib/looks";
 import { offers, liveCoupons, festive } from "@/config/offers";
 import { FestiveBand } from "@/components/FestiveBand";
 import { site } from "@/config/site";
@@ -121,7 +121,7 @@ export default function Home() {
             {heroImg ? (
               <figure className="hero3-photo">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={heroImg} alt={LOOK_ALT.hero} width={1024} height={1024} fetchPriority="high" />
+                <img src={heroImg} srcSet={lookSrcSet("hero", 1024)} sizes="(min-width: 920px) 560px, calc(100vw - 40px)" alt={LOOK_ALT.hero} width={1024} height={1024} fetchPriority="high" />
               </figure>
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
@@ -278,7 +278,7 @@ export default function Home() {
                 <div key={g} className="gender-card">
                   <Link href={`/${g}`} className="gender-banner">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={img} alt={LOOK_ALT[g]} width={1024} height={1280} loading="lazy" />
+                    <img src={img} srcSet={lookSrcSet(g, 960)} sizes="(min-width: 760px) 50vw, 100vw" alt={LOOK_ALT[g]} width={1024} height={1280} loading="lazy" />
                     <span className="gb-text"><strong>{label}</strong><span>Shop {label.toLowerCase()}</span></span>
                   </Link>
                   <ul className="gb-cats" aria-label={`${label} categories`}>
@@ -348,7 +348,7 @@ export default function Home() {
           {qualityImg && (
             <figure className="quality-photo">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={qualityImg} alt={LOOK_ALT.quality} width={1024} height={1024} loading="lazy" />
+              <img src={qualityImg} srcSet={lookSrcSet("quality", 1200)} sizes="(min-width: 760px) 50vw, 100vw" alt={LOOK_ALT.quality} width={1024} height={1024} loading="lazy" />
               <span className="quality-tag" aria-hidden="true"><span className="tag-hole" />Checked by hand</span>
             </figure>
           )}
@@ -373,6 +373,11 @@ export default function Home() {
       <section className="wrap band" aria-labelledby="faq-h">
         <h2 id="faq-h">Questions</h2>
         <Faq />
+        <p className="small faq-more">
+          <Link href="/faq" className="text-link">All questions</Link>
+          <span aria-hidden="true"> · </span>
+          <Link href="/factory-seconds" className="text-link">What is a factory second?</Link>
+        </p>
       </section>
 
     </>

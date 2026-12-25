@@ -972,3 +972,16 @@ s { color: var(--graphite); }
 @media (max-width: 759px) { body:has(.tabbar) .offer-bar { bottom: calc(72px + env(safe-area-inset-bottom)); } }
 body:has(.offer-bar) .chat-fab { bottom: calc(150px + env(safe-area-inset-bottom)); }
 
+
+/* Guides and the FAQ page */
+.faq-group { margin-top: 28px; }
+.guide ol { padding-left: 1.3em; }
+.guide ol li { margin-bottom: 8px; }
+.guide .actions { margin: 28px 0 12px; }
+.table-scroll { overflow-x: auto; margin: 18px 0 8px; }
+.compare { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 0.95rem; }
+.compare caption { text-align: left; font-size: 0.86rem; color: var(--graphite); padding-bottom: 8px; }
+.compare th, .compare td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px dashed var(--line); }
+.compare thead th { border-bottom: 2px solid var(--ink); }
+.compare tbody th { font-weight: 700; }
+.faq-more { margin-top: 16px; }

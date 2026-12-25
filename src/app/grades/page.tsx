@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
+import { CrumbLd } from "@/components/JsonLd";
 import Link from "next/link";
 import { GRADES, GRADE_ORDER, inr, priceFor } from "@/lib/pricing";
 import { HeroExplorer } from "@/components/HeroExplorer";
@@ -7,7 +8,7 @@ import { HeroExplorer } from "@/components/HeroExplorer";
 export const metadata: Metadata = {
   ...pageMeta({
     title: "How we grade flaws: small, medium, large",
-    description: "Small, medium and large flaws, how each is measured, and what each costs.",
+    description: `How we grade a flaw as small, medium or large, how each is measured, and what each costs: ${GRADES.small.min} to ${GRADES.large.max}% off the tag price.`,
     path: "/grades",
   }),
 };
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
 export default function Grades() {
   return (
     <div className="wrap page narrow">
+      <CrumbLd trail={[{ name: "How we grade flaws", path: "/grades" }]} />
       <h1>How we grade flaws</h1>
       <p className="lede">Grades are about size and place, not our opinion. We measure the flaw, photograph it next to a ruler or a coin, and write the size in the listing.</p>
 
@@ -59,6 +61,8 @@ export default function Grades() {
 
       <h2>What we do not list</h2>
       <p>Pieces with a smell, mould or a stain we cannot identify. Underwear and innerwear. Anything we cannot show a brand label for.</p>
+
+      <p>New to this? Read <Link href="/factory-seconds" className="text-link">what a factory second is</Link>, or see <Link href="/faq" className="text-link">common questions</Link>.</p>
 
       <p><Link className="btn" href="/shop">See the rack</Link></p>
     </div>

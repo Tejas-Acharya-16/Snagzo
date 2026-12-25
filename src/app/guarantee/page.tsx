@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
+import { CrumbLd } from "@/components/JsonLd";
 import { ReviewsBand } from "@/components/Reviews";
 import { PromiseBand } from "@/components/PromiseBand";
 import Link from "next/link";
@@ -19,6 +20,7 @@ export default function Guarantee() {
   return (
     <>
     <div className="wrap page narrow">
+      <CrumbLd trail={[{ name: "Snagzo Guarantee", path: "/guarantee" }]} />
       <div className="g-hero">
         <ShieldIcon size={56} />
         <h1>{GUARANTEE.name}</h1>
