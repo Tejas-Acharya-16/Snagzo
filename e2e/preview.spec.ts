@@ -402,7 +402,7 @@ test("a real piece shows its brand label, says which photos are AI, and its flaw
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Plaid flannel overshirt");
   await expect(page.locator(".sample-note")).toHaveCount(0);
   await expect(page.locator(".label-photo")).toHaveAttribute("src", "/products/hoalen-overshirt-blue-m/6-label.webp");
-  await expect(page.locator("body")).toContainText("Photos 1 and 3 show the fit on a model made with AI.");
+  await expect(page.locator("body")).toContainText("Photos 1 and 2 and the 360° turn show the fit on a model made with AI.");
   await expect(page.getByRole("heading", { name: "Ratings and reviews" })).toBeVisible();
   await expect(page.locator(".pr-empty")).toContainText("No ratings for this shirt yet");
   await expect(page.locator(".size-pick .size-chip")).toHaveText(["S", "M", "L", "XL", "XXL"]);

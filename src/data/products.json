@@ -28,7 +28,7 @@
           "x": 44,
           "y": 62
         },
-        "image": 3,
+        "image": 2,
         "note": "Inside: a small mended spot with a few loose threads on an inner seam, about 2 cm. Not seen when worn.",
         "side": "inside",
         "fix": "thread"
@@ -41,7 +41,7 @@
           "x": 45,
           "y": 66
         },
-        "image": 3,
+        "image": 2,
         "note": "Inside: a short re-stitched line on the same seam, about 3 cm. Holds firm. Not seen when worn.",
         "side": "inside",
         "fix": null
@@ -49,20 +49,27 @@
     ],
     "images": [
       "1-model.webp",
-      "2-front.webp",
       "3-model.webp",
       "4-flaw.webp",
-      "5-flaw-open.webp",
       "6-label.webp",
       "7-care-label.webp"
     ],
-    "spin": null,
+    "spin": [
+      "spin/hoalen-0.webp",
+      "spin/hoalen-1.webp",
+      "spin/hoalen-2.webp",
+      "spin/hoalen-3.webp",
+      "spin/hoalen-4.webp",
+      "spin/hoalen-5.webp",
+      "spin/hoalen-6.webp",
+      "spin/hoalen-7.webp"
+    ],
     "aspect": 1.25,
     "labelPhoto": "6-label.webp",
     "status": "available",
     "stock": "many",
     "addedAt": "2026-12-25T11:30:00.000Z",
-    "note": "Photos 1 and 3 show the fit on a model made with AI. Every other photo is the real shirt and its inner flaw. Every size has the same small inner mend. Spare buttons come on the care label.",
+    "note": "Photos 1 and 2 and the 360° turn show the fit on a model made with AI. Every other photo is the real shirt and its inner flaw. Every size has the same small inner mend. Spare buttons come on the care label.",
     "group": "hoalen-overshirt-blue",
     "photosFrom": null
   },
@@ -90,7 +97,7 @@
           "x": 44,
           "y": 62
         },
-        "image": 3,
+        "image": 2,
         "note": "Inside: a small mended spot with a few loose threads on an inner seam, about 2 cm. Not seen when worn.",
         "side": "inside",
         "fix": "thread"
@@ -103,7 +110,7 @@
           "x": 45,
           "y": 66
         },
-        "image": 3,
+        "image": 2,
         "note": "Inside: a short re-stitched line on the same seam, about 3 cm. Holds firm. Not seen when worn.",
         "side": "inside",
         "fix": null
@@ -111,20 +118,27 @@
     ],
     "images": [
       "1-model.webp",
-      "2-front.webp",
       "3-model.webp",
       "4-flaw.webp",
-      "5-flaw-open.webp",
       "6-label.webp",
       "7-care-label.webp"
     ],
-    "spin": null,
+    "spin": [
+      "spin/hoalen-0.webp",
+      "spin/hoalen-1.webp",
+      "spin/hoalen-2.webp",
+      "spin/hoalen-3.webp",
+      "spin/hoalen-4.webp",
+      "spin/hoalen-5.webp",
+      "spin/hoalen-6.webp",
+      "spin/hoalen-7.webp"
+    ],
     "aspect": 1.25,
     "labelPhoto": "6-label.webp",
     "status": "available",
     "stock": "many",
     "addedAt": "2026-12-25T11:30:00.000Z",
-    "note": "Photos 1 and 3 show the fit on a model made with AI. Every other photo is the real shirt and its inner flaw. Every size has the same small inner mend. Spare buttons come on the care label. Photos show size M.",
+    "note": "Photos 1 and 2 and the 360° turn show the fit on a model made with AI. Every other photo is the real shirt and its inner flaw. Every size has the same small inner mend. Spare buttons come on the care label. Photos show size M.",
     "group": "hoalen-overshirt-blue",
     "photosFrom": "hoalen-overshirt-blue-m"
   },
@@ -152,7 +166,7 @@
           "x": 44,
           "y": 62
         },
-        "image": 3,
+        "image": 2,
         "note": "Inside: a small mended spot with a few loose threads on an inner seam, about 2 cm. Not seen when worn.",
         "side": "inside",
         "fix": "thread"
@@ -165,7 +179,7 @@
           "x": 45,
           "y": 66
         },
-        "image": 3,
+        "image": 2,
         "note": "Inside: a short re-stitched line on the same seam, about 3 cm. Holds firm. Not seen when worn.",
         "side": "inside",
         "fix": null
@@ -173,20 +187,27 @@
     ],
     "images": [
       "1-model.webp",
-      "2-front.webp",
       "3-model.webp",
       "4-flaw.webp",
-      "5-flaw-open.webp",
       "6-label.webp",
       "7-care-label.webp"
     ],
-    "spin": null,
+    "spin": [
+      "spin/hoalen-0.webp",
+      "spin/hoalen-1.webp",
+      "spin/hoalen-2.webp",
+      "spin/hoalen-3.webp",
+      "spin/hoalen-4.webp",
+      "spin/hoalen-5.webp",
+      "spin/hoalen-6.webp",
+      "spin/hoalen-7.webp"
+    ],
     "aspect": 1.25,
     "labelPhoto": "6-label.webp",
     "status": "available",
     "stock": "many",
     "addedAt": "2026-12-25T11:30:00.000Z",
-    "note": "Photos 1 and 3 show the fit on a model made with AI. Every other photo is the real shirt and its inner flaw. Every size has the same small inner mend. Spare buttons come on the care label. Photos show size M.",
+    "note": "Photos 1 and 2 and the 360° turn show the fit on a model made with AI. Every other photo is the real shirt and its inner flaw. Every size has the same small inner mend. Spare buttons come on the care label. Photos show size M.",
     "group": "hoalen-overshirt-blue",
     "photosFrom": "hoalen-overshirt-blue-m"
   },
@@ -214,7 +235,7 @@
           "x": 44,
           "y": 62
         },
-        "image": 3,
+        "image": 2,
         "note": "Inside: a small mended spot with a few loose threads on an inner seam, about 2 cm. Not seen when worn.",
         "side": "inside",
         "fix": "thread"
@@ -227,7 +248,7 @@
           "x": 45,
           "y": 66
         },
-        "image": 3,
+        "image": 2,
         "note": "Inside: a short re-stitched line on the same seam, about 3 cm. Holds firm. Not seen when worn.",
         "side": "inside",
         "fix": null
@@ -235,20 +256,27 @@
     ],
     "images": [
       "1-model.webp",
-      "2-front.webp",
       "3-model.webp",
       "4-flaw.webp",
-      "5-flaw-open.webp",
       "6-label.webp",
       "7-care-label.webp"
     ],
-    "spin": null,
+    "spin": [
+      "spin/hoalen-0.webp",
+      "spin/hoalen-1.webp",
+      "spin/hoalen-2.webp",
+      "spin/hoalen-3.webp",
+      "spin/hoalen-4.webp",
+      "spin/hoalen-5.webp",
+      "spin/hoalen-6.webp",
+      "spin/hoalen-7.webp"
+    ],
     "aspect": 1.25,
     "labelPhoto": "6-label.webp",
     "status": "available",
     "stock": "many",
     "addedAt": "2026-12-25T11:30:00.000Z",
-    "note": "Photos 1 and 3 show the fit on a model made with AI. Every other photo is the real shirt and its inner flaw. Every size has the same small inner mend. Spare buttons come on the care label. Photos show size M.",
+    "note": "Photos 1 and 2 and the 360° turn show the fit on a model made with AI. Every other photo is the real shirt and its inner flaw. Every size has the same small inner mend. Spare buttons come on the care label. Photos show size M.",
     "group": "hoalen-overshirt-blue",
     "photosFrom": "hoalen-overshirt-blue-m"
   },
@@ -276,7 +304,7 @@
           "x": 44,
           "y": 62
         },
-        "image": 3,
+        "image": 2,
         "note": "Inside: a small mended spot with a few loose threads on an inner seam, about 2 cm. Not seen when worn.",
         "side": "inside",
         "fix": "thread"
@@ -289,7 +317,7 @@
           "x": 45,
           "y": 66
         },
-        "image": 3,
+        "image": 2,
         "note": "Inside: a short re-stitched line on the same seam, about 3 cm. Holds firm. Not seen when worn.",
         "side": "inside",
         "fix": null
@@ -297,20 +325,27 @@
     ],
     "images": [
       "1-model.webp",
-      "2-front.webp",
       "3-model.webp",
       "4-flaw.webp",
-      "5-flaw-open.webp",
       "6-label.webp",
       "7-care-label.webp"
     ],
-    "spin": null,
+    "spin": [
+      "spin/hoalen-0.webp",
+      "spin/hoalen-1.webp",
+      "spin/hoalen-2.webp",
+      "spin/hoalen-3.webp",
+      "spin/hoalen-4.webp",
+      "spin/hoalen-5.webp",
+      "spin/hoalen-6.webp",
+      "spin/hoalen-7.webp"
+    ],
     "aspect": 1.25,
     "labelPhoto": "6-label.webp",
     "status": "available",
     "stock": "many",
     "addedAt": "2026-12-25T11:30:00.000Z",
-    "note": "Photos 1 and 3 show the fit on a model made with AI. Every other photo is the real shirt and its inner flaw. Every size has the same small inner mend. Spare buttons come on the care label. Photos show size M.",
+    "note": "Photos 1 and 2 and the 360° turn show the fit on a model made with AI. Every other photo is the real shirt and its inner flaw. Every size has the same small inner mend. Spare buttons come on the care label. Photos show size M.",
     "group": "hoalen-overshirt-blue",
     "photosFrom": "hoalen-overshirt-blue-m"
   },
