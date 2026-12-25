@@ -17,7 +17,9 @@ import { DeliveryCheck } from "@/components/DeliveryCheck";
 import { DELIVERY_SUMMARY } from "@/lib/delivery";
 import { GuaranteeBadge } from "@/components/GuaranteeBadge";
 import { inr } from "@/lib/pricing";
-import { CATEGORY_LABEL, allProducts, brandSlug, forGender, getProduct, gradeLabel, imageUrl, offOf, priceOf, savingOf, sizesOf, type Gender } from "@/lib/products";
+import { SaveShare } from "@/components/SaveShare";
+import { OffersBox } from "@/components/OffersBox";
+import { CATEGORY_LABEL, allProducts, brandSlug, fillRow, isShownSample, forGender, getProduct, gradeLabel, imageUrl, offOf, priceOf, savingOf, sizesOf, type Gender } from "@/lib/products";
 import { site } from "@/config/site";
 import { askLink } from "@/lib/whatsapp";
 import { shippingSentence } from "@/lib/shippingText";
@@ -53,10 +55,10 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   if (!p || (p.sample && !site.showSamples)) notFound();
 
   const section: Gender = p.fit === "women" ? "women" : "men";
-  const more = allProducts(site.showSamples)
-    .filter((q) => q.id !== p.id && q.status === "available" && forGender(q, section))
-    .sort((a, b) => Number(b.category === p.category) - Number(a.category === p.category))
-    .slice(0, 4);
+  // similar pieces: same section, same category first; pieces you can buy before sold-out ones and samples
+  const more = fillRow(allProducts(site.showSamples)
+    .filter((q) => q.id !== p.id && (p.group === null || q.group !== p.group) && forGender(q, section))
+    .sort((a, b) => Number(b.category === p.category) - Number(a.category === p.category)), 4);
   const ask = !p.sample && p.status !== "sold" ? askLink(p) : null;
 
   const ld = productJsonLd(p);
@@ -80,6 +82,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
             <span className="orig-chip">Original brand</span>
           </p>
           <h1>{p.title}</h1>
+          {!isShownSample(p) && <SaveShare id={p.id} title={`${p.brand} ${p.title}`} />}
           {p.sample && <p className="sample-note">Sample listing. Not for sale.</p>}
           {!p.sample && p.note && <p className="piece-note">{p.note}</p>}
           {!p.sample && (() => {
@@ -105,6 +108,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
             </>}
           </div>
           <BuyHighlights p={p} />
+          {!p.sample && p.status === "available" && <OffersBox />}
 
           {p.group ? (
             <div className="size-row">
@@ -192,7 +196,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
       {more.length > 0 && (
         <section className="band" aria-labelledby="more-h">
           <div className="band-head">
-            <h2 id="more-h">More for {section}</h2>
+            <h2 id="more-h">Similar pieces</h2>
             <Link href={`/${section}`} className="text-link">See all</Link>
           </div>
           <div className="grid">{more.map((q) => <ProductCard key={q.id} p={q} />)}</div>

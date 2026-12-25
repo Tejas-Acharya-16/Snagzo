@@ -57,7 +57,8 @@ export default function Grades() {
       <div className="grades-try"><HeroExplorer /></div>
 
       <h2>What the percentage applies to</h2>
-      <p>The price printed on the original tag (MRP) of that piece. Inside each grade&apos;s range we set the exact discount per piece: a bigger or more visible flaw gets more off. Prices end in 9 and are rounded down, so you always get at least the discount we show. If a piece has more than one flaw, the biggest flaw sets the grade.</p>
+      <p>Some pieces are sold at one set price instead, and then the page shows only that price, with no tag price and no percentage. The grade still tells you how big the flaw is.</p>
+      <p>When a piece shows its tag price, the percentage is off the price printed on the original tag (MRP) of that piece. Inside each grade&apos;s range we set the exact discount per piece: a bigger or more visible flaw gets more off. Prices end in 9 and are rounded down, so you always get at least the discount we show. If a piece has more than one flaw, the biggest flaw sets the grade.</p>
 
       <h2>What we do not list</h2>
       <p>Pieces with a smell, mould or a stain we cannot identify. Underwear and innerwear. Anything we cannot show a brand label for.</p>

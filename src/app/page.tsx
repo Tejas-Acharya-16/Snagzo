@@ -3,10 +3,10 @@ import { ldJson, pageMeta, SITE_DESCRIPTION, storeJsonLd } from "@/lib/seo";
 import Link from "next/link";
 import { ProductCard } from "@/components/ProductCard";
 import { Faq } from "@/components/Faq";
-import { ReviewsBand, reviewStats } from "@/components/Reviews";
+import { ReviewsBand } from "@/components/Reviews";
 import { PromiseBand } from "@/components/PromiseBand";
-import { GRADES, GRADE_ORDER } from "@/lib/pricing";
-import { CATEGORIES, CATEGORY_LABEL, allProducts, brandSlug, forGender, imageUrl, offOf, oneCardPerGroup, priceOf, type Gender, type Product } from "@/lib/products";
+import { inr } from "@/lib/pricing";
+import { CATEGORIES, CATEGORY_LABEL, allProducts, brandSlug, fillRow, forGender, imageUrl, offOf, oneCardPerGroup, priceOf, type Gender, type Product } from "@/lib/products";
 import { LOOK_ALT, look, lookSrcSet } from "@/lib/looks";
 import { offers, liveCoupons, festive } from "@/config/offers";
 import { FestiveBand } from "@/components/FestiveBand";
@@ -36,7 +36,10 @@ export const metadata: Metadata = pageMeta({ description: SITE_DESCRIPTION, path
 export default function Home() {
   const all = allProducts(site.showSamples);
   const available = all.filter((p) => p.status === "available");
-  const fresh = oneCardPerGroup(available).slice(0, 8);
+  const fresh = fillRow(all, 8);
+  // the lowest price you can buy at today: real pieces first, samples only if nothing real is on sale
+  const buyable = available.filter((p) => !p.sample);
+  const fromPrice = Math.min(...(buyable.length ? buyable : available.length ? available : all).map(priceOf));
   // a budget that shows the same pieces as the one before it adds nothing
   const budgets = BUDGETS.map((b) => ({ b, n: available.filter((p) => priceOf(p) <= b).length }))
     .filter((x, i, all) => x.n > 0 && (i === 0 || x.n !== all[i - 1]!.n));
@@ -53,8 +56,6 @@ export default function Home() {
     brandMap.set(k, { name: p.brand, n: cur.n + (open ? 1 : 0), best: Math.max(cur.best, offOf(p) ?? 0) });
   }
   const brands = [...brandMap.entries()].sort((a, b) => b[1].n - a[1].n || b[1].best - a[1].best);
-  const offLow = Math.min(...Object.values(GRADES).map((g) => g.min));
-  const offHigh = Math.max(...Object.values(GRADES).map((g) => g.max));
   const insideOnly = available.filter((p) => p.defects.every((d) => d.side === "inside"));
   // one tile per category, with the newest open piece's clean photo (face and fit show best)
   const catTiles = CATEGORIES.flatMap((c) => {
@@ -72,7 +73,6 @@ export default function Home() {
     ...(welcome ? [{ key: "welcome", big: welcome.kind === "flat" ? `₹${welcome.value} off` : `${welcome.value}% off`, text: `First order, code ${welcome.code}`, href: "/offers" }] : []),
     ...(referral.active ? [{ key: "refer", big: `₹${referral.referrerReward} each`, text: "Refer a friend, you both save", href: "/refer" }] : []),
   ];
-  const revs = reviewStats();
   const heroImg = look("hero");
   const menImg = look("men");
   const womenImg = look("women");
@@ -93,7 +93,7 @@ export default function Home() {
                 <p className="ny-kicker"><span>New Year drop</span> <strong>&apos;27</strong></p>
               </UntilEnd>
             )}
-            <h1>Branded drip. <span className="hero3-stitch">Up to {offHigh}% off.</span></h1>
+            <h1>Branded drip. <span className="hero3-stitch">From {inr(fromPrice)}.</span></h1>
             <p className="hero2-lede">Original brands, best quality, Gen Z fits. One small flaw, shown before you pay.</p>
             {festiveCoupon && (
               <UntilEnd endsAt={festiveCoupon.endsAt}>
@@ -108,13 +108,6 @@ export default function Home() {
               <Link href="/men" className="btn">Shop men</Link>
               <Link href="/women" className="btn btn-light">Shop women</Link>
             </div>
-            {revs.avg !== null && (
-              <a href="#rev-h" className="hero-rating">
-                <strong>{revs.avg.toFixed(1)}</strong>
-                <span aria-hidden="true">★</span>
-                <span>buyer rating</span>
-              </a>
-            )}
           </div>
           <div className="hero3-visual">
             <span className="ny-year" aria-hidden="true">2027</span>
@@ -127,18 +120,15 @@ export default function Home() {
               // eslint-disable-next-line @next/next/no-img-element
               <img className="hero2-art" src="/sample/hero-rack.svg" alt="" width={1550} height={420} />
             )}
-            <Link href="/grades" className="hero3-tag" aria-label="How much off: see how flaw grades set the price">
+            <Link href="/grades" className="hero3-tag" aria-label="How pricing works">
               <span className="hero3-tag-hole" aria-hidden="true" />
-              <span className="hero3-tag-title">How much off?</span>
+              <span className="hero3-tag-title">Honest prices</span>
               <span className="hero3-tag-rows">
-                {GRADE_ORDER.map((g) => (
-                  <span key={g} className="hero3-tag-row">
-                    <span>{GRADES[g].label}</span>
-                    <strong>{GRADES[g].min}–{GRADES[g].max}%</strong>
-                  </span>
-                ))}
+                <span className="hero3-tag-row"><span>Prices from</span><strong>{inr(fromPrice)}</strong></span>
+                <span className="hero3-tag-row"><span>Delivery</span><strong>Free</strong></span>
+                <span className="hero3-tag-row"><span>The flaw</span><strong>Shown first</strong></span>
               </span>
-              <span className="hero3-tag-more">The flaw sets the price</span>
+              <span className="hero3-tag-more">How pricing works</span>
             </Link>
           </div>
         </div>
@@ -246,7 +236,7 @@ export default function Home() {
           <div className="wrap">
             <div className="brand-head">
               <h2 id="brands-h">Top brands</h2>
-              <p className="brand-big"><strong>{offLow}% to {offHigh}% off</strong> the tag price</p>
+              <p className="brand-big"><strong>From {inr(fromPrice)}</strong>, delivery free</p>
               <p>Branded quality from labels you already trust.</p>
             </div>
             <ul className="brand-tags brand-wall">
@@ -298,7 +288,7 @@ export default function Home() {
             <Link href="/shop?side=inside" className="text-link">See all</Link>
           </div>
           <p className="muted">Inside a seam, a hem or the lining. Outside, it looks new.</p>
-          <div className="grid">{oneCardPerGroup(insideOnly).slice(0, 4).map((p) => <ProductCard key={p.id} p={p} />)}</div>
+          <div className="grid">{fillRow(all.filter((p) => p.defects.every((d) => d.side === "inside")), 4).map((p) => <ProductCard key={p.id} p={p} />)}</div>
         </section>
       )}
 
@@ -327,7 +317,7 @@ export default function Home() {
         <div className={`wrap${qualityImg ? " quality-wrap" : ""}`}>
           <div>
             <h2 id="quality-h">Brand quality, checked by hand</h2>
-            <p className="lede">Brands can&apos;t sell a piece with a flaw at full price. You get their quality at {offLow} to {offHigh}% off.</p>
+            <p className="lede">Brands can&apos;t sell a piece with a flaw at full price. You get their quality at a factory-second price.</p>
             <ul className="quality">
               {QUALITY.map(([title, text]) => (
                 <li key={title}>
@@ -336,11 +326,6 @@ export default function Home() {
                   </svg>
                   <p><strong>{title}</strong> {text}</p>
                 </li>
-              ))}
-            </ul>
-            <ul className="grade-strip" aria-label="Discount by flaw size">
-              {GRADE_ORDER.map((g) => (
-                <li key={g}><strong>{GRADES[g].min}–{GRADES[g].max}%</strong><span>{GRADES[g].label}</span></li>
               ))}
             </ul>
             <p><Link href="/grades" className="text-link">How we grade a flaw</Link></p>

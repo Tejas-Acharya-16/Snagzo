@@ -112,7 +112,11 @@ export function CheckoutView() {
   if (!bag.ready) return <p className="muted">Loading…</p>;
   if (!site.orderingOpen) {
     return (
-      <div className="empty"><h2>Ordering opens with the first drop.</h2><p>Nothing can be bought yet.</p><Link className="btn" href="/">Back to the shop</Link></div>
+      <div className="empty">
+        <h2>Checkout opens very soon.</h2>
+        <p>We are switching on payments now. Your bag is saved on this phone, so come back in a little while and pay from here. Nothing has been charged.</p>
+        <div className="actions"><Link className="btn" href="/bag">Back to your bag</Link><Link className="btn btn-ghost" href="/">Keep looking</Link></div>
+      </div>
     );
   }
   if (items.length === 0 && !demoOrder) {

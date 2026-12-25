@@ -7,7 +7,7 @@ const PAGES = ["/", "/men", "/women", "/shop", "/p/smp-jeans-indigo", "/grades",
 test("home: store front with men, women, budgets and new pieces, no sideways scroll", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Branded drip. Up to 90% off.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Branded drip\. From ₹[\d,]+\.$/);
   await expect(page.getByRole("heading", { name: "Brand quality, checked by hand" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "The Snagzo Guarantee" })).toBeVisible();
   await expect(page.getByRole("note")).toContainText(/samples|real pieces are up/);
@@ -19,7 +19,8 @@ test("home: store front with men, women, budgets and new pieces, no sideways scr
   await expect(band.locator(".reviews li")).toHaveCount(5);
   await expect(band.locator(".rev-score")).toContainText("4.5");
   await expect(band).toContainText("Bought a piece? Rate it from your order page.");
-  await expect(page.getByRole("link", { name: /4\.5.*buyer rating/ })).toBeVisible();
+  // no store-wide rating badge in the hero (owner, 25 Dec)
+  await expect(page.locator(".hero-rating")).toHaveCount(0);
   // no head counts and no "friends" note on the page
   await expect(page.locator("body")).not.toContainText(/first \d+ buyers|ratings, \d+ reviews|before the site opened/);
   await expect(band.getByRole("img", { name: "4.5 out of 5" }).first()).toBeVisible();

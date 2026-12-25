@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLiveUnavailable } from "@/lib/useStock";
-import { previewMode, site, testMode } from "@/config/site";
+import { previewMode, testMode } from "@/config/site";
 import { useBag } from "@/lib/useBag";
 import { dropAlertLink } from "@/lib/whatsapp";
-import type { Product } from "@/lib/products";
+import { cartOpen, isShownSample, type Product } from "@/lib/products";
 
 /** compact: one button only, for the sticky bar on phones. */
 export function ReserveButton({ p, compact = false }: { p: Product; compact?: boolean }) {
@@ -15,6 +15,7 @@ export function ReserveButton({ p, compact = false }: { p: Product; compact?: bo
   const taken = useLiveUnavailable();
   const alert = dropAlertLink();
 
+  if (isShownSample(p)) return <button className="btn btn-wide" disabled>Sample, not for sale</button>;
   if (p.status === "sold") return <button className="btn btn-wide" disabled>Sold out</button>;
   if (p.status === "reserved") return <button className="btn btn-wide" disabled>On hold: someone is paying</button>;
   if (p.sample && !testMode && !previewMode) {
@@ -25,7 +26,7 @@ export function ReserveButton({ p, compact = false }: { p: Product; compact?: bo
       </div>
     );
   }
-  if (!site.orderingOpen) {
+  if (!cartOpen) {
     return alert ? (
       <a className="btn btn-wide" href={alert} rel="noopener noreferrer" target="_blank">Get the drop alert on WhatsApp</a>
     ) : (

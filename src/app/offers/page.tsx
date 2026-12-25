@@ -13,7 +13,7 @@ export default function Offers() {
     <>
     <div className="wrap page narrow">
       <h1>Offers</h1>
-      <p className="lede">On top of 70 to 90% off the tag price. All offers are checked at checkout, and the final price is shown before you pay.</p>
+      <p className="lede">On top of our factory-second prices. All offers are checked at checkout, and the final price is shown before you pay.</p>
 
       {offers.multiBuy.active && (
         <section className="offer-card">

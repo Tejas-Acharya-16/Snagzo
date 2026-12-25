@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useBag } from "@/lib/useBag";
-import { getProduct, gradeLabel, imageUrl, offOf, priceOf, type Product } from "@/lib/products";
+import { getProduct, gradeLabel, imageUrl, offOf, priceOf, type Product, cartOpen } from "@/lib/products";
 import { inr } from "@/lib/pricing";
 import { quoteCart } from "@/lib/cart";
 import { offers } from "@/config/offers";
@@ -18,7 +18,7 @@ export function BagView() {
 
   if (!bag.ready) return <p className="muted">Loading your bag…</p>;
 
-  if (!site.orderingOpen) {
+  if (!cartOpen) {
     return (
       <div className="empty">
         <h2>Ordering opens with the first drop.</h2>
@@ -65,6 +65,7 @@ export function BagView() {
         <PriceSummary q={q} />
         <p className="eta-line"><strong>{EXPRESS_LINE}.</strong> {site.shipping.karnatakaDays} in the rest of Karnataka.</p>
         <p className="muted small">Coupons and referral codes go in at checkout. {offers.multiBuy.active ? `${offers.multiBuy.label} is applied automatically.` : ""}</p>
+        {!site.orderingOpen && <p className="muted small">Payments are being switched on. You can keep pieces in your bag now and pay once checkout opens.</p>}
         <Link className="btn btn-dark btn-wide" href="/checkout">Checkout</Link>
         <button type="button" className="link-btn" onClick={bag.clear}>Empty the bag</button>
       </aside>

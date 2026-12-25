@@ -5,8 +5,8 @@ import { site } from "@/config/site";
 
 export const metadata: Metadata = {
   ...pageMeta({
-    title: "Women's branded clothes, 70 to 90% off",
-    description: "Original brand tops, kurtas, dresses and jeans for women, 70 to 90% off the tag price. Every flaw shown before you buy.",
+    title: "Women's branded clothes at factory-second prices",
+    description: "Original brand tops, kurtas, dresses and jeans for women, at factory-second prices. Every flaw shown before you buy.",
     path: "/women",
     robots: site.showSamples ? { index: false, follow: true } : undefined,
   }),

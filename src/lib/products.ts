@@ -93,7 +93,25 @@ export function withSampleStock(list: Product[], soldOut: boolean): Product[] {
  * NEXT_PUBLIC_SNAGZO_KEEP_SAMPLE_STOCK=1 (vitest.config.ts, npm run build:e2e). The real build never does.
  */
 const keepSampleStock = testMode || process.env.NEXT_PUBLIC_SNAGZO_KEEP_SAMPLE_STOCK === "1";
-const parsed = withSampleStock(z.array(ProductSchema).parse(raw), site.samplesSoldOut && !keepSampleStock);
+/** True on the real store: samples are shown, labelled "Sample", and never offered for sale. */
+export const samplesNotForSale = site.samplesSoldOut && !keepSampleStock;
+const parsed = withSampleStock(z.array(ProductSchema).parse(raw), samplesNotForSale);
+
+/** A sample on the real store: shown so the rows look full, never sold, never called sold out. */
+export const isShownSample = (p: Product) => p.sample && samplesNotForSale;
+
+/**
+ * Buyers can fill a bag once ordering is open, or once a real piece is in stock. Placing an order still waits
+ * for site.orderingOpen (payments set up), and the bag and checkout say so plainly.
+ */
+export const cartOpen = site.orderingOpen || parsed.some((p) => !p.sample && p.status === "available");
+
+/** A row of cards that never looks empty: pieces you can buy first, then sold-out pieces and samples, never ones on hold. */
+export function fillRow(list: Product[], n: number): Product[] {
+  const open = oneCardPerGroup(list.filter((p) => p.status === "available"));
+  const rest = oneCardPerGroup(list.filter((p) => p.status === "sold"));
+  return [...open, ...rest].slice(0, n);
+}
 
 export function imageUrl(p: Product, file: string): string {
   return p.sample ? `/sample/${file}` : `/products/${p.photosFrom ?? p.id}/${file}`;

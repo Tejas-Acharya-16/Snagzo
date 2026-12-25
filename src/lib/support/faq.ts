@@ -114,7 +114,7 @@ export function faqAnswer(intent: Intent): Answer {
     case "offers": {
       const lines = offerLines();
       return {
-        reply: lines.length ? `Offers right now: ${lines.join(" ")} One code per order.` : "There are no extra offers right now. The prices on the pieces are already 70 to 90% off the tag price.",
+        reply: lines.length ? `Offers right now: ${lines.join(" ")} One code per order.` : "There are no extra offers right now. The prices on the pieces are already factory-second prices.",
         handoff: false,
       };
     }

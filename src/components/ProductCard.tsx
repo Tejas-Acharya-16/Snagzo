@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { inr } from "@/lib/pricing";
-import { gradeLabel, imageUrl, offOf, priceOf, sizesOf, type Product } from "@/lib/products";
+import { gradeLabel, imageUrl, offOf, priceOf, sizesOf, type Product, isShownSample } from "@/lib/products";
 
 /**
  * A store card: the clean first photo (never the flaw), the price and the saving.
@@ -24,7 +24,7 @@ export function ProductCard({ p, first = false }: { p: Product; first?: boolean 
             <img className="card-img-2" src={imageUrl(p, second)} alt="" width={600} height={Math.round(600 * p.aspect)} loading="lazy" decoding="async" />
           )}
           {p.spin && <span className="chip-360" aria-label="Has a 360° view">360°</span>}
-          {p.status !== "available" && <span className="state">{p.status === "sold" ? "Sold out" : "On hold"}</span>}
+          {p.status !== "available" && <span className="state">{isShownSample(p) ? "Sample" : p.status === "sold" ? "Sold out" : "On hold"}</span>}
         </div>
         <div className="card-body">
           {/* the brand is highlighted in the text, never painted on the photo (owner, 19 Dec) */}

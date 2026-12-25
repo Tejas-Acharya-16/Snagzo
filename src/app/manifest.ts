@@ -7,7 +7,7 @@ import { SITE_DESCRIPTION } from "@/lib/seo";
 export const dynamic = "force-static";
 
 export const APP_SCREENSHOTS = [
-  { src: "/screenshots/phone-home.webp", sizes: "485x915", form_factor: "narrow", label: "Snagzo home: branded clothes up to 90% off" },
+  { src: "/screenshots/phone-home.webp", sizes: "485x915", form_factor: "narrow", label: "Snagzo home: branded factory seconds" },
   { src: "/screenshots/phone-product.webp", sizes: "485x915", form_factor: "narrow", label: "Every flaw marked and measured before you buy" },
   { src: "/screenshots/desktop-home.webp", sizes: "1280x800", form_factor: "wide", label: "Snagzo home on a computer" },
 ] as const;

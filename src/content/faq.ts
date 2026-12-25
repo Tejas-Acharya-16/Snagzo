@@ -38,7 +38,7 @@ export const FAQ: FaqItem[] = [
   // Prices and flaws
   { group: "price", home: true, q: "Why so cheap?", a: `Brands can't sell a piece with a flaw at full price. ${gradeRanges}` },
   { group: "price", q: "How do you grade a flaw?", a: "By its size and where it is. Under 1 cm or hard to see is small, 1 to 3 cm or visible when worn is medium, over 3 cm or on the front panel is large." },
-  { group: "price", q: "How much do I save on a factory second?", a: `${offLow} to ${offHigh}% off the price on the original tag. The exact discount is on every listing, and prices round down so you get at least that much off.` },
+  { group: "price", q: "How much do I save on a factory second?", a: `Every piece shows its price up front. A piece that shows its tag price is ${offLow} to ${offHigh}% off it, set by the flaw, and prices round down so you get at least that much off. A piece sold at one set price shows only that price.` },
   { group: "price", home: true, q: "Inside or outside flaw?", a: "Inside: nobody sees it when you wear it. Outside: it is on the face of the fabric." },
   { group: "price", home: true, q: "Can you fix the flaw for me?", a: `Often, yes, from ₹${minFix}. We fix it before it ships and send you a photo of the fixed piece.` },
   // Delivery and payment
