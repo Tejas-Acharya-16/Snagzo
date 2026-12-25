@@ -4,6 +4,8 @@
  *  - Archivo is cut to the widths (62-100%) and weights (600-900) the site uses: 90 KB -> 45 KB.
  *  - The rupee sign lives in each font's "latin-ext" file (86 KB for Archivo). Every price on the
  *    site uses it, so it is split into a 1 KB file of its own instead of loading latin-ext.
+ *  - Instrument Sans has no rupee sign in any file, so body text shows it in the system font. (Its old
+ *    instrument-rupee.woff2 held no glyph and every page logged a font decode error.)
  */
 @font-face {
   font-family: "Archivo Variable";
@@ -30,12 +32,4 @@
   font-weight: 400 700;
   src: url("/fonts/instrument-latin.woff2") format("woff2-variations");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Instrument Sans Variable";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400 700;
-  src: url("/fonts/instrument-rupee.woff2") format("woff2-variations");
-  unicode-range: U+20B9;
 }

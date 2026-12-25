@@ -27,4 +27,4 @@ ARCHIVO = {"wdth": (62, 100), "wght": (600, 900)}
 make(A + "archivo-latin-wdth-normal.woff2", "public/fonts/archivo-latin.woff2", ARCHIVO)
 make(A + "archivo-latin-ext-wdth-normal.woff2", "public/fonts/archivo-rupee.woff2", ARCHIVO, [0x20B9])
 make(I + "instrument-sans-latin-wght-normal.woff2", "public/fonts/instrument-latin.woff2")
-make(I + "instrument-sans-latin-ext-wght-normal.woff2", "public/fonts/instrument-rupee.woff2", None, [0x20B9])
+# Instrument Sans has no rupee sign (U+20B9) in any @fontsource file, so there is no instrument-rupee file.
