@@ -992,7 +992,7 @@ body:has(.offer-bar) .chat-fab { bottom: calc(150px + env(safe-area-inset-bottom
 .install-card svg { flex: none; }
 .install-text h2 { margin: 0 0 4px; font-family: var(--display); font-stretch: 75%; font-size: 1.3rem; line-height: 1.1; }
 .install-text p { margin: 0 0 10px; font-size: 0.95rem; line-height: 1.4; }
-.install-share { vertical-align: -3px; }
+.install-share { display: inline-block; vertical-align: -3px; }
 .install-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .install-actions .btn { min-height: 44px; padding: 0 14px; font-size: 0.95rem; }
 /* phones: above the tab bar and the chat button, full width */
