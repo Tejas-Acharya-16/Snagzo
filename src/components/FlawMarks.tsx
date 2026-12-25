@@ -39,7 +39,8 @@ export function FlawMarks({ marks, aspect, grade, numbered = false, labels = tru
         const rH = r / aspect; // ring radius in percent of the height
         const below = m.y + rH + 2 < 86;
         const top = below ? m.y + rH + 2 : m.y - rH - 2;
-        const left = Math.min(80, Math.max(20, m.x));
+        // labels wrap at 62% of the photo's width, so a centre between 31% and 69% keeps every word on the photo
+        const left = Math.min(69, Math.max(31, m.x));
         return (
           <div key={i}>
             {numbered && (

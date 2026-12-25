@@ -12,7 +12,7 @@ const Icon = ({ d }: { d: string }) => (
 /** What a careful first-time buyer wants to know before paying a new shop. */
 export function TrustRow({ sample }: { sample: boolean }) {
   return (
-    <ul className="trust">
+    <ul className="trust trust-buy">
       <li>
         <Icon d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8ZM7.5 7.5h.01" />
         <span>{sample ? "Original brand quality. Real pieces show the label" : "Original brand quality. Label in the photos"}</span>
