@@ -4,11 +4,14 @@
  * so even a successful prompt injection can only change the words of a reply, never an order.
  */
 
+import { site } from "@/config/site";
+
 export const MAX_CHARS = 500;
 export const MAX_USER_TURNS = 4;
 
 /** The only host a model reply may link to. Anything else makes us drop the reply. */
-const ALLOWED_HOSTS = new Set(["snagzo.in", "www.snagzo.in"]);
+/** The shop's own address, plus snagzo.in and www for when that domain is bought. */
+const ALLOWED_HOSTS = new Set([new URL(site.url).host, "snagzo.in", "www.snagzo.in"]);
 
 /**
  * Removes control characters and the invisible characters used to hide instructions
