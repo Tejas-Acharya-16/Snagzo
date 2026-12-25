@@ -125,7 +125,7 @@ test("phone product page: one set of buy buttons at a time; measurements in cm a
   await expect(bar).toHaveAttribute("data-hidden", "");
   await page.locator("footer").scrollIntoViewIfNeeded();
   await expect(bar).not.toHaveAttribute("data-hidden", "");
-  await expect(page.locator(".measure")).toContainText("in)");
+  await expect(page.locator(".acc .measure")).toContainText("in)");
 });
 
 test("reviews and the promise show on the main pages, not at checkout", async ({ page }) => {
