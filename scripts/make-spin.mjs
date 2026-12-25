@@ -118,12 +118,18 @@ async function fromSheet([file, name, anglesArg]) {
       .raw()
       .toBuffer();
     const sh = Math.round(h * s);
-    // this figure's own backdrop, per row: the mean of the strip's outer columns (they are gap)
+    // this figure's own backdrop, per row: the median of the strip's backdrop pixels (outside the
+    // figure and away from any edge), so a neighbour's hand or arm never tints the fill
     const stripBg = [];
     for (let y = 0; y < h; y++) {
-      const c = [0, 0, 0];
-      for (let k = 0; k < 8; k++) for (let ch = 0; ch < 3; ch++) c[ch] += at(left + k, y, ch) + at(right - 1 - k, y, ch);
-      stripBg.push(c.map((v) => v / 16));
+      const vals = [[], [], []];
+      for (let x = left; x < right; x++) {
+        if (x >= a && x < b) continue;
+        if (edge[y * w + x] || (y > 0 && edge[(y - 1) * w + x])) continue;
+        for (let ch = 0; ch < 3; ch++) vals[ch].push(at(x, y, ch));
+      }
+      if (vals[0].length < 4) { stripBg.push(stripBg.length ? stripBg[stripBg.length - 1] : [at(left, y, 0), at(left, y, 1), at(left, y, 2)]); continue; }
+      stripBg.push(vals.map((v) => { v.sort((p, q) => p - q); return v[v.length >> 1]; }));
     }
     const out = Buffer.alloc(W * H * 3);
     const ox = Math.round(W / 2 - cx * s);

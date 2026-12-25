@@ -24,8 +24,8 @@
         "y": 48.7,
         "r": 4.5,
         "at": {
-          "x": 59,
-          "y": 51
+          "x": 62,
+          "y": 49
         },
         "image": 1,
         "note": "Snag about 5 mm on the outer side of the left cuff.",
@@ -78,7 +78,7 @@
         "y": 48,
         "r": 7,
         "at": {
-          "x": 43,
+          "x": 36,
           "y": 86
         },
         "image": 1,
@@ -132,8 +132,8 @@
         "y": 49,
         "r": 7,
         "at": {
-          "x": 55,
-          "y": 30
+          "x": 46,
+          "y": 34
         },
         "image": 1,
         "note": "Uneven stitching about 1 cm along the top of the left chest pocket.",
@@ -186,8 +186,8 @@
         "y": 45.5,
         "r": 4.5,
         "at": {
-          "x": 37,
-          "y": 34
+          "x": 47,
+          "y": 33
         },
         "image": 1,
         "note": "Tiny pulled thread about 4 mm beside the third button.",
@@ -240,8 +240,8 @@
         "y": 46.9,
         "r": 10,
         "at": {
-          "x": 52,
-          "y": 70
+          "x": 44,
+          "y": 69
         },
         "image": 1,
         "note": "Small hole about 2 cm on the left knee.",
@@ -293,8 +293,8 @@
         "y": 40.5,
         "r": 15,
         "at": {
-          "x": 51,
-          "y": 19
+          "x": 50,
+          "y": 20
         },
         "image": 1,
         "note": "Loose thread about 2 cm inside the neckline.",
@@ -347,8 +347,8 @@
         "y": 47.4,
         "r": 4.5,
         "at": {
-          "x": 52,
-          "y": 55
+          "x": 65,
+          "y": 46
         },
         "image": 1,
         "note": "Snag about 4 mm on the outer side of the left cuff.",
@@ -391,8 +391,8 @@
         "y": 46.1,
         "r": 4.5,
         "at": {
-          "x": 45,
-          "y": 66
+          "x": 43,
+          "y": 63
         },
         "image": 1,
         "note": "Faded spot about 6 mm on the right thigh.",
@@ -435,8 +435,8 @@
         "y": 53,
         "r": 16,
         "at": {
-          "x": 55,
-          "y": 77
+          "x": 50,
+          "y": 38
         },
         "image": 1,
         "note": "Loose thread about 2 cm inside the bottom hem.",
@@ -480,7 +480,7 @@
         "r": 5.5,
         "at": {
           "x": 50,
-          "y": 22
+          "y": 24
         },
         "image": 1,
         "note": "Small fabric pull about 9 mm just below the neckline.",
@@ -524,8 +524,8 @@
         "y": 46.9,
         "r": 10,
         "at": {
-          "x": 52,
-          "y": 70
+          "x": 44,
+          "y": 69
         },
         "image": 1,
         "note": "Small hole about 2 cm on the left knee.",
@@ -578,8 +578,8 @@
         "y": 46.9,
         "r": 10,
         "at": {
-          "x": 52,
-          "y": 70
+          "x": 44,
+          "y": 69
         },
         "image": 1,
         "note": "Small hole about 2 cm on the left knee.",
@@ -632,7 +632,7 @@
         "r": 5.5,
         "at": {
           "x": 50,
-          "y": 22
+          "y": 24
         },
         "image": 1,
         "note": "Small fabric pull about 9 mm just below the neckline.",
@@ -675,8 +675,8 @@
         "y": 40.5,
         "r": 15,
         "at": {
-          "x": 51,
-          "y": 19
+          "x": 50,
+          "y": 20
         },
         "image": 1,
         "note": "Loose thread about 2 cm inside the neckline.",
