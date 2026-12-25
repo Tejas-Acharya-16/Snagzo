@@ -22,6 +22,7 @@
     "cf:preview": "npm run cf:build && opennextjs-cloudflare preview",
     "cf:deploy": "npm run cf:build && opennextjs-cloudflare deploy",
     "looks": "node scripts/add-looks.mjs",
+    "app-icons": "node scripts/make-app-icons.mjs",
     "preview:static": "node scripts/make-preview.mjs",
     "preview:claude": "SNAGZO_PREVIEW_BASE=/_f/XVERX node scripts/make-preview.mjs && node scripts/claude-preview.mjs",
     "spin": "node scripts/make-spin.mjs",

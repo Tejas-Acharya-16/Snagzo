@@ -986,3 +986,18 @@ body:has(.offer-bar) .chat-fab { bottom: calc(150px + env(safe-area-inset-bottom
 .compare thead th { border-bottom: 2px solid var(--ink); }
 .compare tbody th { font-weight: 700; }
 .faq-more { margin-top: 16px; }
+
+/* ---- Add to home screen card (components/AppInstall.tsx) and the offline page ---- */
+.install-card { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 38; width: min(400px, calc(100vw - 32px)); display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; padding: 14px; background: var(--white); color: var(--ink); border: 2px dashed var(--ink); border-radius: var(--r); }
+.install-card svg { flex: none; }
+.install-text h2 { margin: 0 0 4px; font-family: var(--display); font-stretch: 75%; font-size: 1.3rem; line-height: 1.1; }
+.install-text p { margin: 0 0 10px; font-size: 0.95rem; line-height: 1.4; }
+.install-share { vertical-align: -3px; }
+.install-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.install-actions .btn { min-height: 44px; padding: 0 14px; font-size: 0.95rem; }
+/* phones: above the tab bar and the chat button, full width */
+@media (max-width: 759px) {
+  .install-card { left: 8px; right: 8px; width: auto; bottom: calc(140px + env(safe-area-inset-bottom)); }
+}
+body:has(.chat-panel) .install-card { display: none; }
+.offline .btn { margin: 4px 0 8px; }

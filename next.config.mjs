@@ -33,6 +33,10 @@ const LOOKS = existsSync("public/look")
   ? readdirSync("public/look").filter((f) => /^(hero|men|women|quality)(-800)?\.(webp|jpg|png)$/.test(f)).sort().join(",")
   : "";
 
+// Stamped into /sw.js so every deploy ships a new service worker version (src/lib/pwa/serviceWorker.ts).
+// Workers Builds and GitHub Actions give the commit; a local build uses the time.
+const BUILD = (process.env.WORKERS_CI_COMMIT_SHA || process.env.GITHUB_SHA || "").slice(0, 10) || Date.now().toString(36);
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
@@ -40,7 +44,7 @@ const nextConfig = {
   ...(preview ? { output: "export", trailingSlash: true } : {}),
   // Claude artifact preview only: a placeholder base path that scripts/make-preview.mjs swaps for the real one at run time
   ...(preview && process.env.SNAGZO_PREVIEW_BASE ? { basePath: process.env.SNAGZO_PREVIEW_BASE } : {}),
-  env: { SNAGZO_LOOKS: LOOKS },
+  env: { SNAGZO_LOOKS: LOOKS, SNAGZO_BUILD: BUILD },
   poweredByHeader: false,
   reactStrictMode: true,
   async headers() {

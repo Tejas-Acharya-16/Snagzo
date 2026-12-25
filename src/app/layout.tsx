@@ -7,6 +7,7 @@ import { Footer, Header, TopBar } from "@/components/Chrome";
 import { RefCapture } from "@/components/RefCapture";
 import { SupportChat } from "@/components/SupportChat";
 import { BottomNav } from "@/components/BottomNav";
+import { AppInstall, INSTALL_CATCHER } from "@/components/AppInstall";
 import { previewMode, site } from "@/config/site";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo";
 
@@ -24,6 +25,8 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: { card: "summary_large_image" },
+  // installed on an iPhone: opens full screen with the ink top bar (the manifest covers Android and computers)
+  appleWebApp: { capable: true, title: "Snagzo", statusBarStyle: "black" },
 };
 
 export const viewport: Viewport = { themeColor: "#0D100E", width: "device-width", initialScale: 1 };
@@ -34,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-IN">
       <body>
+        <script dangerouslySetInnerHTML={{ __html: INSTALL_CATCHER }} />
         <a className="skip" href="#main">Skip to content</a>
         {previewMode && (
           <p className="preview-bar">Preview of the Snagzo website: sample pieces. Nothing is for sale and payments are off.</p>
@@ -46,6 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Footer />
           <SupportChat />
           <BottomNav />
+          <AppInstall />
         </BagProvider>
       </body>
     </html>

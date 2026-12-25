@@ -170,6 +170,18 @@ apply the storefront's migrations 001 to 006 to a real Postgres 16 and then run 
 a two-thread race on one order. CI also builds the image, starts Compose, loads the demo data and checks that the
 consumer counted it and that a demo order's chain verifies in Java.
 
+## Installable web app (PWA)
+Shoppers can add Snagzo to the home screen from the browser: no app store, no second codebase.
+
+- **Manifest** `src/app/manifest.ts` (served at `/manifest.webmanifest`): name, ink theme colour, standalone display, icons (`npm run app-icons` rebuilds them from the stitched Z; maskable ones keep the Z inside Android's safe circle), screenshots for Android's richer install sheet (`public/screenshots`, retake when the home page changes a lot) and shortcuts to Shop, Offers and Track my order. iPhones get `apple-icon.png` and the Apple web-app tags from `layout.tsx`.
+- **Service worker** `src/lib/pwa/serviceWorker.ts`, served at `/sw.js` with the build's commit stamped in. Rules, safest first: `/api`, checkout, bag, order and refer pages, every non-GET request and every other origin (Razorpay) never touch a cache. Pages always come from the network first (navigation preload keeps that fast), so prices, stock and offers are never stale; only pages without prices (FAQ, grades, guarantee, about, factory seconds, policies) keep a copy for offline reading, and never if the server says `no-store`. Hashed build files and fonts are cache-first; banner and sample pictures are shown from cache and refreshed in the background. Caches are capped (150 build files, 60 pictures).
+- **Updates**: a new deploy changes the version, the browser fetches `/sw.js` without its HTTP cache (`updateViaCache: "none"`), the new worker takes over at once (`skipWaiting` + `clients.claim`) and drops the old saved pages. Nobody gets stuck on an old version because pages never came from a cache while online.
+- **Offline**: with no connection, a page without a saved copy shows `/offline` (saved with its CSS and fonts when the worker installs).
+- **Off switch**: set `PWA_KILL_SWITCH = true` and deploy; every worker empties its caches and unregisters on the next visit.
+- **Install card** `src/components/AppInstall.tsx`: Android and desktop Chrome get a small "Add to home screen" card (Chrome's own install event, caught by an inline script before React starts); iPhone Safari, Chrome, Edge and Firefox get a Share, then Add to Home Screen tip. It waits for the second page of a visit, never shows on product, bag, checkout or order pages or inside the installed app, sits above the tab bar and chat button, and stays away 30 days after "Not now" (for good after installing). No timers or pressure.
+- **Not built yet: push notifications for drops.** Needs VAPID keys stored as Cloudflare secrets, a subscribe button the shopper presses (never asked on page load), a table for subscriptions and the owner's yes. iPhones only receive web push for apps added to the home screen.
+- **Tests**: `tests/pwa.test.ts` runs the real worker script in a pretend browser (routing, offline, versions, off switch) and checks every manifest file and size; `e2e/pwa.spec.ts` asks Chrome itself for installability errors, goes offline, and screenshots the install flow into `e2e-shots/pwa` (CI keeps them as the `install-flow-screenshots` artifact).
+
 ## API
 
 `docs/api/openapi.json` (OpenAPI 3.1) is generated from the same zod schemas the routes validate with, and a test
