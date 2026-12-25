@@ -53,8 +53,9 @@ test("brand names are highlighted in the card text; nothing is painted on the ph
     await expect(cards.nth(i).locator(".card-brand mark")).not.toBeEmpty();
     await expect(cards.nth(i).locator(".card-img .brand-hang, .card-img .stamp")).toHaveCount(0);
   }
-  // sample pieces say so in the text under the photo
-  await expect(page.locator(".card-sample").first()).toHaveText("Sample");
+  // pieces not in stock say so under the photo (owner, 25 Dec: no "Sample" tag)
+  await expect(page.locator(".card-price.muted").first()).toHaveText("Out of stock");
+  await expect(page.locator(".card-sample")).toHaveCount(0);
   await page.goto("/p/smp-joggers-black");
   await expect(page.locator(".gallery-slide .brand-hang")).toHaveCount(0);
 });
@@ -156,7 +157,7 @@ test("brand names run in a strip under the hero and link to each brand", async (
   await expect(page).toHaveURL(/brand=puma/);
 });
 
-test("lifestyle pictures are never product photos; no page says AI-generated; samples say sample", async ({ page }) => {
+test("lifestyle pictures are never product photos; no page says AI-generated; pieces not in stock say so", async ({ page }) => {
   for (const path of ["/", "/men", "/p/smp-jeans-indigo"]) {
     await page.goto(path);
     await expect(page.locator("body")).not.toContainText(/AI[- ]generated/i);
@@ -165,7 +166,7 @@ test("lifestyle pictures are never product photos; no page says AI-generated; sa
     }
   }
   expect(await page.locator(".gallery img[src^='/look/']").count()).toBe(0);
-  await expect(page.locator(".sample-note")).toHaveText("Sample listing. Not for sale.");
+  await expect(page.locator(".sample-note")).toHaveText("Out of stock right now.");
 });
 
 test("360° view: only the front photo loads on Data Saver until the buyer opens it, then it turns", async ({ page }) => {
@@ -263,7 +264,7 @@ test("product page: clean first photo, then the flaw box with inside/outside bef
   await box.getByRole("button", { name: /See it/ }).click();
   await expect(box.locator("figcaption")).toContainText("Loose thread");
   await expect(box.locator(".flawbox-photo .ring")).toHaveCount(1);
-  await expect(page.locator(".buy").getByRole("button", { name: "Sample piece, not for sale" })).toBeDisabled();
+  await expect(page.locator(".buy").getByRole("button", { name: "Out of stock" })).toBeDisabled();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });
 
@@ -423,7 +424,7 @@ test("cards: a heart saves the piece and + adds a size to the bag; samples get n
   await page.goto("/saved");
   await expect(page.locator("main")).toContainText("Hoalen");
   await page.goto("/men");
-  const sample = page.locator(".card").filter({ hasText: "Not for sale" }).first();
+  const sample = page.locator(".card").filter({ hasText: "Out of stock" }).first();
   await expect(sample.locator(".card-heart, .card-plus")).toHaveCount(0);
 });
 

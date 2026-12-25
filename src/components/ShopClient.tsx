@@ -41,7 +41,7 @@ function countText(list: Product[]): string {
   const sold = list.filter((p) => p.status === "sold").length - samples;
   const open = list.length - sold - samples;
   const main = `${open} ${open === 1 ? "piece" : "pieces"}`;
-  return main + (sold ? `, ${sold} sold out` : "") + (samples ? `, ${samples} ${samples === 1 ? "sample" : "samples"}` : "");
+  return main + (sold ? `, ${sold} sold out` : "") + (samples ? `, ${samples} out of stock` : "");
 }
 
 function toQuery(f: Filters, fixedGender: Gender | null): string {
