@@ -5,7 +5,7 @@ import { PromiseBand } from "@/components/PromiseBand";
 import Link from "next/link";
 import { offers } from "@/config/offers";
 
-export const metadata: Metadata = pageMeta({ title: "Refer a friend: you both get ₹100 off", description: "Share Snagzo with friends: they save ₹100 on their first order, and you get a ₹100 coupon when it is delivered.", path: "/refer" });
+export const metadata: Metadata = pageMeta({ title: `Refer a friend: you both get ₹${offers.referral.friendDiscount} off`, description: `Share Snagzo with friends: they save ₹${offers.referral.friendDiscount} on their first order, and you get a ₹${offers.referral.referrerReward} coupon when it is delivered.`, path: "/refer" });
 
 export default function Refer() {
   const r = offers.referral;

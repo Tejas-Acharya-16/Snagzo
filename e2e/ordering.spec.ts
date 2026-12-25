@@ -232,3 +232,43 @@ test("honest nudges: the delivery cut-off, the guarantee by the bag's checkout, 
   // sizes the owner has several of are never held, so the page does not say they are
   await expect(page.locator(".co-side")).not.toContainText("held for you");
 });
+
+test("more than one of a size: pick a number, change it in the bag, totals and Buy 3 follow; a one-of-a-kind piece has no number", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/p/hoalen-overshirt-blue-xxl");
+  const pick = page.locator(".buy").getByRole("group", { name: "How many of size XXL" });
+  await expect(pick.locator("output")).toHaveText("1");
+  await expect(pick.getByRole("button", { name: "One fewer" })).toBeDisabled();
+  await pick.getByRole("button", { name: "One more" }).click();
+  await expect(pick.locator("output")).toHaveText("2");
+  await page.locator(".buy").getByRole("button", { name: "Add to bag" }).click();
+  await expect(page.locator(".buy .qty-label")).toHaveText("In your bag");
+  await expect(page.getByRole("link", { name: "Bag, 2 pieces" }).first()).toBeVisible();
+
+  await page.goto("/bag");
+  const line = page.locator(".bag-list li", { hasText: "Plaid flannel overshirt" });
+  await expect(line.locator("output")).toHaveText("2");
+  await expect(line.locator(".card-price .now")).toHaveText("₹1,598");
+  await expect(page.locator(".nudges")).toContainText("Add 1 more piece to get 10% extra off.");
+  await line.getByRole("button", { name: "One more" }).click();
+  await expect(line.locator("output")).toHaveText("3");
+  await expect(page.locator(".bag-sum")).toContainText("Price (3 pieces)");
+  await expect(page.locator(".bag-sum")).toContainText("₹2,158"); // 3 x 799 = 2,397, less 10% (239) for Buy any 3
+  await page.screenshot({ path: "e2e-shots/bag-quantity.png" });
+
+  await page.goto("/checkout");
+  await expect(page.locator(".co-items")).toContainText("Quantity 3");
+  await expect(page.locator(".co-side .sum")).toContainText("₹2,158");
+
+  // back to one, then out
+  await page.goto("/bag");
+  await line.getByRole("button", { name: "One fewer" }).click();
+  await line.getByRole("button", { name: "One fewer" }).click();
+  await expect(line.locator("output")).toHaveText("1");
+  await expect(line.getByRole("button", { name: "One fewer" })).toBeDisabled();
+  await line.getByRole("button", { name: /^Remove/ }).click();
+
+  // a one-of-a-kind piece shows no number to pick
+  await page.goto("/p/smp-overshirt-olive");
+  await expect(page.locator(".buy .qty")).toHaveCount(0);
+});

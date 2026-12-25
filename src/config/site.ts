@@ -62,6 +62,12 @@ export const site = {
    */
   lowStockAt: 3,
 
+  /**
+   * DRAFT (owner, 25 Dec 2026: "same size more quantities option"): the most a buyer can take of one size the owner
+   * has several of. One-of-a-kind pieces stay at 1. His private count on /admin lowers it further when it is smaller.
+   */
+  maxPerSize: 5,
+
   /** Business rules the owner decides. Shown on the shipping and bag pages. */
   shipping: {
     flat: 0, // owner, 25 Dec: free delivery on every order (was 70, free above 999)

@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useBag } from "@/lib/useBag";
 import { getProduct, imageUrl, priceOf, type Product } from "@/lib/products";
 import { inr } from "@/lib/pricing";
+import { groupIds, pieces } from "@/lib/qty";
 import { quoteCart, type CartQuote, type PaymentMethod } from "@/lib/cart";
 import { ADDR_KEY, AddressSchema, STATES, deliverable } from "@/lib/address";
 import { etaFor, isExpress } from "@/lib/delivery";
@@ -209,7 +210,7 @@ export function CheckoutView() {
         amount: data.razorpay!.amount,
         currency: "INR",
         name: "Snagzo",
-        description: `${items.length} ${items.length === 1 ? "piece" : "pieces"}`,
+        description: pieces(items.length),
         order_id: data.razorpay!.orderId,
         prefill: { name: addr.name, contact: addr.phone, email: addr.email || undefined },
         notes: { snagzo_order: orderId },
@@ -336,14 +337,17 @@ export function CheckoutView() {
       <aside className="co-side" aria-label="Order summary">
         <h2>Order summary</h2>
         <ul className="co-items">
-          {items.map((p) => (
-            <li key={p.id}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={imageUrl(p, p.images[0] ?? "")} alt="" width={56} height={Math.round(56 * p.aspect)} />
-              <span>{p.brand} {p.title}<small>Size {p.size}{bag.wantsFix(p.id) && fixFor(p) ? <>. Fix +{inr(fixFor(p)!.price)} <button type="button" className="link-btn" onClick={() => bag.setFix(p.id, false)} aria-label={`Remove the fix for ${p.brand} ${p.title}`}>Remove fix</button></> : ""}</small></span>
-              <strong>{inr(priceOf(p))}</strong>
-            </li>
-          ))}
+          {groupIds(items.map((p) => p.id)).map(({ id, qty }) => {
+            const p = items.find((x) => x.id === id)!;
+            return (
+              <li key={id}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={imageUrl(p, p.images[0] ?? "")} alt="" width={56} height={Math.round(56 * p.aspect)} />
+                <span>{p.brand} {p.title}<small>Size {p.size}{qty > 1 ? `. Quantity ${qty}` : ""}{bag.wantsFix(p.id) && fixFor(p) ? <>. Fix +{inr(fixFor(p)!.price)}{qty > 1 ? " each" : ""} <button type="button" className="link-btn" onClick={() => bag.setFix(p.id, false)} aria-label={`Remove the fix for ${p.brand} ${p.title}`}>Remove fix</button></> : ""}</small></span>
+                <strong>{inr(priceOf(p) * qty)}</strong>
+              </li>
+            );
+          })}
         </ul>
         <PriceSummary q={q} />
         {anyFix && <p className="muted small">We send you a photo of each fixed piece before it ships.</p>}

@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Referral rewards still to send. The referrer gets a ₹100 coupon once their friend's order is delivered; this
+ * Referral rewards still to send. The referrer gets a ₹150 coupon (storefront config: offers.referral.referrerReward) once their friend's order is delivered; this
  * lists who is due, with the referrer's number opened from its sealed copy (context {@code referral:<code>}).
  */
 @Service

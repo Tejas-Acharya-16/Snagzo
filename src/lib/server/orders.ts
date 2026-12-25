@@ -7,6 +7,8 @@ import { site, testMode } from "@/config/site";
 import { getProduct, imageUrl, priceOf, type Product } from "@/lib/products";
 import { BAG_MAX } from "@/lib/bag";
 import { fixFor } from "@/lib/fixes";
+import { maxQty } from "@/lib/qty";
+import { adminData } from "./admin/data";
 import { createRazorpayOrder, paymentsLive, publicKeyId, verifyPaymentSignature } from "./razorpay";
 import { newOrderId, PLACED_STATUSES, singleItems, type Order, type PayResult, type Store } from "./store";
 import { kickPublisher } from "./events";
@@ -38,18 +40,40 @@ type Fail = { ok: false; status: number; error: string; unavailable?: string[] }
 type QuoteIn = Omit<z.infer<typeof QuoteBody>, "fixes"> & { fixes?: string[] };
 type CheckoutIn = Omit<z.infer<typeof CheckoutBody>, "fixes"> & { fixes?: string[] };
 
-/** Turns ids into products the buyer may actually buy. Unknown, sold or sample pieces are refused. */
-export function resolveItems(ids: string[]): { ok: true; items: Product[] } | Fail {
-  const unique = [...new Set(ids)];
+/**
+ * Turns ids into products the buyer may actually buy, one entry per unit. Unknown, sold or sample pieces are refused.
+ * A size the owner has several of may repeat up to its limit (and his private count, when known); a one-of-a-kind
+ * piece counts once however often it is sent.
+ */
+export function resolveItems(ids: string[], counts: Record<string, number> = {}): { ok: true; items: Product[] } | Fail {
   const items: Product[] = [];
   const bad: string[] = [];
-  for (const id of unique) {
+  const taken = new Map<string, number>();
+  for (const id of ids) {
     const p = getProduct(id);
-    if (!p || p.status !== "available" || (p.sample && !testMode)) bad.push(id);
-    else items.push(p);
+    if (!p || p.status !== "available" || (p.sample && !testMode)) { if (!bad.includes(id)) bad.push(id); continue; }
+    const n = taken.get(id) ?? 0;
+    if (p.stock !== "many") { if (n === 0) { taken.set(id, 1); items.push(p); } continue; }
+    const cap = maxQty(p, counts[id]);
+    if (n >= cap) {
+      return { ok: false, status: 409, error: `Only ${cap} of ${p.title}, size ${p.size}, can be ordered. Lower the number in your bag and try again.` };
+    }
+    taken.set(id, n + 1);
+    items.push(p);
   }
   if (bad.length) return { ok: false, status: 409, error: "Some pieces are no longer available.", unavailable: bad };
   return { ok: true, items };
+}
+
+/** The owner's private counts, to cap how many of a size can be ordered. A database hiccup means no cap beyond the default. */
+async function stockCaps(ids: string[]): Promise<Record<string, number>> {
+  if (new Set(ids).size === ids.length) return {}; // one of each: nothing to cap
+  try {
+    const d = adminData();
+    return d ? await d.stockCounts() : {};
+  } catch {
+    return {};
+  }
 }
 
 async function codeContext(store: Store, code: string, phone: string | undefined) {
@@ -64,10 +88,10 @@ async function codeContext(store: Store, code: string, phone: string | undefined
 }
 
 export async function quote(store: Store, body: QuoteIn): Promise<{ ok: true; quote: CartQuote; methods: Methods; unavailable: string[] } | Fail> {
-  const r = resolveItems(body.ids);
+  const r = resolveItems(body.ids, await stockCaps(body.ids));
   if (!r.ok) return r;
   const taken = new Set(await store.unavailable());
-  const unavailable = r.items.filter((p) => taken.has(p.id)).map((p) => p.id);
+  const unavailable = [...new Set(r.items.filter((p) => taken.has(p.id)).map((p) => p.id))];
   const ctx = await codeContext(store, body.code, body.phone);
   return { ok: true, quote: quoteCart(r.items, { code: body.code, payment: body.payment, ctx, fixes: body.fixes }), methods: methods(), unavailable };
 }
@@ -88,7 +112,7 @@ export async function placeOrder(store: Store, body: CheckoutIn): Promise<PlaceR
     return { ok: false, status: 409, error: "You already have a cash-on-delivery order on the way. Pay online for this one, or wait until the first one is delivered." };
   }
 
-  const r = resolveItems(body.ids);
+  const r = resolveItems(body.ids, await stockCaps(body.ids));
   if (!r.ok) return r;
   const ctx = await codeContext(store, body.code, body.address.phone);
   const q = quoteCart(r.items, { code: body.code, payment: body.payment, ctx, fixes: body.fixes });
@@ -97,7 +121,7 @@ export async function placeOrder(store: Store, body: CheckoutIn): Promise<PlaceR
 
   const id = newOrderId();
   // A listing the owner has many of is never held or sold out by an order; only single pieces are.
-  const hold = await store.holdPieces(r.items.filter((p) => p.stock !== "many").map((p) => p.id), id, HOLD_MINUTES);
+  const hold = await store.holdPieces([...new Set(r.items.filter((p) => p.stock !== "many").map((p) => p.id))], id, HOLD_MINUTES);
   if (!hold.ok) return { ok: false, status: 409, error: "Someone else is buying some of these pieces right now.", unavailable: hold.unavailable };
 
   const order: Order = {

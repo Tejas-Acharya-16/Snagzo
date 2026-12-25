@@ -102,9 +102,9 @@ test("the New Year offer sits after the first pieces until it ends, with a code 
   expect(await y(".festive")).toBeLessThan(await y(".promise"));
 });
 
-test("refer and earn is high on the home page: both people get ₹100", async ({ page }) => {
+test("refer and earn is high on the home page: both people get ₹150", async ({ page }) => {
   await page.goto("/");
-  const band = page.getByRole("region", { name: /Refer a friend\. You both get ₹100\./ });
+  const band = page.getByRole("region", { name: /Refer a friend\. You both get ₹150\./ });
   await expect(band).toBeVisible();
   await expect(band).toContainText("first order over ₹799");
   await band.getByRole("link", { name: "How refer and earn works" }).click();

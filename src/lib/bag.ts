@@ -1,5 +1,6 @@
 import { getProduct } from "./products";
 import { fixFor } from "./fixes";
+import { maxQty } from "./qty";
 
 export const BAG_KEY = "snagzo:bag:v1";
 export const BAG_MAX = 10;
@@ -7,19 +8,25 @@ export const FIX_KEY = "snagzo:fix:v1";
 
 /**
  * Reads whatever is in storage and keeps only ids that exist in the catalogue and
- * are still available. Storage is untrusted: it can be empty, old, edited by hand
+ * are still available. The list holds one id per unit, so two of a size is that id twice. Storage is untrusted: it can be empty, old, edited by hand
  * or corrupt, and none of that may break the page.
  */
 export function sanitizeBag(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
-  const seen = new Set<string>();
+  // one id per unit: a size the owner has several of may repeat up to its limit, a one-of-a-kind piece never
+  const counts = new Map<string, number>();
+  const out: string[] = [];
   for (const v of value) {
     if (typeof v !== "string") continue;
     const p = getProduct(v);
-    if (p && p.status === "available" && !seen.has(v)) seen.add(v);
-    if (seen.size >= BAG_MAX) break;
+    if (!p || p.status !== "available") continue;
+    const n = counts.get(v) ?? 0;
+    if (n >= maxQty(p)) continue;
+    counts.set(v, n + 1);
+    out.push(v);
+    if (out.length >= BAG_MAX) break;
   }
-  return [...seen];
+  return out;
 }
 
 export function readBag(storage: Pick<Storage, "getItem"> | null): string[] {

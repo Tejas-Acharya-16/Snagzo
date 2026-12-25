@@ -10,10 +10,14 @@ import { site } from "@/config/site";
 import { PriceSummary } from "./PriceSummary";
 import { EXPRESS_LINE } from "@/lib/delivery";
 import { FewLeft } from "./FewLeft";
+import { QtyStepper } from "./QtyStepper";
+import { groupIds, maxQty } from "@/lib/qty";
+import { useFewLeft } from "@/lib/useStock";
 import { FixOption } from "./FixOption";
 
 export function BagView() {
   const bag = useBag();
+  const few = useFewLeft();
   const items = bag.ids.map((id) => getProduct(id)).filter((p): p is Product => Boolean(p));
   const q = quoteCart(items, { fixes: bag.fixes });
 
@@ -44,7 +48,7 @@ export function BagView() {
       <div>
         {q.nudges.length > 0 && <ul className="nudges">{q.nudges.map((n) => <li key={n}>{n}</li>)}</ul>}
         <ul className="bag-list">
-          {items.map((p) => (
+          {groupIds(items.map((p) => p.id)).map(({ id, qty }) => { const p = items.find((x) => x.id === id)!; const max = maxQty(p, few[p.id]); return (
             <li key={p.id}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={imageUrl(p, p.images[0] ?? "")} alt="" width={96} height={Math.round(96 * p.aspect)} />
@@ -52,13 +56,14 @@ export function BagView() {
                 <p className="card-brand">{p.brand}</p>
                 <Link href={`/p/${p.id}`}><strong>{p.title}</strong></Link>
                 <p className="muted">Size {p.size}. {gradeLabel(p)}.</p>
-                <p className="card-price"><span className="now">{inr(priceOf(p))}</span>{p.mrp !== null && <> <s>{inr(p.mrp)}</s> <span className="off">{offOf(p)}% off</span></>}</p>
+                <p className="card-price"><span className="now">{inr(priceOf(p) * qty)}</span>{p.mrp !== null && <> <s>{inr(p.mrp * qty)}</s> <span className="off">{offOf(p)}% off</span></>}{qty > 1 && <small className="muted"> {inr(priceOf(p))} each</small>}</p>
+                {max > 1 && <QtyStepper value={qty} max={max} onChange={(n) => bag.setQty(p.id, n)} label={`How many of size ${p.size}`} />}
                 <FewLeft id={p.id} size={p.size} className="few-left few-left-bag" />
                 <FixOption p={p} compact />
               </div>
               <button type="button" className="link-btn" onClick={() => bag.remove(p.id)} aria-label={`Remove ${p.title} from the bag`}>Remove</button>
             </li>
-          ))}
+          ); })}
         </ul>
       </div>
 

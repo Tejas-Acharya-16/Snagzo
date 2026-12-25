@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/server/admin/guard";
 import { data } from "@/lib/server/admin/service";
 import { getStore, type Order } from "@/lib/server/store";
 import { inr } from "@/lib/pricing";
+import { groupIds } from "@/lib/qty";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Orders" };
@@ -68,9 +69,10 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
             </header>
             <div className="who">{when(o.createdAt)} · {o.payment === "cod" ? "Cash on delivery" : "Paid online"} · <b>{inr(o.quote.total)}</b></div>
             <ul className="adm-list">
-              {o.items.map((it) => (
-                <li key={it.id}><span>{it.brand} {it.title}, {it.size}{it.fix ? " + fix" : ""}</span><span className="n">{inr(it.price)}</span></li>
-              ))}
+              {groupIds(o.items.map((it) => it.id)).map(({ id, qty }) => {
+                const it = o.items.find((x) => x.id === id)!;
+                return <li key={id}><span>{qty > 1 ? `${qty} × ` : ""}{it.brand} {it.title}, {it.size}{it.fix ? " + fix" : ""}</span><span className="n">{inr(it.price * qty)}</span></li>;
+              })}
             </ul>
             <div className="who">
               {o.address.name} · <a href={`tel:+91${o.phone}`}>{o.phone}</a><br />

@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useLiveUnavailable } from "@/lib/useStock";
+import { useState } from "react";
+import { useFewLeft, useLiveUnavailable } from "@/lib/useStock";
+import { maxQty } from "@/lib/qty";
+import { QtyStepper } from "./QtyStepper";
 import { previewMode, testMode } from "@/config/site";
 import { useBag } from "@/lib/useBag";
 import { dropAlertLink } from "@/lib/whatsapp";
@@ -13,6 +16,9 @@ export function ReserveButton({ p, compact = false }: { p: Product; compact?: bo
   const bag = useBag();
   const router = useRouter();
   const taken = useLiveUnavailable();
+  const few = useFewLeft();
+  // how many to add, before the piece is in the bag; once it is, the stepper changes the bag itself
+  const [pick, setPick] = useState(1);
   const alert = dropAlertLink();
 
   if (isShownSample(p)) return <button className="btn btn-wide" disabled>Sold out</button>;
@@ -36,7 +42,8 @@ export function ReserveButton({ p, compact = false }: { p: Product; compact?: bo
 
   const inBag = bag.has(p.id);
   if (taken.has(p.id) && !inBag) return <button className="btn btn-wide" disabled>Sold out</button>;
-  const buyNow = () => { if (!inBag) bag.add(p.id); router.push("/checkout"); };
+  const max = maxQty(p, few[p.id]);
+  const buyNow = () => { if (!inBag) bag.add(p.id, compact ? 1 : pick); router.push("/checkout"); };
   if (compact) {
     return (
       <div className="buybar-actions">
@@ -45,14 +52,28 @@ export function ReserveButton({ p, compact = false }: { p: Product; compact?: bo
       </div>
     );
   }
+  const stepper = max > 1 && (
+    <div className="qty-row">
+      <span className="qty-label">{inBag ? "In your bag" : "Quantity"}</span>
+      <QtyStepper
+        value={inBag ? bag.qty(p.id) : Math.min(pick, max)}
+        max={max}
+        onChange={(n) => (inBag ? bag.setQty(p.id, n) : setPick(Math.max(1, Math.min(n, max))))}
+        label={`How many of size ${p.size}`}
+      />
+    </div>
+  );
   return (
+    <>
+    {stepper}
     <div className="buy-actions">
       {inBag ? (
         <Link className="btn btn-ghost btn-wide" href="/bag">In your bag. Go to bag</Link>
       ) : (
-        <button className="btn btn-ghost btn-wide" type="button" onClick={() => bag.add(p.id)}>Add to bag</button>
+        <button className="btn btn-ghost btn-wide" type="button" onClick={() => bag.add(p.id, pick)}>Add to bag</button>
       )}
       <button className="btn btn-dark btn-wide" type="button" onClick={buyNow}>Buy now</button>
     </div>
+    </>
   );
 }

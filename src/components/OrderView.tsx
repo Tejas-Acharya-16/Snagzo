@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { inr } from "@/lib/pricing";
+import { groupIds } from "@/lib/qty";
 import type { CartQuote } from "@/lib/cart";
 import { offers } from "@/config/offers";
 import { site } from "@/config/site";
@@ -74,14 +75,17 @@ export function OrderView() {
       </div>
       <OrderSteps status={order.status} />
       <ul className="co-items">
-        {order.items.map((it) => (
-          <li key={it.id}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={it.image} alt="" width={56} height={67} />
-            <span>{it.brand} {it.title}<small>Size {it.size}{it.fix ? `. Fix: ${it.fix.jobs.join(", ").toLowerCase()} (+${inr(it.fix.price)})` : ""}</small></span>
-            <strong>{inr(it.price)}</strong>
-          </li>
-        ))}
+        {groupIds(order.items.map((it) => it.id)).map(({ id, qty }) => {
+          const it = order.items.find((x) => x.id === id)!;
+          return (
+            <li key={id}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={it.image} alt="" width={56} height={67} />
+              <span>{it.brand} {it.title}<small>Size {it.size}{qty > 1 ? `. Quantity ${qty}` : ""}{it.fix ? `. Fix: ${it.fix.jobs.join(", ").toLowerCase()} (+${inr(it.fix.price)}${qty > 1 ? " each" : ""})` : ""}</small></span>
+              <strong>{inr(it.price * qty)}</strong>
+            </li>
+          );
+        })}
       </ul>
       <PriceSummary q={order.quote} />
       {order.items.some((it) => it.fix) && <p className="fix-order-note">We fix your pieces first and send you a photo of each one before it ships.</p>}
@@ -89,7 +93,7 @@ export function OrderView() {
       <OrderHelp order={order} />
 
       {PLACED.has(order.status) && (
-        <ReviewForm orderId={order.id} firstName={order.firstName} items={order.items} />
+        <ReviewForm orderId={order.id} firstName={order.firstName} items={order.items.filter((it, i, all) => all.findIndex((x) => x.id === it.id) === i)} />
       )}
 
       {order.referral && offers.referral.active && (

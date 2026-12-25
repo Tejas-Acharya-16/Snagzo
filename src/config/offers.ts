@@ -46,10 +46,10 @@ export const offers = {
   referral: {
     active: true,
     /** a friend using your code */
-    friendDiscount: 100,
+    friendDiscount: 150, // owner, 25 Dec 2026: ₹150 (was ₹100)
     friendMinSubtotal: 799,
     /** what the person who shared the code earns once the friend's order is delivered */
-    referrerReward: 100,
+    referrerReward: 150, // owner, 25 Dec 2026: ₹150 (was ₹100)
   },
   /**
    * Leave empty until a real offer is set up. Showing a bank offer that does not exist is
