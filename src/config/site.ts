@@ -16,7 +16,7 @@ export const previewMode = process.env.NEXT_PUBLIC_SNAGZO_PREVIEW === "1";
 
 export const site = {
   name: "Snagzo",
-  url: "https://snagzo.in",
+  url: "https://snagzo.snagzoindia.workers.dev", // free Cloudflare address until a domain is bought
   tagline: "Branded clothes with one honest flaw.",
   /** DRAFT. The promise at the top of the home page (owner's words: "trust us, the best at what you pay, you will return"). */
   promise: { head: "Trust us. The best quality for what you pay.", sub: "Shop once, and you will be back." },

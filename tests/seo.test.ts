@@ -22,7 +22,7 @@ describe("product structured data", () => {
     const [product, crumbs] = graph(productJsonLd(real));
     const offer = product!.offers as Node;
     expect(product).toMatchObject({ "@type": "Product", name: `${real.brand} ${real.title}`, sku: real.id, brand: { name: real.brand } });
-    expect((product!.image as string[])[0]).toMatch(/^https:\/\/snagzo\.in\//);
+    expect((product!.image as string[])[0]!.startsWith(`${site.url}/`)).toBe(true);
     expect(product!.description).toContain(real.defects[0]!.note);
     expect(offer).toMatchObject({ "@type": "Offer", priceCurrency: "INR", price: priceOf(real), availability: "https://schema.org/InStock" });
     expect(offer.itemCondition).toBe("https://schema.org/DamagedCondition"); // every piece has a flaw
@@ -63,7 +63,7 @@ describe("product structured data", () => {
 describe("store structured data", () => {
   it("links to the real returns page instead of claiming a return window Google would show as change-of-mind returns", () => {
     const [store, website] = graph(storeJsonLd());
-    expect(store).toMatchObject({ "@type": "OnlineStore", name: "Snagzo", hasMerchantReturnPolicy: { merchantReturnLink: "https://snagzo.in/policies/returns" } });
+    expect(store).toMatchObject({ "@type": "OnlineStore", name: "Snagzo", hasMerchantReturnPolicy: { merchantReturnLink: `${site.url}/policies/returns` } });
     expect(JSON.stringify(store!.hasMerchantReturnPolicy)).not.toMatch(/merchantReturnDays|FreeReturn/);
     expect(website).toMatchObject({ "@type": "WebSite" });
   });
@@ -90,13 +90,13 @@ describe("sitemap and robots", () => {
   const urls = sitemap().map((e) => e.url);
   it("lists only pages that may appear in search", () => {
     expect(urls.some((u) => u.includes("/p/smp-"))).toBe(false);
-    expect(urls).toContain("https://snagzo.in/guarantee");
+    expect(urls).toContain(`${site.url}/guarantee`);
     if (site.showSamples) expect(urls.some((u) => /\/(men|women|shop)$/.test(u))).toBe(false);
   });
   it("keeps API routes out of crawling and points to the sitemap", () => {
     const r = robots();
     const rule = Array.isArray(r.rules) ? r.rules[0]! : r.rules;
     expect(rule.disallow).toContain("/api/");
-    expect(r.sitemap).toBe("https://snagzo.in/sitemap.xml");
+    expect(r.sitemap).toBe(`${site.url}/sitemap.xml`);
   });
 });

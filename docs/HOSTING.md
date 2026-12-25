@@ -15,6 +15,10 @@ Do the steps in order. Each one can be checked before the next.
 
 ## 1. DNS on Cloudflare
 
+Until a domain is bought, the store runs free at `https://snagzo.snagzoindia.workers.dev` (the account's
+workers.dev subdomain is `snagzoindia`; `site.url` in `src/config/site.ts` points there). The steps below are for
+when snagzo.in is bought; then change `site.url` back to it.
+
 1. Create a Cloudflare account and add the site `snagzo.in` (free plan).
 2. Cloudflare copies the current DNS records. Before going on, check the mail records (MX, and TXT records for SPF,
    DKIM and site verification) came across, or email to the domain stops.
