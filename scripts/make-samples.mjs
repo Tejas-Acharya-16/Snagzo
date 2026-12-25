@@ -211,38 +211,39 @@ for (const [i, s] of SAMPLES.entries()) {
 // (percent of the picture width/height; r = marker radius in percent of the width, kept tight to the real flaw)
 // and sizes read off the ruler. "at" is where the flaw sits on the model photo; "fix" is the paid fix on offer.
 const PHOTO_SAMPLES = [
-  // 19 Dec: realistic Gemini studio shoots with a 360° turn, Gen Z and 25-30 mixed, shown first
+  // Realistic Gemini studio shoots with a 360° turn, shown first. Remade 25 Dec with models aged
+  // 26 to 31, baggier fits and premium jackets (the owner found the 19 Dec models too young).
   { id: "smp-bomber-black", brand: "Zara", title: "Oversized bomber jacket, black", category: "jacket", fit: "men", size: "L", mrp: 4990, grade: "small", off: 78,
     measurements: { chest: 62, length: 66, shoulder: 52, sleeve: 62 }, material: "Polyester twill, rib-knit cuffs", origin: "Bangladesh", spin: "bomber",
-    flaw: { x: 50, y: 48.7, r: 4.5, side: "outside", note: "Snag about 5 mm on the outer side of the left cuff.", at: { x: 59, y: 51 }, fix: "snag" } },
+    flaw: { x: 50, y: 48.7, r: 4.5, side: "outside", note: "Snag about 5 mm on the outer side of the left cuff.", at: { x: 62, y: 49 }, fix: "snag" } },
   { id: "smp-jeans-ice", brand: "Levi's", title: "Wide-leg jeans, light blue", category: "jeans", fit: "women", size: "28", mrp: 3599, grade: "medium", off: 76,
     measurements: { waist: 35, rise: 32, inseam: 76, thigh: 32 }, material: "100% cotton denim", origin: "Bangladesh", spin: "wideleg",
-    flaw: { x: 51.2, y: 48, r: 7, side: "outside", note: "Snag about 1.3 cm just above the right hem.", at: { x: 43, y: 86 }, fix: "snag" } },
+    flaw: { x: 51.2, y: 48, r: 7, side: "outside", note: "Snag about 1.3 cm just above the right hem.", at: { x: 36, y: 86 }, fix: "snag" } },
   { id: "smp-overshirt-olive", brand: "Allen Solly", title: "Cotton overshirt, olive", category: "shirt", fit: "men", size: "L", mrp: 2999, grade: "small", off: 77,
     measurements: { chest: 60, length: 76, shoulder: 49, sleeve: 64 }, material: "100% cotton twill", origin: "India", spin: "overshirt",
-    flaw: { x: 51, y: 49, r: 7, side: "outside", note: "Uneven stitching about 1 cm along the top of the left chest pocket.", at: { x: 55, y: 30 }, fix: "stitch" } },
+    flaw: { x: 51, y: 49, r: 7, side: "outside", note: "Uneven stitching about 1 cm along the top of the left chest pocket.", at: { x: 46, y: 34 }, fix: "stitch" } },
   { id: "smp-shirt-satin", brand: "Zara", title: "Satin shirt, champagne", category: "shirt", fit: "women", size: "M", mrp: 3590, grade: "small", off: 75,
     measurements: { bust: 50, length: 66, shoulder: 40, sleeve: 58 }, material: "Polyester satin", origin: "Turkey", spin: "satin",
-    flaw: { x: 50, y: 45.5, r: 4.5, side: "outside", note: "Tiny pulled thread about 4 mm beside the third button.", at: { x: 37, y: 34 }, fix: "snag" } },
+    flaw: { x: 50, y: 45.5, r: 4.5, side: "outside", note: "Tiny pulled thread about 4 mm beside the third button.", at: { x: 47, y: 33 }, fix: "snag" } },
   { id: "smp-jeans-indigo", brand: "Levi's", title: "Baggy jeans, dark indigo", category: "jeans", fit: "men", size: "32", mrp: 3299, grade: "medium", off: 79,
     measurements: { waist: 42, rise: 31, inseam: 80, thigh: 35 }, material: "100% cotton denim", origin: "Bangladesh", spin: "jeans-baggy",
-    flaw: { x: 48.5, y: 46.9, r: 10, side: "outside", note: "Small hole about 2 cm on the left knee.", at: { x: 52, y: 70 }, fix: "darn" } },
+    flaw: { x: 48.5, y: 46.9, r: 10, side: "outside", note: "Small hole about 2 cm on the left knee.", at: { x: 44, y: 69 }, fix: "darn" } },
   { id: "smp-tee-grey", brand: "Puma", title: "Oversized tee, heather grey", category: "tee", fit: "unisex", size: "M", mrp: 1499, grade: "small", off: 75,
     measurements: { chest: 58, length: 72, shoulder: 54 }, material: "100% cotton, heavyweight", origin: "India", spin: "tee-oversized",
-    flaw: { x: 50.6, y: 40.5, r: 15, side: "inside", note: "Loose thread about 2 cm inside the neckline.", at: { x: 51, y: 19 }, fix: "thread" } },
+    flaw: { x: 50.6, y: 40.5, r: 15, side: "inside", note: "Loose thread about 2 cm inside the neckline.", at: { x: 50, y: 20 }, fix: "thread" } },
   // Earlier studio photos (no 360° yet)
   { id: "smp-shirt-sky", brand: "U.S. Polo Assn.", title: "Oxford shirt, sky blue", category: "shirt", fit: "men", size: "L", mrp: 2299, grade: "small", off: 78,
     measurements: { chest: 58, length: 76, shoulder: 47, sleeve: 64 }, material: "100% cotton oxford", origin: "India",
-    flaw: { x: 49.1, y: 47.4, r: 4.5, side: "outside", note: "Snag about 4 mm on the outer side of the left cuff.", at: { x: 52, y: 55 }, fix: "snag" } },
+    flaw: { x: 49.1, y: 47.4, r: 4.5, side: "outside", note: "Snag about 4 mm on the outer side of the left cuff.", at: { x: 65, y: 46 }, fix: "snag" } },
   { id: "smp-joggers-black", brand: "Adidas", title: "Track joggers, black", category: "joggers", fit: "men", size: "M", mrp: 3299, grade: "small", off: 76,
     measurements: { waist: 38, length: 100, inseam: 74 }, material: "Cotton blend fleece", origin: "Cambodia",
-    flaw: { x: 50.3, y: 46.1, r: 4.5, side: "outside", note: "Faded spot about 6 mm on the right thigh.", at: { x: 45, y: 66 }, fix: null } },
+    flaw: { x: 50.3, y: 46.1, r: 4.5, side: "outside", note: "Faded spot about 6 mm on the right thigh.", at: { x: 43, y: 63 }, fix: null } },
   { id: "smp-top-blush", brand: "H&M", title: "Puff-sleeve top, blush pink", category: "top", fit: "women", size: "S", mrp: 1499, grade: "small", off: 76,
     measurements: { bust: 46, length: 56, shoulder: 36 }, material: "Cotton", origin: "Bangladesh",
-    flaw: { x: 50.6, y: 53.0, r: 16, side: "inside", note: "Loose thread about 2 cm inside the bottom hem.", at: { x: 55, y: 77 }, fix: "thread" } },
+    flaw: { x: 50.6, y: 53.0, r: 16, side: "inside", note: "Loose thread about 2 cm inside the bottom hem.", at: { x: 50, y: 38 }, fix: "thread" } },
   { id: "smp-dress-navy", brand: "Zara", title: "Polka-dot midi dress, navy", category: "dress", fit: "women", size: "M", mrp: 3990, grade: "medium", off: 78,
     measurements: { bust: 46, waist: 38, length: 118 }, material: "Polyester crepe", origin: "Turkey",
-    flaw: { x: 50, y: 46, r: 5.5, side: "outside", note: "Small fabric pull about 9 mm just below the neckline.", at: { x: 50, y: 22 }, fix: "snag" } },
+    flaw: { x: 50, y: 46, r: 5.5, side: "outside", note: "Small fabric pull about 9 mm just below the neckline.", at: { x: 50, y: 24 }, fix: "snag" } },
 ];
 // Sold-out pieces: the same style in another size, already sold. Stocklot often has one style in
 // several sizes, each a separate piece; these reuse that style's photos and show the "Sold out" state.
