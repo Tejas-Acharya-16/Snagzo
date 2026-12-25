@@ -59,7 +59,7 @@ export default function FactorySeconds() {
       <p>
         No. A first copy is a fake made to look like a brand, with its own fabric and stitching. A factory second is made by the brand, in its factory, to its pattern. The only difference from the full-price piece is the flaw.
       </p>
-      <div className="table-scroll">
+      <div className="table-scroll" tabIndex={0} role="region" aria-label="Comparison table, scrolls sideways">
         <table className="compare">
           <caption>Factory seconds compared with first copies, thrift and export surplus</caption>
           <thead>
