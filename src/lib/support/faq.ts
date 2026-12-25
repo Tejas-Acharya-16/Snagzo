@@ -1,6 +1,7 @@
 import { site } from "@/config/site";
 import { offers, liveCoupons } from "@/config/offers";
 import { GRADES, GRADE_ORDER, inr, rangeText } from "@/lib/pricing";
+import { shippingSentence } from "@/lib/shippingText";
 
 /**
  * Fixed answers for the quick-reply buttons and for when the AI model is not available.
@@ -84,7 +85,7 @@ export function faqAnswer(intent: Intent): Answer {
       const x = s.shipping.express;
       const where = s.shipping.onlyKarnataka ? "We deliver in Karnataka for now" : s.shipping.cities;
       return {
-        reply: `${where}. Shipping is ${inr(s.shipping.flat)}, free from ${inr(s.shipping.freeAbove)}. Bengaluru (pincodes starting ${x.pincodePrefixes.join(", ")}): within ${x.minutes} minutes of payment for orders paid between ${x.hours}. Rest of Karnataka: ${s.shipping.karnatakaDays}.`,
+        reply: `${where}. ${shippingSentence()} Bengaluru (pincodes starting ${x.pincodePrefixes.join(", ")}): within ${x.minutes} minutes of payment for orders paid between ${x.hours}. Rest of Karnataka: ${s.shipping.karnatakaDays}.`,
         handoff: false,
       };
     }

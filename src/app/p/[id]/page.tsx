@@ -16,6 +16,7 @@ import { inr } from "@/lib/pricing";
 import { CATEGORY_LABEL, allProducts, brandSlug, forGender, getProduct, gradeLabel, imageUrl, offOf, priceOf, savingOf, type Gender } from "@/lib/products";
 import { site } from "@/config/site";
 import { askLink } from "@/lib/whatsapp";
+import { shippingSentence } from "@/lib/shippingText";
 
 type Params = { id: string };
 
@@ -143,7 +144,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
               <summary><h2>Delivery and returns</h2></summary>
               <ul className="plain">
                 <li>Delivery: {DELIVERY_SUMMARY}.</li>
-                <li>Shipping {inr(site.shipping.flat)}, free above {inr(site.shipping.freeAbove)}.</li>
+                <li>{shippingSentence()}</li>
                 <li>{site.returns.summary}</li>
               </ul>
               <p><Link href="/policies/returns">Full returns policy</Link></p>

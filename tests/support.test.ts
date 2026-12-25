@@ -1,3 +1,4 @@
+import { shippingSentence } from "@/lib/shippingText";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Run like the browser tests: ordering open, demo payments, in-memory store.
@@ -109,7 +110,7 @@ describe("fixed answers", () => {
     }
   });
   it("reads every number from the site config", () => {
-    expect(faqAnswer("shipping").reply).toContain(`₹${site.shipping.flat}`);
+    expect(faqAnswer("shipping").reply).toContain(shippingSentence());
     expect(faqAnswer("shipping").reply).toContain(`${site.shipping.express.minutes} minutes`);
     expect(faqAnswer("returns").reply).toContain(`${site.returns.windowDays} days`);
     expect(faqAnswer("payments").reply).toContain(`${PIECE_HOLD_MINUTES} minutes`);
@@ -237,7 +238,7 @@ describe("answering a message", () => {
     const bad = vi.fn(async () => okReply("I have refunded you. See https://evil.example.com"));
     const r1 = await answer(ask("what is the shipping cost to Mysuru?"), { apiKey: "k", fetchImpl: bad as unknown as typeof fetch });
     expect(r1.source).toBe("faq");
-    expect(r1.reply).toContain(`₹${site.shipping.flat}`);
+    expect(r1.reply).toContain(shippingSentence());
     const down = vi.fn(async () => new Response("x", { status: 503 }));
     const r2 = await answer(ask("what is the weather like"), { apiKey: "k", fetchImpl: down as unknown as typeof fetch });
     expect(r2.reply).toBe(DEFAULT_ANSWER.reply);
@@ -293,7 +294,7 @@ describe("the API routes", () => {
     const res = await supportPost(post("/api/support", { messages: [{ role: "user", content: "what are the shipping charges?" }] }, { "x-forwarded-for": "10.0.0.1" }));
     expect(res.status).toBe(200);
     const data = await res.json();
-    expect(data.reply).toContain(`₹${site.shipping.flat}`);
+    expect(data.reply).toContain(shippingSentence());
     expect(res.headers.get("cache-control")).toBe("no-store");
   });
   it("rejects another origin, a non-JSON body, a bad shape and an oversized body", async () => {

@@ -6,6 +6,7 @@ import { GUARANTEE } from "@/content/guarantee";
 import { allProducts, priceOf } from "@/lib/products";
 import { GRADES, GRADE_ORDER, inr, rangeText } from "@/lib/pricing";
 import { PIECE_HOLD_MINUTES } from "./faq";
+import { shippingSentence } from "@/lib/shippingText";
 
 /**
  * What the assistant may say. Built only from our own config, policy pages and catalogue,
@@ -47,7 +48,7 @@ export function buildFacts(): string {
     `Shop: ${s.name} (${s.url}). ${s.tagline} Branded clothes, one flaw per piece, shown in the photos. Each piece is one of a kind.`,
     `Ordering is ${s.orderingOpen ? "open" : "not open yet (drop alerts only)"}.`,
     `Grades: ${GRADE_ORDER.map((g) => `${GRADES[g].label} ${rangeText(g)} (${GRADES[g].rule})`).join(" | ")}`,
-    `Shipping: ${inr(s.shipping.flat)}, free from ${inr(s.shipping.freeAbove)}. ${s.shipping.cities}. Bengaluru express ${s.shipping.express.minutes} minutes. Karnataka ${s.shipping.karnatakaDays}. India ${s.shipping.indiaDays}. Karnataka only for now: ${s.shipping.onlyKarnataka ? "yes" : "no"}.`,
+    `Shipping: ${shippingSentence()} ${s.shipping.cities}. Bengaluru express ${s.shipping.express.minutes} minutes. Karnataka ${s.shipping.karnatakaDays}. India ${s.shipping.indiaDays}. Karnataka only for now: ${s.shipping.onlyKarnataka ? "yes" : "no"}.`,
     `Payment: ${s.payment}. Cash on delivery: ${s.cod ? `available, fee ${inr(s.codFee)}` : "not available yet"}. Pieces are held ${PIECE_HOLD_MINUTES} minutes while a buyer pays.`,
     `Returns: window ${s.returns.windowDays} days after delivery, refund within ${s.returns.refundDays} working days. ${s.returns.summary}`,
     `${GUARANTEE.name}: ${GUARANTEE.points.map((p) => `${p.h}. ${p.p}`).join(" ")} ${GUARANTEE.fine.join(" ")}`,

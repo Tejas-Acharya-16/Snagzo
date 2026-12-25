@@ -47,7 +47,7 @@ export const site = {
 
   /** Business rules the owner decides. Shown on the shipping and bag pages. */
   shipping: {
-    flat: 70,
+    flat: 0, // owner, 25 Dec: free delivery on every order (was 70, free above 999)
     freeAbove: 999,
     cities: "Bengaluru and the rest of Karnataka first, India-wide after",
     /**

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { site } from "@/config/site";
 import { EXPRESS_LINE } from "@/lib/delivery";
+import { shippingShort } from "@/lib/shippingText";
 
 const Icon = ({ d }: { d: string }) => (
   <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -22,7 +23,7 @@ export function TrustRow({ sample }: { sample: boolean }) {
       </li>
       <li>
         <Icon d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM17.5 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" />
-        <span>{EXPRESS_LINE}. Free above ₹{site.shipping.freeAbove}</span>
+        <span>{EXPRESS_LINE}. {shippingShort()}</span>
       </li>
       <li>
         <Icon d="M6 4h12M6 9h12M14 4c3 0 3 10-3 10H6l8 6" />

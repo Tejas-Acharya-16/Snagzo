@@ -5,6 +5,7 @@ import { site } from "@/config/site";
 import { FIXES } from "@/config/fixes";
 import { GRADES, GRADE_ORDER } from "@/lib/pricing";
 import { PIECE_HOLD_MINUTES } from "@/lib/support/faq";
+import { shippingSentence } from "@/lib/shippingText";
 
 export type FaqItem = { q: string; a: string; group: FaqGroup; home?: boolean };
 export type FaqGroup = "pieces" | "price" | "delivery" | "returns";
@@ -43,7 +44,7 @@ export const FAQ: FaqItem[] = [
   // Delivery and payment
   { group: "delivery", home: true, q: "How fast is delivery?", a: `Within ${EX.minutes} minutes in ${EX.area}, ${site.shipping.karnatakaDays} in the rest of Karnataka. Check your pincode on any piece.` },
   { group: "delivery", q: "Where do you deliver?", a: `${site.shipping.cities}.` },
-  { group: "delivery", q: "How much is shipping?", a: `₹${site.shipping.flat} per order, free when your pieces add up to ₹${site.shipping.freeAbove.toLocaleString("en-IN")} or more.` },
+  { group: "delivery", q: "How much is shipping?", a: shippingSentence() },
   { group: "delivery", home: true, q: "How do I pay?", a: `UPI, card or netbanking. Your piece is held for ${PIECE_HOLD_MINUTES} minutes while you pay.` },
   { group: "delivery", q: "Is cash on delivery available?", a: site.cod ? `Yes, where your courier offers it, for a ₹${site.codFee} fee shown before you order.` : "Not yet. You can pay by UPI, card or netbanking." },
   // Returns and the guarantee

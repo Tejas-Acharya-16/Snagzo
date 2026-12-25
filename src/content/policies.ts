@@ -1,5 +1,6 @@
 import { site } from "@/config/site";
 import { inr } from "@/lib/pricing";
+import { shippingSentence } from "@/lib/shippingText";
 
 export type Policy = { title: string; intro: string; sections: { h: string; id?: string; p: string[] }[] };
 
@@ -11,7 +12,7 @@ export const POLICIES: Record<string, Policy> = {
     intro: "Where we ship, what it costs and how long it takes.",
     sections: [
       { h: "Where", p: [`${s.shipping.cities}.`] },
-      { h: "Cost", p: [`Shipping is ${inr(s.shipping.flat)} per order. It is free when your pieces add up to ${inr(s.shipping.freeAbove)} or more. The bag shows the exact amount before you send your list.`] },
+      { h: "Cost", p: [`${shippingSentence()} The bag shows the exact amount before you send your list.`] },
       { h: "Time", p: [
         `Bengaluru (pincodes starting ${s.shipping.express.pincodePrefixes.join(", ")}): delivered within ${s.shipping.express.minutes} minutes of payment, for orders paid between ${s.shipping.express.hours}. Orders paid later go out first thing the next morning.`,
         `Rest of Karnataka: ${s.shipping.karnatakaDays}. We send every order out the day it is paid.`,
