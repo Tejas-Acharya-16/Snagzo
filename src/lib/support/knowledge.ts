@@ -29,7 +29,7 @@ function pieceLines(): string {
     .map((p) => {
       const flaws = p.defects.map((d) => `${d.note} (${d.side})`).join("; ");
       const kind = p.sample ? "SAMPLE listing, not a real piece" : "real piece";
-      return `- ${p.id}: ${p.brand} ${p.title}, ${kind}, size ${p.size}, ${GRADES[p.grade].label}, tag price ${inr(p.mrp)}, Snagzo price ${inr(priceOf(p))}. Flaw: ${flaws}`;
+      return `- ${p.id}: ${p.brand} ${p.title}, ${kind}, size ${p.size}, ${GRADES[p.grade].label}, ${p.mrp === null ? "no tag price shown" : `tag price ${inr(p.mrp)}`}, Snagzo price ${inr(priceOf(p))}. Flaw: ${flaws}`;
     })
     .join("\n");
 }

@@ -44,7 +44,7 @@ for (const p of allProducts()) {
     }
   }
   const shown = offOf(p);
-  if (shown > GRADES[p.grade].max) fail(p.id, `rounding makes it ${shown}% off, above the ${GRADES[p.grade].label.toLowerCase()} range; lower "off" by 1`);
+  if (shown !== null && shown > GRADES[p.grade].max) fail(p.id, `rounding makes it ${shown}% off, above the ${GRADES[p.grade].label.toLowerCase()} range; lower "off" by 1`);
   if (p.images.length < 2) fail(p.id, "needs a clean first photo plus at least one more");
   for (const d of p.defects) {
     if (d.image >= p.images.length) fail(p.id, `a flaw points at image ${d.image}, which does not exist`);

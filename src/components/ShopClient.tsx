@@ -115,7 +115,7 @@ function ShopView({ products, fixed, filters, update, clear }: ViewProps) {
     );
     if (sort === "price-low") list = [...list].sort((a, b) => priceOf(a) - priceOf(b));
     if (sort === "price-high") list = [...list].sort((a, b) => priceOf(b) - priceOf(a));
-    if (sort === "discount") list = [...list].sort((a, b) => offOf(b) - offOf(a));
+    if (sort === "discount") list = [...list].sort((a, b) => (offOf(b) ?? 0) - (offOf(a) ?? 0));
     // sold-out pieces stay in view (they show what goes fast) but always after the ones you can buy
     return oneCardPerGroup([...list.filter((p) => p.status !== "sold"), ...list.filter((p) => p.status === "sold")]);
   }, [scoped, grade, category, brand, size, max, sort, hideSold, inside]);

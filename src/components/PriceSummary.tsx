@@ -6,8 +6,10 @@ import { offers } from "@/config/offers";
 export function PriceSummary({ q }: { q: CartQuote }) {
   return (
     <dl className="sum">
-      <div><dt>Price on the tags ({q.count} {q.count === 1 ? "piece" : "pieces"})</dt><dd>{inr(q.mrpTotal)}</dd></div>
-      <div className="minus"><dt>Snagzo discount</dt><dd>−{inr(q.tagSaving)}</dd></div>
+      {q.tagSaving > 0 ? <>
+        <div><dt>Price on the tags ({q.count} {q.count === 1 ? "piece" : "pieces"})</dt><dd>{inr(q.mrpTotal)}</dd></div>
+        <div className="minus"><dt>Snagzo discount</dt><dd>−{inr(q.tagSaving)}</dd></div>
+      </> : <div><dt>Price ({q.count} {q.count === 1 ? "piece" : "pieces"})</dt><dd>{inr(q.mrpTotal)}</dd></div>}
       {q.multiBuy > 0 && <div className="minus"><dt>{offers.multiBuy.label}</dt><dd>−{inr(q.multiBuy)}</dd></div>}
       {q.codeDiscount > 0 && <div className="minus"><dt>{q.codeLabel ?? q.code}</dt><dd>−{inr(q.codeDiscount)}</dd></div>}
       <div><dt>Delivery</dt><dd>{q.shipping === 0 ? "Free" : inr(q.shipping)}</dd></div>

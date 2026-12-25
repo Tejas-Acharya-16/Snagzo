@@ -51,7 +51,7 @@ export function BagView() {
                 <p className="card-brand">{p.brand}</p>
                 <Link href={`/p/${p.id}`}><strong>{p.title}</strong></Link>
                 <p className="muted">Size {p.size}. {gradeLabel(p)}.</p>
-                <p className="card-price"><span className="now">{inr(priceOf(p))}</span> <s>{inr(p.mrp)}</s> <span className="off">{offOf(p)}% off</span></p>
+                <p className="card-price"><span className="now">{inr(priceOf(p))}</span>{p.mrp !== null && <> <s>{inr(p.mrp)}</s> <span className="off">{offOf(p)}% off</span></>}</p>
                 <FixOption p={p} compact />
               </div>
               <button type="button" className="link-btn" onClick={() => bag.remove(p.id)} aria-label={`Remove ${p.title} from the bag`}>Remove</button>

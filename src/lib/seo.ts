@@ -54,8 +54,9 @@ export function dayRange(text: string): { min: number; max: number } | null {
 /** Search snippet for a piece, kept under 155 characters so it is not cut off. */
 export function productSnippet(p: Product): string {
   const flaw = gradeLabel(p).toLowerCase();
-  const full = `${inr(priceOf(p))} instead of ${inr(p.mrp)} (${offOf(p)}% off). Original ${p.brand}, size ${p.size}, ${flaw}, shown in the photos.`;
-  return full.length <= 155 ? full : `${inr(priceOf(p))} instead of ${inr(p.mrp)} (${offOf(p)}% off). Original ${p.brand}, ${flaw}.`;
+  const was = p.mrp === null ? "" : ` instead of ${inr(p.mrp)} (${offOf(p)}% off)`;
+  const full = `${inr(priceOf(p))}${was}. Original ${p.brand}, size ${p.size}, ${flaw}, shown in the photos.`;
+  return full.length <= 155 ? full : `${inr(priceOf(p))}${was}. Original ${p.brand}, ${flaw}.`;
 }
 
 /** Shipping for one piece to where we deliver today, from site.shipping. Null if the delivery days cannot be read. */

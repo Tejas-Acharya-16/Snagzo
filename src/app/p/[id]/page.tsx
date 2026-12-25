@@ -94,13 +94,15 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           <div className="price-block">
             <p className="price-row">
               <span className="price-now">{inr(priceOf(p))}</span>
-              <s>{inr(p.mrp)}</s>
-              <span className="off">{offOf(p)}% off</span>
+              {p.mrp !== null && <><s>{inr(p.mrp)}</s>
+              <span className="off">{offOf(p)}% off</span></>}
             </p>
-            <p className="saving">You save {inr(savingOf(p))} on the price printed on the tag.</p>
-            {/* From 1 Jan 2027 a shown discount must come with the lowest price of the past 30 days.
-                Snagzo prices are set once and never change, so it is the same price. */}
-            <p className="price-low">Lowest price on Snagzo in the last 30 days: {inr(priceOf(p))}</p>
+            {p.mrp !== null && <>
+              <p className="saving">You save {inr(savingOf(p))} on the price printed on the tag.</p>
+              {/* From 1 Jan 2027 a shown discount must come with the lowest price of the past 30 days.
+                  Snagzo prices are set once and never change, so it is the same price. */}
+              <p className="price-low">Lowest price on Snagzo in the last 30 days: {inr(priceOf(p))}</p>
+            </>}
           </div>
           <BuyHighlights p={p} />
 
@@ -163,7 +165,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
                 <li>For: {FOR[p.fit]}</li>
                 {p.material && <li>Fabric: {p.material}</li>}
                 {p.origin && <li>Country of origin: {p.origin}</li>}
-                <li>Price on the tag (MRP): {inr(p.mrp)}</li>
+                {p.mrp !== null && <li>Price on the tag (MRP): {inr(p.mrp)}</li>}
                 <li>Quality: made by {p.brand}, with the brand&apos;s own fabric, stitching and fit. Unworn.</li>
                 <li>Checked by hand by Snagzo: seams, stitches, buttons and zips. Sold as photographed, with the flaw shown.</li>
               </ul>

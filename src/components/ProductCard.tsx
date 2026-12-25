@@ -15,7 +15,7 @@ export function ProductCard({ p, first = false }: { p: Product; first?: boolean 
   const sizeText = p.group && open.length > 1 ? `Sizes ${open.join(", ")}` : `Size ${p.size}`;
   return (
     <article className={`card card-${p.status}`}>
-      <Link href={`/p/${p.id}`} className="card-link" aria-label={`${p.brand} ${p.title}, size ${p.size}, ${inr(priceOf(p))}, ${offOf(p)}% off`}>
+      <Link href={`/p/${p.id}`} className="card-link" aria-label={`${p.brand} ${p.title}, size ${p.size}, ${inr(priceOf(p))}${offOf(p) !== null ? `, ${offOf(p)}% off` : ""}`}>
         <div className="card-img">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={imageUrl(p, p.images[0] ?? "")} alt="" width={600} height={Math.round(600 * p.aspect)} loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : "auto"} decoding="async" />
@@ -31,7 +31,7 @@ export function ProductCard({ p, first = false }: { p: Product; first?: boolean 
           <p className="card-brand"><mark>{p.brand}</mark></p>
           <h3>{p.title}</h3>
           <p className="card-price">
-            <span className="now">{inr(priceOf(p))}</span> <s>{inr(p.mrp)}</s> <span className="off">{offOf(p)}% off</span>
+            <span className="now">{inr(priceOf(p))}</span>{p.mrp !== null && <> <s>{inr(p.mrp)}</s> <span className="off">{offOf(p)}% off</span></>}
           </p>
           <p className="card-meta">{sizeText}, {gradeLabel(p).toLowerCase()}{p.defects.every((d) => d.side === "inside") ? " inside" : ""}{p.sample && <span className="card-sample">Sample</span>}</p>
         </div>

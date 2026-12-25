@@ -50,7 +50,7 @@ export default function Home() {
     const k = brandSlug(p.brand);
     const cur = brandMap.get(k) ?? { name: p.brand, n: 0, best: 0 };
     const open = p.status === "available";
-    brandMap.set(k, { name: p.brand, n: cur.n + (open ? 1 : 0), best: Math.max(cur.best, offOf(p)) });
+    brandMap.set(k, { name: p.brand, n: cur.n + (open ? 1 : 0), best: Math.max(cur.best, offOf(p) ?? 0) });
   }
   const brands = [...brandMap.entries()].sort((a, b) => b[1].n - a[1].n || b[1].best - a[1].best);
   const offLow = Math.min(...Object.values(GRADES).map((g) => g.min));
@@ -255,7 +255,7 @@ export default function Home() {
                   <Link href={`/shop?brand=${slug}`}>
                     <span className="tag-hole" aria-hidden="true" />
                     <strong>{b.name}</strong>
-                    <small>{b.n > 0 ? `Up to ${b.best}% off, ${b.n} ${b.n === 1 ? "piece" : "pieces"}` : "Sold out. More in the next drop"}</small>
+                    <small>{b.n > 0 ? `${b.best > 0 ? `Up to ${b.best}% off, ` : ""}${b.n} ${b.n === 1 ? "piece" : "pieces"}` : "Sold out. More in the next drop"}</small>
                   </Link>
                 </li>
               ))}

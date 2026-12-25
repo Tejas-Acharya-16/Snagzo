@@ -38,7 +38,8 @@ const rupees = (n: number) => Math.max(0, Math.floor(n));
 
 export function quoteCart(items: Product[], opts: { code?: string | null; payment?: PaymentMethod; ctx?: CodeContext; fixes?: string[] } = {}): CartQuote {
   const count = items.length;
-  const mrpTotal = items.reduce((s, p) => s + p.mrp, 0);
+  // a piece sold at a set price with no tag price counts at its own price, so it adds no "tag saving"
+  const mrpTotal = items.reduce((s, p) => s + (p.mrp ?? priceOf(p)), 0);
   const itemsTotal = items.reduce((s, p) => s + priceOf(p), 0);
 
   const mb = offers.multiBuy;

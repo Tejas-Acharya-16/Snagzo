@@ -12,7 +12,7 @@ A storefront for one-of-a-kind branded clothes with a graded flaw. Next.js App R
 - Never put secrets in the repo. Never ask the owner to paste a key or password into a chat.
 - Never commit anything from `private/` (business notes). It is git-ignored; keep it that way.
 - Never add a third-party script, font, pixel or analytics without the owner's yes and a consent banner; the CSP blocks them anyway.
-- Never change the pricing rule without the owner's yes: small flaw 70 to 80, medium 75 to 80, large 80 to 90 percent off the tag; the owner picks the exact percent per piece; price rounds DOWN to end in 9 so the buyer always gets at least the stated discount.
+- Never change the pricing rule without the owner's yes: small flaw 70 to 80, medium 75 to 80, large 80 to 90 percent off the tag; the owner picks the exact percent per piece; price rounds DOWN to end in 9 so the buyer always gets at least the stated discount. Owner's call (25 Dec 2026): a listing may instead have a set `price` with `mrp` and `off` null; it then shows no tag price, no discount and no 30-day line.
 - Never trust the browser for money: the server recomputes every price, offer and coupon from the catalogue and config. Payment is only "paid" after the Razorpay signature or webhook signature checks out.
 - The first photo of a listing is always the clean piece. The flaw is shown later in the gallery and in the flaw box before the buy buttons. Never hide a flaw.
 - Never show a bank offer that is not actually set up.

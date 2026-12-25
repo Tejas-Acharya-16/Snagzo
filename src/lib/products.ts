@@ -43,11 +43,13 @@ export const ProductSchema = z.object({
   material: z.string().max(60).nullable(),
   /** country of origin as printed on the label; must be shown for garments sold online (Legal Metrology) */
   origin: z.string().max(40).nullable().default(null),
-  /** price printed on the original tag, in rupees */
-  mrp: z.number().int().positive(),
+  /** price printed on the original tag, in rupees; null when the owner sells at a set price with no tag price shown */
+  mrp: z.number().int().positive().nullable(),
   grade: z.enum(["small", "medium", "large"]),
-  /** percent off the tag price, chosen by the owner inside the grade's range */
-  off: z.number().int(),
+  /** percent off the tag price, chosen by the owner inside the grade's range; null with a set price */
+  off: z.number().int().nullable(),
+  /** a set selling price in rupees, used only when mrp and off are null (the owner's call, 25 Dec 2026) */
+  price: z.number().int().positive().nullable().default(null),
   defects: z.array(Defect).min(1),
   /** file names inside /public/products/<id>/ (or /public/sample for samples) */
   images: z.array(z.string()).min(1).max(8),
@@ -73,8 +75,8 @@ export const ProductSchema = z.object({
   group: z.string().regex(/^[a-z0-9-]{3,32}$/).nullable().default(null),
   /** use the photos of another listing in the same group (same model, photographed once); null: its own folder */
   photosFrom: z.string().regex(/^[a-z0-9-]{3,32}$/).nullable().default(null),
-}).refine((p) => offInRange(p.grade, p.off), {
-  message: "off must be inside the grade's range (small 70-80, medium 75-80, large 80-90)",
+}).refine((p) => (p.mrp === null ? p.off === null && p.price !== null : p.off !== null && p.price === null && offInRange(p.grade, p.off)), {
+  message: "give mrp with off inside the grade's range (small 70-80, medium 75-80, large 80-90), or a set price with mrp and off null",
   path: ["off"],
 });
 
@@ -98,16 +100,18 @@ export function imageUrl(p: Product, file: string): string {
 }
 
 export function priceOf(p: Product): number {
+  if (p.mrp === null || p.off === null) return p.price as number;   // the schema guarantees a set price here
   return priceFor(p.mrp, p.off);
 }
 
-/** Discount shown to the buyer, from the real price, never rounded up. */
-export function offOf(p: Product): number {
-  return offShown(p.mrp, priceOf(p));
+/** Discount shown to the buyer, from the real price, never rounded up. Null when no tag price is shown. */
+export function offOf(p: Product): number | null {
+  return p.mrp === null ? null : offShown(p.mrp, priceOf(p));
 }
 
+/** Saving against the tag price; 0 when no tag price is shown. */
 export function savingOf(p: Product): number {
-  return p.mrp - priceOf(p);
+  return p.mrp === null ? 0 : p.mrp - priceOf(p);
 }
 
 export type Gender = "men" | "women";

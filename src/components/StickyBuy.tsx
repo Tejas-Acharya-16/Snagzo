@@ -22,7 +22,7 @@ export function StickyBuy({ p }: { p: Product }) {
   return (
     <div className="buybar" aria-label="Price and add to bag" data-hidden={hidden ? "" : undefined} inert={hidden} aria-hidden={hidden || undefined}>
       <p className="buybar-price">
-        <span className="now">{inr(priceOf(p))}</span> <span className="off">{offOf(p)}% off</span>
+        <span className="now">{inr(priceOf(p))}</span>{offOf(p) !== null && <> <span className="off">{offOf(p)}% off</span></>}
       </p>
       <div className="buybar-btn"><ReserveButton p={p} compact /></div>
     </div>

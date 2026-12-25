@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GRADES, GRADE_ORDER, inr, offInRange, offShown, priceFor } from "@/lib/pricing";
 import { BAG_KEY, BAG_MAX, readBag, sanitizeBag, writeBag } from "@/lib/bag";
-import { allProducts, getProduct, priceOf, ProductSchema } from "@/lib/products";
+import { allProducts, getProduct, offOf, priceOf, ProductSchema } from "@/lib/products";
 import { askLink, orderLink, orderMessage, shippingFor, dropAlertLink } from "@/lib/whatsapp";
 import { lensPosition } from "@/components/DefectMap";
 import { POLICIES } from "@/content/policies";
@@ -65,6 +65,12 @@ describe("catalogue", () => {
         expect(d.x).toBeLessThanOrEqual(100);
         expect(d.image).toBeLessThan(p.images.length);
       }
+      if (p.mrp === null || p.off === null) {
+        // a set price with no tag price shown (the owner's call, 25 Dec 2026)
+        expect(p.price).toBeGreaterThan(0);
+        expect(offOf(p)).toBeNull();
+        continue;
+      }
       expect(priceOf(p)).toBe(priceFor(p.mrp, p.off));
       expect(offInRange(p.grade, p.off)).toBe(true);
       expect(priceOf(p)).toBeLessThan(p.mrp);
@@ -75,8 +81,15 @@ describe("catalogue", () => {
     expect(ProductSchema.safeParse(bad).success).toBe(false);
   });
   it("rejects a discount outside the grade's range", () => {
-    expect(ProductSchema.safeParse({ ...raw[0], grade: "small", off: 85 }).success).toBe(false);
-    expect(ProductSchema.safeParse({ ...raw[0], grade: "large", off: 85 }).success).toBe(true);
+    const tagged = raw.find((x) => x.mrp !== null)!;
+    expect(ProductSchema.safeParse({ ...tagged, grade: "small", off: 85 }).success).toBe(false);
+    expect(ProductSchema.safeParse({ ...tagged, grade: "large", off: 85 }).success).toBe(true);
+  });
+  it("a set price needs mrp and off empty, and a tag price needs no set price", () => {
+    const tagged = raw.find((x) => x.mrp !== null)!;
+    expect(ProductSchema.safeParse({ ...tagged, mrp: null, off: null, price: 799 }).success).toBe(true);
+    expect(ProductSchema.safeParse({ ...tagged, mrp: null, off: null, price: null }).success).toBe(false);
+    expect(ProductSchema.safeParse({ ...tagged, price: 799 }).success).toBe(false);
   });
   it("first photo is a clean front: no flaw is pinned on it for samples", () => {
     for (const p of allProducts().filter((x) => x.sample)) expect(p.defects.every((d) => d.image > 0)).toBe(true);

@@ -4,8 +4,8 @@ import { useState } from "react";
 import { FlawMarks, flawLabel } from "./FlawMarks";
 import { FixOption } from "./FixOption";
 import { FlawWhere, SizeCompare } from "./FlawScale";
-import { GRADES } from "@/lib/pricing";
-import { imageUrl, offOf, type Product } from "@/lib/products";
+import { GRADES, inr } from "@/lib/pricing";
+import { imageUrl, offOf, priceOf, type Product } from "@/lib/products";
 
 /**
  * The flaw, explained right under the price and before "Add to bag": what it is, how big,
@@ -25,7 +25,7 @@ export function FlawBox({ p }: { p: Product }) {
         <span className={`grade-chip grade-${p.grade}`}>{g.label}</span>
       </div>
       <p className="flawbox-why">
-        Why it is {offOf(p)}% off. Everything else is the brand&apos;s quality.
+        {offOf(p) !== null ? <>Why it is {offOf(p)}% off.</> : <>Why it costs {inr(priceOf(p))}.</>} Everything else is the brand&apos;s quality.
       </p>
       <ul className="flaw-rows">
         {p.defects.map((d, i) => (
