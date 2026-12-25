@@ -321,11 +321,14 @@ test("delivery: 120 minutes in Bengaluru, checked by pincode", async ({ page }) 
   await expect(page.locator("#deliver-result")).toContainText("do not deliver here yet");
 });
 
-test("bag and checkout are closed in preview, and the API refuses orders", async ({ page, request }) => {
+test("with a real piece in stock the bag opens, checkout says payments open soon, and the API refuses orders", async ({ page, request }) => {
+  await page.goto("/p/hoalen-overshirt-blue-m");
+  await page.locator(".buy").getByRole("button", { name: "Add to bag" }).click();
+  await expect(page.locator(".buy").getByRole("link", { name: /Go to bag/ })).toBeVisible();
   await page.goto("/bag");
-  await expect(page.getByRole("heading", { name: "Ordering opens with the first drop." })).toBeVisible();
+  await expect(page.getByText("Payments are being switched on.")).toBeVisible();
   await page.goto("/checkout");
-  await expect(page.getByRole("heading", { name: "Ordering opens with the first drop." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Checkout opens very soon." })).toBeVisible();
   const r = await request.post("/api/checkout", { data: { ids: ["smp-shirt-sky"], payment: "prepaid", address: {} } });
   expect(r.status()).toBeGreaterThanOrEqual(400);
 });
