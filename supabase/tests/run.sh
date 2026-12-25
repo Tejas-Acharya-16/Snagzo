@@ -17,7 +17,7 @@ psqlq -d "$db" -c "do \$\$ begin
 end \$\$"
 psqlq -d "$db" -f "$mig/001_init.sql" >/dev/null
 if [ "${1:-}" != "only-001" ]; then
-  for m in 002_harden_holds 003_reviews 004_events 005_pii 006_fulfilment; do psqlq -d "$db" -f "$mig/$m.sql" >/dev/null; done
+  for m in 002_harden_holds 003_reviews 004_events 005_pii 006_fulfilment 007_many_stock; do psqlq -d "$db" -f "$mig/$m.sql" >/dev/null; done
 fi
 
 fail=0

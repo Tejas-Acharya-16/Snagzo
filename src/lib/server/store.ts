@@ -28,7 +28,12 @@ export type OrderItem = {
   id: string; brand: string; title: string; size: string; price: number; image: string;
   /** the paid fix for this piece, if the buyer chose one */
   fix?: { jobs: string[]; price: number } | null;
+  /** "many": the owner has several of this listing, so paying for it never marks it sold (migration 007) */
+  stock?: "many";
 };
+
+/** Items that are a single piece: only these are held while paying and marked sold once paid. */
+export const singleItems = (items: OrderItem[]) => items.filter((it) => it.stock !== "many");
 
 export type Order = {
   id: string;
@@ -160,9 +165,9 @@ export class MemoryStore implements Store, EventSource {
     for (const o of this.orders.values()) if (o.razorpayOrderId === rzp) return structuredClone(o);
     return null;
   }
-  /** Same rules as the mark_paid SQL function in supabase/migrations/002_harden_holds.sql. */
-  private ownedByAnother(o: Order) { return o.items.some((it) => { const owner = this.sold.get(it.id); return owner !== undefined && owner !== o.id; }); }
-  private claim(o: Order) { for (const it of o.items) { this.sold.set(it.id, o.id); this.holds.delete(it.id); } }
+  /** Same rules as the mark_paid SQL function in supabase/migrations/007_many_stock.sql. */
+  private ownedByAnother(o: Order) { return singleItems(o.items).some((it) => { const owner = this.sold.get(it.id); return owner !== undefined && owner !== o.id; }); }
+  private claim(o: Order) { for (const it of singleItems(o.items)) { this.sold.set(it.id, o.id); this.holds.delete(it.id); } }
   async markPaid(id: string, paymentId: string): Promise<PayResult> {
     const o = this.orders.get(id);
     if (!o) return "missing";
@@ -190,7 +195,7 @@ export class MemoryStore implements Store, EventSource {
     if (o.status === "cod_placed" || (AFTER_PLACED.has(o.status) && o.payment === "cod")) return "already";
     if (o.status !== "pending_payment") return "conflict";
     const t = this.now();
-    const heldByAnother = o.items.some((it) => { const h = this.holds.get(it.id); return Boolean(h && h.until > t && h.orderId !== id); });
+    const heldByAnother = singleItems(o.items).some((it) => { const h = this.holds.get(it.id); return Boolean(h && h.until > t && h.orderId !== id); });
     if (this.ownedByAnother(o) || heldByAnother) {
       this.setStatus(o, "cancelled");
       await this.releaseHolds(id);
@@ -329,6 +334,7 @@ export class SupabaseStore implements Store {
   }
 
   async holdPieces(ids: string[], orderId: string, minutes: number): Promise<HoldResult> {
+    if (!ids.length) return { ok: true };
     const unavailable = await this.rpc<string[]>("hold_pieces", { p_ids: ids, p_order: orderId, p_minutes: minutes });
     return unavailable && unavailable.length ? { ok: false, unavailable } : { ok: true };
   }

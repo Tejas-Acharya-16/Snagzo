@@ -13,5 +13,5 @@ export const metadata: Metadata = {
 };
 
 export default function Men() {
-  return <Collection gender="men" title="Men" lede="Original brand jeans, tees, joggers and shirts. Brand quality, one piece of each." />;
+  return <Collection gender="men" title="Men" lede="Original brand jeans, tees, joggers and shirts. Brand quality, with the flaw shown up close." />;
 }

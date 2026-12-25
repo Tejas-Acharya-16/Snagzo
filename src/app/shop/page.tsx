@@ -13,5 +13,5 @@ export const metadata: Metadata = {
 };
 
 export default function Shop() {
-  return <Collection title="All pieces" lede="Original brand quality. Every piece is one of a kind: when it is gone, it is gone." />;
+  return <Collection title="All pieces" lede="Original brand quality. Most pieces are one of a kind: when it is gone, it is gone." />;
 }

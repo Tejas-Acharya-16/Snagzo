@@ -73,7 +73,7 @@ export function faqAnswer(intent: Intent): Answer {
       return { reply: "Enter your order number and the phone number you used. I will show you where your order stands.", handoff: false, action: "track" };
     case "cancel":
       return {
-        reply: `I cannot cancel an order from this chat. Write to us with your order number as soon as you can. ${contactLine()} Pieces are one of a kind, so the sooner the better.`,
+        reply: `I cannot cancel an order from this chat. Write to us with your order number as soon as you can. ${contactLine()} Most pieces are one of a kind, so the sooner the better.`,
         handoff: true,
       };
     case "returns":
@@ -121,8 +121,8 @@ export function faqAnswer(intent: Intent): Answer {
     case "reserve":
       return {
         reply: s.orderingOpen
-          ? `Each piece is one of a kind. Adding it to your bag does not hold it. When you start paying, the pieces are held for you for ${PIECE_HOLD_MINUTES} minutes. Once someone has paid, a piece shows as sold out and is gone for good.`
-          : "The shop is not open for orders yet. Each piece is one of a kind, so when we open, pieces go to whoever pays first. Join the drop alert to hear first.",
+          ? `Most pieces are one of a kind. Adding one to your bag does not hold it. When you start paying, the pieces are held for you for ${PIECE_HOLD_MINUTES} minutes. Once someone has paid, a piece shows as sold out and is gone for good.`
+          : "The shop is not open for orders yet. Most pieces are one of a kind, so when we open, pieces go to whoever pays first. Join the drop alert to hear first.",
         handoff: false,
       };
     case "contact":

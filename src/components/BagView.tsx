@@ -32,7 +32,7 @@ export function BagView() {
     return (
       <div className="empty">
         <h2>Your bag is empty.</h2>
-        <p>Every piece is one of a kind, so add it before someone else does.</p>
+        <p>Most pieces are one of a kind, so add it before someone else does.</p>
         <div className="actions"><Link className="btn" href="/men">Shop men</Link><Link className="btn btn-ghost" href="/women">Shop women</Link></div>
       </div>
     );

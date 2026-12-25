@@ -45,7 +45,7 @@ function offerText(): string {
 export function buildFacts(): string {
   const s = site;
   const facts = [
-    `Shop: ${s.name} (${s.url}). ${s.tagline} Branded clothes, one flaw per piece, shown in the photos. Each piece is one of a kind.`,
+    `Shop: ${s.name} (${s.url}). ${s.tagline} Branded clothes, one flaw per piece, shown in the photos. Most pieces are one of a kind; a few styles come in several sizes.`,
     `Ordering is ${s.orderingOpen ? "open" : "not open yet (drop alerts only)"}.`,
     `Grades: ${GRADE_ORDER.map((g) => `${GRADES[g].label} ${rangeText(g)} (${GRADES[g].rule})`).join(" | ")}`,
     `Shipping: ${shippingSentence()} ${s.shipping.cities}. Bengaluru express ${s.shipping.express.minutes} minutes. Karnataka ${s.shipping.karnatakaDays}. India ${s.shipping.indiaDays}. Karnataka only for now: ${s.shipping.onlyKarnataka ? "yes" : "no"}.`,

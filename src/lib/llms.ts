@@ -17,7 +17,7 @@ export function llmsText(): string {
     "",
     `> ${SITE_DESCRIPTION}`,
     "",
-    `${site.name} is an online store based in Bengaluru, India. It sells factory seconds: new, unworn clothes from known brands that the factory set aside because of a small flaw. Each piece is one of a kind, and its flaw is photographed, measured and graded before it is listed.`,
+    `${site.name} is an online store based in Bengaluru, India. It sells factory seconds: new, unworn clothes from known brands that the factory set aside because of a small flaw. Most pieces are one of a kind, and each flaw is photographed, measured and graded before it is listed.`,
     "",
     "Key facts:",
     "- Original brand pieces only, with a photo of the brand label on every listing. No first copies, no second-hand or thrifted clothes.",

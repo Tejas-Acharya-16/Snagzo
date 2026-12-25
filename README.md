@@ -141,7 +141,7 @@ seller details, reviewed policies, at least 8 real pieces with samples removed, 
 
 Free plans throughout (Cloudflare Workers, Queues and cron; Supabase).
 
-1. Supabase: create a project, then run `supabase/migrations/001` to `006` in the SQL editor, in number order. Skipping 006 breaks
+1. Supabase: create a project, then run `supabase/migrations/001` to `007` in the SQL editor, in number order. Skipping 006 breaks
    payment marking once an order is packed, and the back office.
 2. Cloudflare: `npx wrangler login`, then create the queues once:
    `npx wrangler queues create snagzo-order-events` and `npx wrangler queues create snagzo-order-events-dlq`.
@@ -167,7 +167,7 @@ src/app/api/              quote, checkout, payment verify, Razorpay webhook, sto
 src/lib/support/          support chat: input guards, fixed answers, model call, order lookup
 src/config/offers.ts      buy-3 offer, coupons, referral, bank offers (drafts)
 src/config/fixes.ts       "Fix it before we ship" prices (drafts)
-supabase/migrations/      001 tables, 002 safer holds and payments, 003 reviews, 004 order events and idempotency, 005 encrypted contact details, 006 fulfilment statuses
+supabase/migrations/      001 tables, 002 safer holds and payments, 003 reviews, 004 order events and idempotency, 005 encrypted contact details, 006 fulfilment statuses, 007 listings sold many times
 supabase/tests/           database tests and a many-connections race test: `supabase/tests/run.sh`
 wrangler.jsonc            Cloudflare Workers settings (no secrets)
 src/components/           the defect map, hero tag, cards, bag

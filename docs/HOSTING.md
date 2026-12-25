@@ -28,7 +28,7 @@ when snagzo.in is bought; then change `site.url` back to it.
 ## 2. Database (Supabase)
 
 1. Create a project named `snagzo` in **Mumbai (ap-south-1)**. Keep the database password in a password manager.
-2. Apply `supabase/migrations/001` to `006` in number order (SQL editor, or the Supabase connector with the owner's
+2. Apply `supabase/migrations/001` to `007` in number order (SQL editor, or the Supabase connector with the owner's
    yes). Check: `select verify_order_chain('x')` runs, and the table list shows `orders`, `order_events`, `reviews`.
 3. Free projects pause after a week with no activity. The storefront's every-minute job keeps it awake once it is live.
 

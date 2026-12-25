@@ -15,7 +15,7 @@ export default function OfflinePage() {
   return (
     <div className="wrap page narrow offline">
       <h1>You are offline</h1>
-      <p className="lede">Pieces and prices need a connection. Every piece is one of a kind, so we only show what is on the rack right now.</p>
+      <p className="lede">Pieces and prices need a connection. Most pieces are one of a kind, so we only show what is on the rack right now.</p>
       <p>Check your Wi-Fi or mobile data, then try again.</p>
       <RetryButton />
       <h2>Saved for reading offline</h2>

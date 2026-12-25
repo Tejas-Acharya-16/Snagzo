@@ -130,6 +130,30 @@ describe("orders (memory store, demo payments)", () => {
     if (!b.ok) expect(b.unavailable).toEqual(["smp-shirt-sky"]);
   });
 
+  it("a size the owner has many of sells again and again, and never shows as sold out", async () => {
+    const id = "hoalen-overshirt-blue-m";
+    expect(P(id).stock).toBe("many");
+    const a = await placeOrder(store, { ids: [id], code: "", payment: "prepaid", address: ADDR });
+    const b = await placeOrder(store, { ids: [id], code: "", payment: "cod", address: { ...ADDR, phone: "9123456789" } });
+    const c = await placeOrder(store, { ids: [id], code: "", payment: "cod", address: { ...ADDR, phone: "9123456780" } });
+    expect([a.ok, b.ok, c.ok]).toEqual([true, true, true]);
+    if (!a.ok || !b.ok || !c.ok) return;
+    expect((await confirmPayment(store, { orderId: a.orderId, demo: true })).ok).toBe(true);
+    expect((await store.getOrder(a.orderId))?.status).toBe("paid");
+    expect((await store.getOrder(c.orderId))?.status).toBe("cod_placed");
+    expect((await store.getOrder(a.orderId))?.items[0]?.stock).toBe("many");
+    expect(await store.unavailable()).not.toContain(id);
+  });
+
+  it("in a basket with a many-stock size, a single piece still sells once", async () => {
+    const ids = ["hoalen-overshirt-blue-l", "smp-shirt-sky"];
+    const a = await placeOrder(store, { ids, code: "", payment: "cod", address: ADDR });
+    const b = await placeOrder(store, { ids, code: "", payment: "cod", address: { ...ADDR, phone: "9123456789" } });
+    expect(a.ok).toBe(true);
+    expect(b.ok).toBe(false);
+    if (!b.ok) expect(b.unavailable).toEqual(["smp-shirt-sky"]);
+  });
+
   it("a hold expires after 15 minutes if nobody pays", async () => {
     let t = Date.now();
     store.now = () => t;

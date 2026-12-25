@@ -47,7 +47,7 @@ export const POLICIES: Record<string, Policy> = {
     title: "Terms of sale",
     intro: "The short version of how buying from Snagzo works.",
     sections: [
-      { h: "One of a kind", p: ["Each piece is a single item. Adding to a bag does not hold a piece. When you start paying, the pieces are held for you for 15 minutes. A piece is yours once the payment succeeds, or once a cash-on-delivery order is placed."] },
+      { h: "One of a kind", p: ["Most pieces are a single item. Adding to a bag does not hold a piece. When you start paying, single pieces are held for you for 15 minutes. A piece is yours once the payment succeeds, or once a cash-on-delivery order is placed.", "A few styles come in several sizes with more than one of each size. Their page shows a size picker, and a size stays on sale until it runs out."] },
       { h: "Sold as photographed", p: ["Pieces are sold as shown in the photos, with the flaws marked on them. Colours can look a little different on different screens."] },
       { h: "Prices", p: ["The price shown is the price of the piece. Shipping is added as shown in the bag. The price on the original tag is printed on the tag of that piece and is shown so you can see the discount."] },
       { h: "Brands", p: ["Snagzo is not connected to any brand named on this site. We use a brand name only to say whose piece it is. We sell original pieces only."] },

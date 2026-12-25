@@ -166,7 +166,7 @@ flowchart TB
 | Layering | ArchUnit: controllers never use repositories, crypto is plain Java, no package cycles | Checked on every build, not by convention |
 
 Tests: unit tests, contract tests against `contracts/vectors`, ArchUnit, and Testcontainers integration tests that
-apply the storefront's migrations 001 to 006 to a real Postgres 16 and then run the service against it, including
+apply the storefront's migrations 001 to 007 to a real Postgres 16 and then run the service against it, including
 a two-thread race on one order. CI also builds the image, starts Compose, loads the demo data and checks that the
 consumer counted it and that a demo order's chain verifies in Java.
 

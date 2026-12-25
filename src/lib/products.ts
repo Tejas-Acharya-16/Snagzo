@@ -62,6 +62,11 @@ export const ProductSchema = z.object({
   /** photo of the brand label; required for real (non-sample) pieces */
   labelPhoto: z.string().nullable(),
   status: z.enum(["available", "reserved", "sold"]),
+  /**
+   * one: a single piece, sold once (the default). many: the owner has several of this exact listing, so it can be
+   * ordered again and again until the owner sets status to "sold". The count is never shown or stored.
+   */
+  stock: z.enum(["one", "many"]).default("one"),
   addedAt: z.string(),
   note: z.string().max(300).nullable(),
   /** the same model in other sizes: listings that share a group show size buttons and one card in grids */

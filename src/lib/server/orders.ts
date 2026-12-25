@@ -8,7 +8,7 @@ import { getProduct, imageUrl, priceOf, type Product } from "@/lib/products";
 import { BAG_MAX } from "@/lib/bag";
 import { fixFor } from "@/lib/fixes";
 import { createRazorpayOrder, paymentsLive, publicKeyId, verifyPaymentSignature } from "./razorpay";
-import { newOrderId, PLACED_STATUSES, type Order, type PayResult, type Store } from "./store";
+import { newOrderId, PLACED_STATUSES, singleItems, type Order, type PayResult, type Store } from "./store";
 import { kickPublisher } from "./events";
 
 export const HOLD_MINUTES = 15;
@@ -92,7 +92,8 @@ export async function placeOrder(store: Store, body: CheckoutIn): Promise<PlaceR
   if (body.code && q.codeError) return { ok: false, status: 400, error: q.codeError };
 
   const id = newOrderId();
-  const hold = await store.holdPieces(r.items.map((p) => p.id), id, HOLD_MINUTES);
+  // A listing the owner has many of is never held or sold out by an order; only single pieces are.
+  const hold = await store.holdPieces(r.items.filter((p) => p.stock !== "many").map((p) => p.id), id, HOLD_MINUTES);
   if (!hold.ok) return { ok: false, status: 409, error: "Someone else is buying some of these pieces right now.", unavailable: hold.unavailable };
 
   const order: Order = {
@@ -102,6 +103,7 @@ export async function placeOrder(store: Store, body: CheckoutIn): Promise<PlaceR
       return {
         id: p.id, brand: p.brand, title: p.title, size: p.size, price: priceOf(p), image: imageUrl(p, p.images[0] ?? ""),
         fix: f ? { jobs: f.jobs.map((j) => j.label), price: f.price } : null,
+        ...(p.stock === "many" ? { stock: "many" as const } : {}),
       };
     }),
     quote: q, address: body.address, phone: body.address.phone, razorpayOrderId: null, paymentId: null,
@@ -113,7 +115,7 @@ export async function placeOrder(store: Store, body: CheckoutIn): Promise<PlaceR
       await store.createOrder(order);
       const placed = await store.markCodPlaced(id);
       kickPublisher();
-      if (placed === "conflict") return { ok: false, status: 409, error: "Someone else bought one of these pieces a moment ago. Nothing was charged.", unavailable: order.items.map((i) => i.id) };
+      if (placed === "conflict") return { ok: false, status: 409, error: "Someone else bought one of these pieces a moment ago. Nothing was charged.", unavailable: singleItems(order.items).map((i) => i.id) };
       await afterPurchase(store, order);
       return { ok: true, orderId: id, next: "done" };
     }

@@ -205,7 +205,7 @@ function ShopView({ products, fixed, filters, update, clear }: ViewProps) {
       {shown.length === 0 ? (
         <div className="empty">
           <h2>Nothing matches those filters.</h2>
-          <p>Every piece is one of a kind, so the rack changes often. Try a bigger budget or another size.</p>
+          <p>Most pieces are one of a kind, so the rack changes often. Try a bigger budget or another size.</p>
           {anyFilter && <button type="button" className="btn" onClick={clear}>Clear filters</button>}
         </div>
       ) : (

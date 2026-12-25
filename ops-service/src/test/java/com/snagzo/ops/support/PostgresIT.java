@@ -42,7 +42,7 @@ public abstract class PostgresIT {
   static final String PII_KEY = "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=";
   static final String HASH_KEY = "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk=";
   static final List<String> STOREFRONT_MIGRATIONS = List.of(
-      "001_init.sql", "002_harden_holds.sql", "003_reviews.sql", "004_events.sql", "005_pii.sql", "006_fulfilment.sql");
+      "001_init.sql", "002_harden_holds.sql", "003_reviews.sql", "004_events.sql", "005_pii.sql", "006_fulfilment.sql", "007_many_stock.sql");
 
   static final PostgreSQLContainer<?> PG = new PostgreSQLContainer<>("postgres:16-alpine");
 
