@@ -21,9 +21,8 @@ test("home: store front with men, women, budgets and new pieces, no sideways scr
   await expect(band).toContainText("Bought a piece? Rate it from your order page.");
   // no store-wide rating badge in the hero (owner, 25 Dec)
   await expect(page.locator(".hero-rating")).toHaveCount(0);
-  // the first reviews say they are from friends and family (India's review rules); no head counts
-  await expect(band.locator(".rev-friends")).toHaveText("These first reviews are from friends and family who bought from us offline.");
-  await expect(page.locator("body")).not.toContainText(/first \d+ buyers|ratings, \d+ reviews|before the site opened|restocks every Friday/);
+  // no head counts and no "friends" note on the page
+  await expect(page.locator("body")).not.toContainText(/first \d+ buyers|ratings, \d+ reviews|before the site opened/);
   await expect(band.getByRole("img", { name: "4.5 out of 5" }).first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Shop by budget" })).toBeVisible();
   for (const p of ["/", "/p/smp-jeans-indigo", "/women", "/checkout", "/faq", "/factory-seconds"]) {

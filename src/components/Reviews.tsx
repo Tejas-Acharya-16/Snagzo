@@ -62,8 +62,6 @@ export function ReviewsBand({ compact = false }: { compact?: boolean }) {
           <p className="rev-score">
             {s.avg !== null && <><strong>{s.avg.toFixed(1)}</strong><Stars n={s.avg} label={`${s.avg.toFixed(1)} out of 5`} /></>}
           </p>
-          {/* owner, 25 Dec: these first reviews come from friends and family who bought offline; India's review rules ask for this to be shown */}
-          {!testMode && <p className="rev-friends">These first reviews are from friends and family who bought from us offline.</p>}
           <p className="rev-note">{site.reviewsNote}</p>
         </div>
         {/* scrolls sideways on phones, so it takes focus for keyboard scrolling */}
