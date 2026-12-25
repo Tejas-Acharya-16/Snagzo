@@ -165,3 +165,23 @@ test("the home page shows how far the bag is from the New Year code, counted lik
   await page.goto("/");
   await expect(bar).toContainText("Unlocked: use NEWYEAR27 for 10% extra off");
 });
+
+test("a code that does not fit the cart never blocks paying; the fix can be removed at checkout", async ({ page }) => {
+  await page.goto("/p/hoalen-overshirt-blue-xl");
+  await page.locator(".fix-opt").getByRole("checkbox").check();
+  await page.locator(".buy").getByRole("button", { name: "Add to bag" }).click();
+  await page.goto("/checkout");
+  await fillAddress(page, "9000000077");
+  await page.getByRole("button", { name: /Remove the fix for Hoalen/ }).click();
+  await expect(page.getByRole("button", { name: /^Pay ₹799$/ })).toBeVisible();
+  // SNAG5 needs ₹1,499: the message shows, and clearing the box clears it
+  await page.getByRole("button", { name: /^SNAG5/ }).click();
+  await expect(page.locator(".field-err")).toContainText("SNAG5 needs a cart of");
+  await page.getByLabel("Coupon or referral code").fill("");
+  await expect(page.locator(".field-err")).toHaveCount(0);
+  // a code left in place is dropped at pay time instead of stopping the order
+  await page.getByRole("button", { name: /^SNAG5/ }).click();
+  await page.getByRole("button", { name: /^Pay ₹799$/ }).click();
+  await page.getByRole("button", { name: /\(test\)/ }).click();
+  await expect(page).toHaveURL(/\/order\?id=SZ/);
+});

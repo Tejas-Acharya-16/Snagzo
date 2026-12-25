@@ -166,7 +166,10 @@ export function CheckoutView() {
     }
     setBusy(true);
     try { localStorage.setItem(ADDR_KEY, JSON.stringify({ ...addr })); } catch { /* fine */ }
-    const checkoutBody = { ids: items.map((p) => p.id), code, payment, fixes: bag.fixes, address: addr };
+    // a code that does not apply to this cart is dropped, so it can never block paying
+    const usableCode = code && !q.codeError && !quoteCart(items, { code, payment, fixes: bag.fixes }).codeError ? code : "";
+    if (code && !usableCode) { setCode(""); setCodeInput(""); }
+    const checkoutBody = { ids: items.map((p) => p.id), code: usableCode, payment, fixes: bag.fixes, address: addr };
     const { ok, data } = await post<{
       orderId?: string; next?: "razorpay" | "demo" | "done"; razorpay?: { keyId: string; orderId: string; amount: number };
       error?: string; issues?: { field: string; message: string }[]; unavailable?: string[];
@@ -176,6 +179,10 @@ export function CheckoutView() {
       setBusy(false);
       if (data.issues) setIssues(Object.fromEntries(data.issues.map((i) => [i.field.replace(/^address\./, ""), i.message])));
       if (data.unavailable?.length) data.unavailable.forEach((id) => bag.remove(id));
+      if (usableCode && data.error && /\b(needs a cart|first order only|not valid)\b/.test(data.error)) {
+        setCode(""); setCodeInput("");
+        return showError(`${data.error} We removed the code, so your total has no discount. Press Pay again to continue.`);
+      }
       return showError(data.error ?? "Could not place the order. Please try again.");
     }
 
@@ -254,11 +261,11 @@ export function CheckoutView() {
           <div className="code-row">
             <label className="field">
               <span>Coupon or referral code</span>
-              <input value={codeInput} onChange={(e) => setCodeInput(e.target.value.toUpperCase())} maxLength={24} autoCapitalize="characters" />
+              <input value={codeInput} onChange={(e) => { const v = e.target.value.toUpperCase(); setCodeInput(v); if (!v.trim()) { setCode(""); setError(null); } }} maxLength={24} autoCapitalize="characters" />
             </label>
             <button type="button" className="btn btn-ghost" onClick={() => setCode(codeInput.trim())}>Apply</button>
           </div>
-          {code && q.codeError && <p className="field-err" role="status">{q.codeError}</p>}
+          {code && q.codeError && <p className="field-err" role="status">{q.codeError} <button type="button" className="link-btn" onClick={() => { setCode(""); setCodeInput(""); setError(null); }}>Remove code</button></p>}
           {code && q.code && <p className="ok-msg" role="status">{q.codeLabel} applied. <button type="button" className="link-btn" onClick={() => { setCode(""); setCodeInput(""); }}>Remove</button></p>}
           <ul className="coupon-list">
             {couponHelp.map((c) => (
@@ -308,7 +315,7 @@ export function CheckoutView() {
             <li key={p.id}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={imageUrl(p, p.images[0] ?? "")} alt="" width={56} height={Math.round(56 * p.aspect)} />
-              <span>{p.brand} {p.title}<small>Size {p.size}{bag.wantsFix(p.id) && fixFor(p) ? `. Fix +${inr(fixFor(p)!.price)}` : ""}</small></span>
+              <span>{p.brand} {p.title}<small>Size {p.size}{bag.wantsFix(p.id) && fixFor(p) ? <>. Fix +{inr(fixFor(p)!.price)} <button type="button" className="link-btn" onClick={() => bag.setFix(p.id, false)} aria-label={`Remove the fix for ${p.brand} ${p.title}`}>Remove fix</button></> : ""}</small></span>
               <strong>{inr(priceOf(p))}</strong>
             </li>
           ))}
