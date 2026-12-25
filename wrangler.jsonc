@@ -13,6 +13,8 @@
   "observability": { "enabled": true },
   // Shown by /api/health; the deploy workflow stamps the commit here.
   "vars": { "SNAGZO_VERSION": "dev" },
+  // Keep variables added in the Cloudflare dashboard on every deploy (wrangler removes them otherwise).
+  "keep_vars": true,
   // Every minute: publish new order events to the queue and tidy expired holds (src/lib/events/jobs.ts).
   // Free plan: up to 5 cron triggers per account.
   "triggers": { "crons": ["* * * * *"] },
