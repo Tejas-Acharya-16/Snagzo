@@ -1,6 +1,7 @@
 import { z } from "zod";
 import raw from "@/data/products.json";
 import { GRADES, GRADE_ORDER, offInRange, offShown, priceFor, type Grade } from "./pricing";
+import { site, testMode } from "@/config/site";
 
 const Defect = z.object({
   /** position on the image, 0 to 100 (percent from the left / top) */
@@ -71,7 +72,17 @@ export const ProductSchema = z.object({
 export type Product = z.infer<typeof ProductSchema>;
 export type Defect = z.infer<typeof Defect>;
 
-const parsed = z.array(ProductSchema).parse(raw);
+/** Samples show as sold out once real pieces are on sale (site.samplesSoldOut), except in test mode. */
+export function withSampleStock(list: Product[], soldOut: boolean): Product[] {
+  return soldOut ? list.map((p) => (p.sample && p.status !== "sold" ? { ...p, status: "sold" as const } : p)) : list;
+}
+
+/**
+ * The unit tests and the browser tests of the shop pages buy and browse sample pieces, so their builds set
+ * NEXT_PUBLIC_SNAGZO_KEEP_SAMPLE_STOCK=1 (vitest.config.ts, npm run build:e2e). The real build never does.
+ */
+const keepSampleStock = testMode || process.env.NEXT_PUBLIC_SNAGZO_KEEP_SAMPLE_STOCK === "1";
+const parsed = withSampleStock(z.array(ProductSchema).parse(raw), site.samplesSoldOut && !keepSampleStock);
 
 export function imageUrl(p: Product, file: string): string {
   return p.sample ? `/sample/${file}` : `/products/${p.id}/${file}`;

@@ -9,6 +9,7 @@ need(site.whatsapp, "site.whatsapp: WhatsApp number for questions and drop alert
 need(site.legalName, "site.legalName: seller's legal name (required on the site for e-commerce)");
 need(site.address, "site.address: principal address");
 need(site.grievanceOfficer, "site.grievanceOfficer: name, role, phone, email (must be shown; complaints acknowledged in 48 hours)");
+need(site.grievanceOfficer?.phone, "site.grievanceOfficer.phone: a phone or WhatsApp number for complaints");
 need(site.policiesReviewed, "site.policiesReviewed: set true after you read, fix and (ideally) get the policy pages reviewed");
 need(site.email, "site.email: public email");
 need(site.instagram, "site.instagram: handle");

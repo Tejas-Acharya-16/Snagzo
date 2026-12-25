@@ -1,5 +1,68 @@
 [
   {
+    "id": "hoalen-overshirt-blue-m",
+    "brand": "Hoalen",
+    "title": "Plaid flannel overshirt, dusty blue",
+    "category": "shirt",
+    "fit": "men",
+    "size": "M",
+    "mrp": 3999,
+    "grade": "small",
+    "off": 75,
+    "measurements": {
+      "chest": 56,
+      "length": 74,
+      "shoulder": 46,
+      "sleeve": 63
+    },
+    "material": "100% cotton flannel",
+    "origin": "India",
+    "sample": false,
+    "defects": [
+      {
+        "x": 44,
+        "y": 32,
+        "r": 8,
+        "at": {
+          "x": 44,
+          "y": 62
+        },
+        "image": 3,
+        "note": "Inside: a small mended spot with a few loose threads on an inner seam, about 2 cm. Not seen when worn.",
+        "side": "inside",
+        "fix": "thread"
+      },
+      {
+        "x": 59,
+        "y": 58,
+        "r": 7,
+        "at": {
+          "x": 45,
+          "y": 66
+        },
+        "image": 3,
+        "note": "Inside: a short re-stitched line on the same seam, about 3 cm. Holds firm. Not seen when worn.",
+        "side": "inside",
+        "fix": null
+      }
+    ],
+    "images": [
+      "1-model.webp",
+      "2-front.webp",
+      "3-model.webp",
+      "4-flaw.webp",
+      "5-flaw-open.webp",
+      "6-label.webp",
+      "7-care-label.webp"
+    ],
+    "spin": null,
+    "aspect": 1.25,
+    "labelPhoto": "6-label.webp",
+    "status": "available",
+    "addedAt": "2026-12-25T11:30:00.000Z",
+    "note": "Photos 1 and 3 show the fit on a model made with AI. Every other photo is this exact piece, with its inner flaw. Spare buttons come on the care label."
+  },
+  {
     "id": "smp-bomber-black",
     "brand": "Zara",
     "title": "Oversized bomber jacket, black",

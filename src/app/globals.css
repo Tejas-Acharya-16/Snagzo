@@ -227,6 +227,7 @@ s { color: var(--graphite); }
 .pdp-brand a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
 .orig-chip { background: var(--lime); border: 2px solid var(--ink); border-radius: 999px; padding: 1px 10px; font-weight: 700; font-size: 0.8rem; }
 .pdp-info h1 { font-family: var(--body); font-stretch: 100%; font-weight: 600; font-size: clamp(1.4rem, 4.5vw, 1.9rem); line-height: 1.2; margin: 2px 0 10px; letter-spacing: 0; }
+.piece-note { color: var(--graphite); font-size: 0.9rem; margin: 4px 0 0; }
 .sample-note { background: var(--lime); border: 2px dashed var(--ink); border-radius: 10px; padding: 8px 12px; font-weight: 600; font-size: 0.92rem; }
 .price-block { margin: 8px 0 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
 .price-block p { margin: 0 0 2px; }

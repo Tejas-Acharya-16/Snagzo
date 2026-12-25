@@ -213,7 +213,7 @@ test("shop: category, budget and filters respond at once and ignore junk in the 
   const count = page.getByRole("status");
   const before = await count.textContent();
   await page.getByRole("group", { name: "Category" }).getByRole("button", { name: "Shirts", exact: true }).click();
-  await expect(count).toHaveText("2 pieces");
+  await expect(count).toHaveText("3 pieces");
   await expect(page).toHaveURL(/cat=shirt/);
   await page.getByLabel("Budget").selectOption("499");
   await expect(count).toHaveText("1 piece");
@@ -228,7 +228,7 @@ test("shop: category, budget and filters respond at once and ignore junk in the 
 test("cards show the clean first photo, the price and the discount, not the flaw text", async ({ page }) => {
   await page.goto("/men");
   const card = page.locator(".card").first();
-  await expect(card.locator("img").first()).toHaveAttribute("src", /^\/sample\/photos\/[a-z-]+-1\.webp$/);
+  await expect(card.locator("img").first()).toHaveAttribute("src", /^\/(sample\/photos\/[a-z-]+-1|products\/[a-z0-9-]+\/1-[a-z]+)\.webp$/);
   expect(await card.locator("img").count()).toBe(1); // no hover swap to the flaw close-up
   await expect(card.locator(".off")).toHaveText(/\d+% off/);
   await expect(card).not.toContainText("about");
@@ -286,7 +286,7 @@ test("inside flaws: own filter and a home page strip", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Flaws nobody sees when you wear it" })).toBeVisible();
   await page.goto("/shop?side=inside");
-  await expect(page.getByRole("status")).toHaveText("2 pieces, 1 sold out");
+  await expect(page.getByRole("status")).toHaveText("3 pieces, 1 sold out");
   await expect(page.getByLabel("Only flaws on the inside")).toBeChecked();
 });
 
@@ -385,4 +385,12 @@ test("answer pages: FAQ and the factory-seconds guide are one click from every p
   const res = await page.request.get("/llms.txt");
   expect(res.ok()).toBe(true);
   expect(await res.text()).toContain("# Snagzo");
+});
+
+test("a real piece shows its brand label, says which photos are AI, and its flaw is on the inside", async ({ page }) => {
+  await page.goto("/p/hoalen-overshirt-blue-m");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Plaid flannel overshirt");
+  await expect(page.locator(".sample-note")).toHaveCount(0);
+  await expect(page.locator(".label-photo")).toHaveAttribute("src", "/products/hoalen-overshirt-blue-m/6-label.webp");
+  await expect(page.locator("body")).toContainText("Photos 1 and 3 show the fit on a model made with AI.");
 });

@@ -27,17 +27,23 @@ export const site = {
   orderingOpen: testMode || previewMode,
   /** true while the catalogue still holds sample pieces. */
   showSamples: true,
+  /**
+   * true: sample pieces stay on the site as examples but show as sold out, so only real pieces can be bought.
+   * Test mode ignores this, because the browser tests order sample pieces.
+   */
+  samplesSoldOut: true as boolean,
 
   /** WhatsApp number in international format without +, e.g. "919812345678". */
   whatsapp: (testMode ? "919999999999" : null) as string | null,
   instagram: null as string | null, // handle without @
-  email: null as string | null, // a public inbox such as hello@snagzo.in
+  email: "tp5063144@gmail.com" as string | null, // owner's inbox, sent 25 Dec. Switch to an @snagzo address once a domain is bought.
 
   /** Required before real sales (Consumer Protection (E-Commerce) Rules, 2020). */
-  legalName: null as string | null,
-  address: null as string | null,
+  legalName: "Tejas" as string | null, // DRAFT: as the owner sent it; use the full legal name if it differs
+  address: "Bengaluru, Karnataka" as string | null, // DRAFT: owner sent "Bangalore" on 25 Dec. The rules expect the full address; he sent it on 24 Dec (PR #23).
   gstin: null as string | null,
-  grievanceOfficer: null as { name: string; role: string; phone: string; email: string } | null,
+  /** phone: null until the owner sends a WhatsApp or phone number; the site then shows email only. */
+  grievanceOfficer: { name: "Tejas", role: "Founder", phone: null, email: "tp5063144@gmail.com" } as { name: string; role: string; phone: string | null; email: string } | null,
 
   /** Business rules the owner decides. Shown on the shipping and bag pages. */
   shipping: {

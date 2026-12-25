@@ -85,7 +85,7 @@ export function Footer() {
         {(site.legalName || site.address) && (
           <p>{site.legalName}{site.legalName && site.address ? ", " : ""}{site.address}{site.gstin ? `. GSTIN ${site.gstin}` : ""}</p>
         )}
-        {g && <p>Grievance officer: {g.name}, {g.role}. {g.phone}. {g.email}</p>}
+        {g && <p>Grievance officer: {g.name}, {g.role}. {g.phone ? `${g.phone}. ` : ""}{g.email}</p>}
         <p>Snagzo is not affiliated with any brand named here. Brand names only say what a piece is.</p>
       </div>
     </footer>

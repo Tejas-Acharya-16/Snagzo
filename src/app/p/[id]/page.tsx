@@ -76,6 +76,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           </p>
           <h1>{p.title}</h1>
           {p.sample && <p className="sample-note">Sample listing. Not for sale.</p>}
+          {!p.sample && p.note && <p className="piece-note">{p.note}</p>}
 
           <div className="price-block">
             <p className="price-row">
@@ -137,7 +138,6 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
               ) : (
                 <p className="muted">Real pieces show the brand label. Samples do not.</p>
               )}
-              {p.note && !p.sample && <p>{p.note}</p>}
             </details>
             <details>
               <summary><h2>Delivery and returns</h2></summary>

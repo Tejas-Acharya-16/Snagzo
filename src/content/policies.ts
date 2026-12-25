@@ -67,7 +67,7 @@ export const POLICIES: Record<string, Policy> = {
       {
         h: "Grievance officer",
         p: s.grievanceOfficer
-          ? [`${s.grievanceOfficer.name}, ${s.grievanceOfficer.role}.`, `Phone: ${s.grievanceOfficer.phone}. Email: ${s.grievanceOfficer.email}.`]
+          ? [`${s.grievanceOfficer.name}, ${s.grievanceOfficer.role}.`, `${s.grievanceOfficer.phone ? `Phone: ${s.grievanceOfficer.phone}. ` : ""}Email: ${s.grievanceOfficer.email}.`]
           : ["The grievance officer's name and contact details are added here before the first sale."],
       },
       { h: "How fast", p: ["We acknowledge every complaint within 48 hours and aim to resolve it within one month."] },
