@@ -208,3 +208,28 @@ describe("checkout idempotency", () => {
     expect(b.headers.get("idempotent-replayed")).toBe("true");
   });
 });
+
+describe("fetch is called the way Workers allow", () => {
+  // Cloudflare Workers throw "Illegal invocation" when fetch runs with `this` set to another object.
+  // That is what broke the live cron on 25 Dec 2026: SupabaseEvents called this.fetchImpl(...).
+  const strictFetch = (body: unknown) =>
+    function (this: unknown) {
+      if (this !== undefined && this !== globalThis) throw new TypeError("Illegal invocation");
+      return Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
+    } as unknown as typeof fetch;
+
+  it("runs the cron housekeeping against Supabase without a this-bound fetch", async () => {
+    const { eventSource } = await import("@/lib/events/jobs");
+    const src = eventSource({ SUPABASE_URL: "https://x.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "sb_secret_test" }, strictFetch({ released: 0 }));
+    expect(src).not.toBeNull();
+    await expect(runCron({}, src)).resolves.toMatchObject({ published: 0, housekeeping: { released: 0 } });
+  });
+
+  it("admin data and catalogue calls work with a this-bound fetch too", async () => {
+    const { SupabaseAdminData } = await import("@/lib/server/admin/data");
+    const { GitHubCatalogue } = await import("@/lib/server/admin/catalogue");
+    await expect(new SupabaseAdminData("https://x.supabase.co", "k", strictFetch([])).stockCounts()).resolves.toBeDefined();
+    const gh = new GitHubCatalogue("t", "o/r", "main", strictFetch({ object: { sha: "a" }, content: Buffer.from("[]").toString("base64"), encoding: "base64" }));
+    await expect(gh.read()).resolves.toEqual({ products: [], version: "a" });
+  });
+});

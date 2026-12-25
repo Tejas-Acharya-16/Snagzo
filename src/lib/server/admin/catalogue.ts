@@ -40,7 +40,8 @@ export class GitHubCatalogue implements CatalogueRepo {
   ) {}
 
   private async gh<T>(path: string, init: RequestInit = {}): Promise<{ status: number; body: T }> {
-    const res = await this.fetchFn(`https://api.github.com/repos/${this.repo}/${path}`, {
+    const fetchFn = this.fetchFn; // plain call: Workers refuse fetch with another `this` (Illegal invocation)
+    const res = await fetchFn(`https://api.github.com/repos/${this.repo}/${path}`, {
       ...init,
       headers: {
         Accept: "application/vnd.github+json",

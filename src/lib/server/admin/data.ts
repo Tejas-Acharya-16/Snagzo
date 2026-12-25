@@ -45,7 +45,8 @@ export class SupabaseAdminData implements AdminData {
   constructor(private url: string, private key: string, private fetchFn: typeof fetch = fetch) {}
 
   private async call<T>(path: string, init: RequestInit & { prefer?: string } = {}): Promise<T> {
-    const res = await this.fetchFn(`${this.url.replace(/\/+$/, "")}/rest/v1/${path}`, {
+    const fetchFn = this.fetchFn; // plain call: Workers refuse fetch with another `this` (Illegal invocation)
+    const res = await fetchFn(`${this.url.replace(/\/+$/, "")}/rest/v1/${path}`, {
       ...init,
       headers: {
         ...supabaseKeyHeaders(this.key),

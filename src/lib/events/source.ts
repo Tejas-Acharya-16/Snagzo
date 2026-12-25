@@ -17,7 +17,10 @@ export class SupabaseEvents implements EventSource {
   constructor(private url: string, private key: string, private fetchImpl: typeof fetch = fetch) {}
 
   private async rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
-    const res = await this.fetchImpl(`${this.url}/rest/v1/rpc/${fn}`, {
+    // Call fetch as a plain function: Workers throw "Illegal invocation" when fetch runs with `this` set to
+    // another object, which broke the every-minute cron (holds never expired, order events never sent).
+    const fetchFn = this.fetchImpl;
+    const res = await fetchFn(`${this.url}/rest/v1/rpc/${fn}`, {
       method: "POST",
       headers: { ...supabaseKeyHeaders(this.key), "Content-Type": "application/json" },
       body: JSON.stringify(args),
