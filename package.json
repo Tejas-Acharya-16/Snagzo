@@ -19,7 +19,7 @@
     "check": "npm run typecheck && npm test && npm run validate && npm run build:e2e && npm run build:test && npm run e2e",
     "photos": "node scripts/add-photos.mjs",
     "demo": "NEXT_PUBLIC_SNAGZO_TEST=1 next dev",
-    "cf:build": "node scripts/predeploy.mjs && opennextjs-cloudflare build",
+    "cf:build": "node scripts/predeploy.mjs && NEXT_PUBLIC_SNAGZO_ORDERING=1 opennextjs-cloudflare build",
     "cf:preview": "npm run cf:build && opennextjs-cloudflare preview",
     "cf:deploy": "npm run cf:build && opennextjs-cloudflare deploy",
     "looks": "node scripts/add-looks.mjs",

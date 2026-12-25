@@ -25,7 +25,8 @@ export const site = {
 
   /**
    * false: buyers can fill a bag but not pay. true: checkout takes orders. On the live store it turns on when the
-   * Cloudflare build variable NEXT_PUBLIC_SNAGZO_ORDERING is "1" (set it only after the Supabase and Razorpay secrets).
+   * NEXT_PUBLIC_SNAGZO_ORDERING is "1". `npm run cf:build` (the Cloudflare deploy build) sets it: the owner opened checkout
+   * on 25 Dec 2026 with the Supabase and Razorpay secrets in place. Remove it from cf:build to close checkout again.
    */
   orderingOpen: testMode || previewMode || process.env.NEXT_PUBLIC_SNAGZO_ORDERING === "1",
   /** true while the catalogue still holds sample pieces. */
