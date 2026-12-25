@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { REVIEWS, reviewStats, Stars, type ReviewItem } from "@/components/Reviews";
 import { sizesOf, type Product } from "@/lib/products";
 
@@ -16,13 +15,13 @@ export function starBreakdown(list: ReviewItem[]): { star: number; n: number }[]
 /**
  * Ratings and reviews, laid out like the big Indian marketplaces: the score, stars, how many rated,
  * a bar per star, then the reviews. Only buyers of this shirt count. Until there are some, it says so,
- * and the store's own rating is shown separately and named as the store's.
+ * and ratings from people who know the owner say so.
  */
 export function ProductRatings({ p }: { p: Product }) {
   if (p.sample) return null;
   const mine = ratingsFor(p);
   const s = reviewStats(mine);
-  const store = reviewStats();
+  const ff = mine.filter((r) => r.friendsFamily).length;
   const bars = starBreakdown(mine);
   return (
     <section className="pr" aria-labelledby="pr-h">
@@ -32,7 +31,9 @@ export function ProductRatings({ p }: { p: Product }) {
           <div className="pr-score">
             <strong>{s.avg.toFixed(1)}</strong>
             <Stars n={s.avg} label={`${s.avg.toFixed(1)} out of 5`} />
-            <span className="muted">{s.rated} {s.rated === 1 ? "rating" : "ratings"}, {s.total} {s.total === 1 ? "review" : "reviews"}</span>
+            <span className="muted">
+              {s.rated} {s.rated === 1 ? "rating" : "ratings"}{ff > 0 ? (ff === s.total ? " from early buyers (friends and family)" : `, ${ff} from early buyers (friends and family)`) : ""}
+            </span>
           </div>
           <ul className="pr-bars" aria-label="Ratings by stars">
             {bars.map((b) => (
@@ -47,18 +48,13 @@ export function ProductRatings({ p }: { p: Product }) {
       ) : (
         <p className="pr-empty">New on Snagzo. No ratings for this shirt yet. Buyers can rate it from their order page after delivery.</p>
       )}
-      {store.avg !== null && (
-        <p className="muted pr-store">
-          Snagzo store rating: <strong>{store.avg.toFixed(1)} ★</strong> from {store.total} buyers of other pieces. <Link href="/#rev-h">Read them</Link>
-        </p>
-      )}
       {mine.length > 0 && (
         <ul className="pr-list">
           {mine.slice(0, 6).map((r, i) => (
             <li key={r.id ?? i}>
               {r.rating !== undefined && <span className="pr-chip">{r.rating} ★</span>}
               <p>{r.text}</p>
-              <p className="rev-who"><strong>{r.name}</strong>{r.city && `, ${r.city}`}{r.verified && <span className="rev-verified">Verified buyer</span>}</p>
+              <p className="rev-who"><strong>{r.name}</strong>{r.city && `, ${r.city}`}{r.verified && <span className="rev-verified">Verified buyer</span>}{r.friendsFamily && <span className="rev-verified">Friend or family</span>}</p>
             </li>
           ))}
         </ul>

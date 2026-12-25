@@ -11,6 +11,8 @@ const Review = z.object({
   piece: z.string().min(1).max(80).optional(),
   /** the listing id the review is about (set by reviews:pull from the order); product pages show only these */
   pieceId: z.string().regex(/^[a-z0-9-]{3,32}$/).optional(),
+  /** set when the reviewer knows the owner (friends and family who bought early); the page then says so */
+  friendsFamily: z.literal(true).optional(),
   text: z.string().min(10).max(400),
   date: z.string(),
   /** 1 to 5 in half steps, as the buyer gave it; leave out if they gave none */

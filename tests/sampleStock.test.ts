@@ -51,3 +51,15 @@ describe("ratings on a product page", () => {
     expect(starBreakdown([r("x-1", 5), r("x-1", 4.5), r("x-1", 4)])).toEqual([{ star: 5, n: 1 }, { star: 4, n: 2 }, { star: 3, n: 0 }, { star: 2, n: 0 }, { star: 1, n: 0 }]);
   });
 });
+
+import { ProductRatings } from "@/components/ProductRatings";
+import { renderToStaticMarkup } from "react-dom/server";
+
+describe("ratings block text", () => {
+  it("shows no store-wide rating on a shirt nobody has rated", () => {
+    const html = renderToStaticMarkup(ProductRatings({ p: getProduct("hoalen-overshirt-blue-m")! })!);
+    expect(html).toContain("No ratings for this shirt yet");
+    expect(html).not.toContain("store rating");
+  });
+});
+
