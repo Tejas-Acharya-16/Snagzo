@@ -23,8 +23,11 @@ export const site = {
   /** DRAFT. Shown under the reviews: who the first buyers were. Honest about it, because they were friends and family. */
   reviewsNote: "Bought a piece? Rate it from your order page.", // DRAFT
 
-  /** false: the site is a preview (drop alerts only). true: pieces can be reserved. */
-  orderingOpen: testMode || previewMode,
+  /**
+   * false: buyers can fill a bag but not pay. true: checkout takes orders. On the live store it turns on when the
+   * Cloudflare build variable NEXT_PUBLIC_SNAGZO_ORDERING is "1" (set it only after the Supabase and Razorpay secrets).
+   */
+  orderingOpen: testMode || previewMode || process.env.NEXT_PUBLIC_SNAGZO_ORDERING === "1",
   /** true while the catalogue still holds sample pieces. */
   showSamples: true,
   /**

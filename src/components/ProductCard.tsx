@@ -30,9 +30,13 @@ export function ProductCard({ p, first = false }: { p: Product; first?: boolean 
           {/* the brand is highlighted in the text, never painted on the photo (owner, 19 Dec) */}
           <p className="card-brand"><mark>{p.brand}</mark></p>
           <h3>{p.title}</h3>
-          <p className="card-price">
-            <span className="now">{inr(priceOf(p))}</span>{p.mrp !== null && <> <s>{inr(p.mrp)}</s> <span className="off">{offOf(p)}% off</span></>}
-          </p>
+          {isShownSample(p) ? (
+            <p className="card-price muted">Not for sale</p>
+          ) : (
+            <p className="card-price">
+              <span className="now">{inr(priceOf(p))}</span>{p.mrp !== null && <> <s>{inr(p.mrp)}</s> <span className="off">{offOf(p)}% off</span></>}
+            </p>
+          )}
           <p className="card-meta">{sizeText}, {gradeLabel(p).toLowerCase()}{p.defects.every((d) => d.side === "inside") ? " inside" : ""}{p.sample && <span className="card-sample">Sample</span>}</p>
         </div>
       </Link>

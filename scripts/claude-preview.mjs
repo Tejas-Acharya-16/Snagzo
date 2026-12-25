@@ -20,7 +20,7 @@ for (const n of readdirSync(join(OUT, "sample"))) if (n.endsWith(".svg") && !kee
 
 // runs first on every page: the base path, and page data (.txt) fetched later gets the same base
 const HEAD = `<script>self.__B=(location.pathname.match(/^\\/_f\\/[^/]+/)||[""])[0];(function(f){self.fetch=function(i,o){return f.call(this,i,o).then(function(r){try{var u=new URL(r.url||(typeof i=="string"?i:i.url),location.href);if(u.origin!==location.origin||!/\\.txt$/.test(u.pathname))return r;return r.text().then(function(t){var n=new Response(t.split("${P}").join(self.__B),{status:r.status,statusText:r.statusText,headers:r.headers});Object.defineProperty(n,"url",{value:r.url});return n})}catch(e){return r}})}})(self.fetch);</script>`;
-const SEARCH = `<meta name="claude:search" content="A preview of the Snagzo online store: branded clothes for men and women at 70 to 90 percent off, each with one small flaw shown up close. Browse pieces, check delivery by pincode, add to bag and try the checkout; payments are off. Dark ink and lime green shop design, like a fashion e-commerce site."/>`;
+const SEARCH = `<meta name="claude:search" content="A preview of the Snagzo online store: branded clothes for men and women at factory-second prices, each with one small flaw shown up close. Browse pieces, check delivery by pincode, save pieces and add them to the bag; payments are not on yet. Dark ink and lime green shop design, like a fashion e-commerce site."/>`;
 
 const assetRoots = /(?<=["'`(])\/(sample|look|fonts|products)\//g;
 let left = 0;
