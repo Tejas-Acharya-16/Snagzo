@@ -106,7 +106,7 @@ test("refer and earn is high on the home page: both people get ₹150", async ({
   await page.goto("/");
   const band = page.getByRole("region", { name: /Refer a friend\. You both get ₹150\./ });
   await expect(band).toBeVisible();
-  await expect(band).toContainText("first order over ₹799");
+  await expect(band).toContainText("first order of ₹799 or more");
   await band.getByRole("link", { name: "How refer and earn works" }).click();
   await expect(page).toHaveURL(/\/refer$/);
 });

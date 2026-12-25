@@ -190,7 +190,7 @@ function ShopView({ products, fixed, filters, update, clear }: ViewProps) {
           <span>Budget</span>
           <select value={max ?? ""} onChange={(e) => { const v = pick(e.target.value, BUDGET_TEXT); update({ max: v ? Number(v) : null }); }}>
             <option value="">Any price</option>
-            {BUDGETS.map((b) => <option key={b} value={b}>Under ₹{b}</option>)}
+            {BUDGETS.map((b) => <option key={b} value={b}>Up to ₹{b}</option>)}
           </select>
         </label>
         <label className="check">

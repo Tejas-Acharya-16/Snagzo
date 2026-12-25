@@ -233,7 +233,7 @@ export default function Home() {
             </div>
             <div className="refer-band-copy">
               <h2 id="refer-h">Refer a friend. You both get ₹{offers.referral.referrerReward}.</h2>
-              <p>Your friend gets ₹{offers.referral.friendDiscount} off their first order over ₹{offers.referral.friendMinSubtotal}. You get ₹{offers.referral.referrerReward} off your next order once theirs is delivered.</p>
+              <p>Your friend gets ₹{offers.referral.friendDiscount} off their first order of ₹{offers.referral.friendMinSubtotal} or more. You get ₹{offers.referral.referrerReward} off your next order once theirs is delivered.</p>
               <Link href="/refer" className="btn">How refer and earn works</Link>
             </div>
           </div>
@@ -339,7 +339,7 @@ export default function Home() {
           <h2 id="budget-h">Shop by budget</h2>
           <ul className="budgets">
             {budgets.map(({ b, n }) => (
-              <li key={b}><Link href={`/shop?max=${b}`}><span>Under</span> <strong>₹{b}</strong> <small>{n} {n === 1 ? "piece" : "pieces"}</small></Link></li>
+              <li key={b}><Link href={`/shop?max=${b}`}><span>Up to</span> <strong>₹{b}</strong> <small>{n} {n === 1 ? "piece" : "pieces"}</small></Link></li>
             ))}
           </ul>
         </section>
