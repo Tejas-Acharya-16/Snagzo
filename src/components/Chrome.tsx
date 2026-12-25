@@ -6,6 +6,7 @@ import { site } from "@/config/site";
 import { offers, liveCoupons } from "@/config/offers";
 import { dropAlertLink } from "@/lib/whatsapp";
 import { EXPRESS_LINE } from "@/lib/delivery";
+import { allProducts } from "@/lib/products";
 
 export function TopBar() {
   if (!site.orderingOpen) {
@@ -13,7 +14,9 @@ export function TopBar() {
     return (
       <div className="topbar" role="note">
         <p>
-          Preview: the pieces you see are samples. The first real drop is coming.
+          {allProducts().some((p) => !p.sample && p.status === "available")
+            ? "Our first real pieces are up. Ordering opens soon."
+            : "Preview: the pieces you see are samples. The first real drop is coming."}
           {alert && <> <a href={alert} rel="noopener noreferrer" target="_blank">Get the drop alert</a></>}
         </p>
       </div>
