@@ -28,7 +28,7 @@ function pieceLines(): string {
   return list
     .map((p) => {
       const flaws = p.defects.map((d) => `${d.note} (${d.side})`).join("; ");
-      const kind = p.sample ? "SAMPLE listing, not a real piece" : "real piece";
+      const kind = p.sample || p.status === "sold" ? "sold out, cannot be ordered" : p.status === "reserved" ? "on hold" : p.stock === "many" ? "in stock" : "in stock, only one";
       return `- ${p.id}: ${p.brand} ${p.title}, ${kind}, size ${p.size}, ${GRADES[p.grade].label}, ${p.mrp === null ? "no tag price shown" : `tag price ${inr(p.mrp)}`}, Snagzo price ${inr(priceOf(p))}. Flaw: ${flaws}`;
     })
     .join("\n");

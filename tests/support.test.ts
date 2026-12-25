@@ -377,3 +377,16 @@ describe("Cloudflare rate limiter", () => {
     expect(await overLimit(req("198.51.100.2"), "checkout")).toBe(false);
   });
 });
+
+describe("support: what is on sale", () => {
+  it("answers price and size questions from the live catalogue, with no sold-out pieces", () => {
+    expect(matchIntent("What is the price of the Hoalen shirt and which sizes?")).toBe("pieces");
+    expect(matchIntent("How much does the overshirt cost?")).toBe("pieces");
+    const r = faqAnswer("pieces").reply;
+    expect(r).toMatch(/Hoalen .*sizes S, M, L, XL, XXL, ₹799\./);
+    expect(r).not.toMatch(/Zara|Levi|sample/i);
+  });
+  it("never says every piece is a single item", () => {
+    expect(faqAnswer("sizing").reply).not.toMatch(/single item, so there is no other size/);
+  });
+});

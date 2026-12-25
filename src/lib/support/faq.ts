@@ -1,7 +1,8 @@
 import { site } from "@/config/site";
 import { offers, liveCoupons } from "@/config/offers";
 import { GRADES, GRADE_ORDER, inr, rangeText } from "@/lib/pricing";
-import { shippingSentence } from "@/lib/shippingText";
+import { freeDelivery, shippingSentence } from "@/lib/shippingText";
+import { allProducts, priceOf, sizesOf } from "@/lib/products";
 
 /**
  * Fixed answers for the quick-reply buttons and for when the AI model is not available.
@@ -11,7 +12,7 @@ import { shippingSentence } from "@/lib/shippingText";
 
 export type Intent =
   | "track" | "cancel" | "returns" | "shipping" | "payments" | "flaws"
-  | "sizing" | "original" | "offers" | "reserve" | "contact" | "human";
+  | "sizing" | "original" | "offers" | "reserve" | "contact" | "human" | "pieces";
 
 export type Answer = { reply: string; handoff: boolean; action?: "track" };
 
@@ -19,6 +20,7 @@ export type Answer = { reply: string; handoff: boolean; action?: "track" };
 export const PIECE_HOLD_MINUTES = 15;
 
 export const CHIPS: { intent: Intent; label: string }[] = [
+  { intent: "pieces", label: "What is on sale" },
   { intent: "track", label: "Track my order" },
   { intent: "returns", label: "Returns and refunds" },
   { intent: "shipping", label: "Shipping and delivery" },
@@ -40,10 +42,11 @@ const KEYWORDS: Record<Intent, RegExp> = {
   reserve: /\b(hold|reserve|reserved|15 minutes|one of a kind|sold out|available|availability|stock|restock|drop)\b/i,
   contact: /\b(whatsapp|email|e-mail|call|phone number|contact|address|gstin|grievance|instagram)\b/i,
   human: /\b(human|agent|a person|real person|talk to (someone|a)|support (executive|team)|complaint|escalate|manager)\b/i,
+  pieces: /\b(price|prices|cost|costs|how much|rate|on sale|what do you sell|what.{0,10}(sell|available)|shirts?|overshirts?|flannel|hoalen|new arrivals?|collection|catalogue|products?)\b/i,
 };
 
 /** Order matters: the first intent with a keyword hit wins, so specific needs come before general topics. */
-const ORDER: Intent[] = ["cancel", "human", "track", "returns", "payments", "shipping", "flaws", "sizing", "original", "offers", "reserve", "contact"];
+const ORDER: Intent[] = ["cancel", "human", "track", "returns", "payments", "shipping", "flaws", "pieces", "sizing", "original", "offers", "reserve", "contact"];
 
 export function matchIntent(text: string): Intent | null {
   for (const i of ORDER) if (KEYWORDS[i].test(text)) return i;
@@ -73,7 +76,7 @@ export function faqAnswer(intent: Intent): Answer {
       return { reply: "Enter your order number and the phone number you used. I will show you where your order stands.", handoff: false, action: "track" };
     case "cancel":
       return {
-        reply: `I cannot cancel an order from this chat. Write to us with your order number as soon as you can. ${contactLine()} Most pieces are one of a kind, so the sooner the better.`,
+        reply: `I cannot cancel an order from this chat. Write to us with your order number as soon as you can. ${contactLine()} The sooner you write, the easier it is to stop it.`,
         handoff: true,
       };
     case "returns":
@@ -103,7 +106,7 @@ export function faqAnswer(intent: Intent): Answer {
     }
     case "sizing":
       return {
-        reply: "Every piece page lists flat measurements in cm. Lay a garment you already wear flat and compare. Each piece is a single item, so there is no other size to swap to. If we send the wrong size or piece, you can return it for a refund.",
+        reply: "Every piece page has a Size guide with flat measurements in cm. Lay a garment you already wear flat and compare. Some styles come in several sizes, picked on the piece page; others are a single piece in one size. If we send the wrong size or piece, you can return it for a refund.",
         handoff: false,
       };
     case "original":
@@ -121,12 +124,28 @@ export function faqAnswer(intent: Intent): Answer {
     case "reserve":
       return {
         reply: s.orderingOpen
-          ? `Most pieces are one of a kind. Adding one to your bag does not hold it. When you start paying, the pieces are held for you for ${PIECE_HOLD_MINUTES} minutes. Once someone has paid, a piece shows as sold out and is gone for good.`
-          : "The shop is not open for orders yet. Most pieces are one of a kind, so when we open, pieces go to whoever pays first. Join the drop alert to hear first.",
+          ? `Some pieces are one of a kind, and some styles have several in each size. Adding one to your bag does not hold it. When you start paying, the pieces are held for you for ${PIECE_HOLD_MINUTES} minutes. When a piece or size is gone, it shows as sold out.`
+          : "The shop is not open for orders yet. When we open, pieces go to whoever pays first. Join the drop alert to hear first.",
         handoff: false,
       };
     case "contact":
       return { reply: `${contactLine()} ${s.legalName ? "" : "Our business details will be on the site before we start selling."}`.trim(), handoff: true };
+    case "pieces": {
+      const seen = new Set<string>();
+      const lines: string[] = [];
+      for (const p of allProducts(false)) {
+        if (p.sample || p.status !== "available" || seen.has(p.group ?? p.id)) continue;
+        seen.add(p.group ?? p.id);
+        const open = sizesOf(p).filter((x) => x.status === "available").map((x) => x.size);
+        lines.push(`${p.brand} ${p.title}: ${open.length > 1 ? `sizes ${open.join(", ")}` : `size ${p.size}`}, ${inr(priceOf(p))}.`);
+      }
+      return {
+        reply: lines.length
+          ? `On sale now: ${lines.join(" ")}${freeDelivery ? " Delivery is free." : ""} The price shown on the piece is the price you pay, flaw shown in the photos.`
+          : "Nothing is on sale right now. The next drop is coming; join the drop alert to hear first.",
+        handoff: false,
+      };
+    }
     case "human":
       return { reply: `I am an AI assistant, and I can pass you to a person. ${contactLine()} Please include your order number if you have one.`, handoff: true };
   }
