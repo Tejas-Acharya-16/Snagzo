@@ -15,8 +15,8 @@ const abs = (path: string) => `${site.url}${path}`;
 
 /** The site-wide search snippet (under 155 characters). */
 export const SITE_DESCRIPTION =
-  "Original brand factory seconds for men and women from Bengaluru, at factory-second prices. Each has one flaw, shown clearly before you buy.";
-export const SITE_TITLE = "Snagzo: branded factory seconds at honest prices";
+  "Original brand clothes for men and women from Bengaluru, for much less. Each has one flaw, shown clearly before you buy.";
+export const SITE_TITLE = "Snagzo: branded clothes with one small flaw, at honest prices";
 const OG_IMAGE = { url: "/og.png", width: 1200, height: 630, alt: "Snagzo: branded clothes with one honest flaw" };
 
 /**
@@ -146,7 +146,7 @@ export function storeJsonLd() {
         areaServed: site.shipping.onlyKarnataka
           ? [{ "@type": "City", name: "Bengaluru" }, { "@type": "State", name: "Karnataka" }]
           : [{ "@type": "City", name: "Bengaluru" }, { "@type": "Country", name: "India" }],
-        knowsAbout: ["Factory seconds", "Branded surplus clothing", "Clothing flaw grading"],
+        knowsAbout: ["Small-flaw branded clothing", "Branded surplus clothing", "Clothing flaw grading"],
         ...(site.legalName ? { legalName: site.legalName } : {}),
         ...(site.email ? { email: site.email } : {}),
         ...(sameAs.length ? { sameAs } : {}),

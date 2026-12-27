@@ -63,7 +63,7 @@ export default function Grades() {
       <h2>What we do not list</h2>
       <p>Pieces with a smell, mould or a stain we cannot identify. Underwear and innerwear. Anything we cannot show a brand label for.</p>
 
-      <p>New to this? Read <Link href="/factory-seconds" className="text-link">what a factory second is</Link>, or see <Link href="/faq" className="text-link">common questions</Link>.</p>
+      <p>New to this? Read <Link href="/small-flaw" className="text-link">why one small flaw costs less</Link>, or see <Link href="/faq" className="text-link">common questions</Link>.</p>
 
       <p><Link className="btn" href="/shop">See the rack</Link></p>
     </div>

@@ -5,8 +5,8 @@ import { site } from "@/config/site";
 
 export const metadata: Metadata = {
   ...pageMeta({
-    title: "Men's branded clothes at factory-second prices",
-    description: "Original brand baggy jeans, oversized tees, joggers and shirts for men, at factory-second prices. Every flaw shown before you buy.",
+    title: "Men's branded clothes with one small flaw",
+    description: "Original brand baggy jeans, oversized tees, joggers and shirts for men, for much less. Every flaw shown before you buy.",
     path: "/men",
     robots: site.showSamples ? { index: false, follow: true } : undefined,
   }),

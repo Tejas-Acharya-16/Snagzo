@@ -28,8 +28,8 @@ const offHigh = Math.max(...GRADE_ORDER.map((g) => GRADES[g].max));
 export const FAQ: FaqItem[] = [
   // The pieces
   { group: "pieces", home: true, q: "Are these original brand clothes?", a: "Yes. Every listing has a photo of the brand label. No first copies, no thrifted clothes." },
-  { group: "pieces", q: "What is a factory second?", a: "A new piece that a brand's factory set aside because of a small flaw, like a snag, a slipped stitch or a faint mark. It is original and unworn, but cannot go to the brand's shelves at full price." },
-  { group: "pieces", q: "Is a factory second the same as a first copy?", a: "No. A first copy is a fake made to look like a brand. A factory second is the brand's own piece with a flaw. Snagzo sells no first copies." },
+  { group: "pieces", q: "What is a small-flaw piece?", a: "A new piece that a brand's factory set aside because of a small flaw, like a snag, a slipped stitch or a faint mark. It is original and unworn, but cannot go to the brand's shelves at full price." },
+  { group: "pieces", q: "Is a small-flaw piece the same as a first copy?", a: "No. A first copy is a fake made to look like a brand. A small-flaw piece is the brand's own piece with a flaw. Snagzo sells no first copies." },
   { group: "pieces", q: "Are the clothes second-hand?", a: "No. They are factory surplus and have never been worn. Snagzo does not sell thrifted or used clothes." },
   { group: "pieces", home: true, q: "Is the quality good?", a: "Yes. The brand's own fabric, stitching and fit, checked by hand. Only one small flaw, shown up close." },
   { group: "pieces", q: "Where do the pieces come from?", a: "From a family stocklot business in Bengaluru that has bought surplus and flawed clothes from companies in bulk for about 20 years." },
@@ -38,7 +38,7 @@ export const FAQ: FaqItem[] = [
   // Prices and flaws
   { group: "price", home: true, q: "Why so cheap?", a: `Brands can't sell a piece with a flaw at full price. ${gradeRanges}` },
   { group: "price", q: "How do you grade a flaw?", a: "By its size and where it is. Under 1 cm or hard to see is small, 1 to 3 cm or visible when worn is medium, over 3 cm or on the front panel is large." },
-  { group: "price", q: "How much do I save on a factory second?", a: `Every piece shows its price up front. A piece that shows its tag price is ${offLow} to ${offHigh}% off it, set by the flaw, and prices round down so you get at least that much off. A piece sold at one set price shows only that price.` },
+  { group: "price", q: "How much do I save on a small-flaw piece?", a: `Every piece shows its price up front. A piece that shows its tag price is ${offLow} to ${offHigh}% off it, set by the flaw, and prices round down so you get at least that much off. A piece sold at one set price shows only that price.` },
   { group: "price", home: true, q: "Inside or outside flaw?", a: "Inside: nobody sees it when you wear it. Outside: it is on the face of the fabric." },
   { group: "price", home: true, q: "Can you fix the flaw for me?", a: `Often, yes, from ₹${minFix}. We fix it before it ships and send you a photo of the fixed piece.` },
   // Delivery and payment

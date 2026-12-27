@@ -47,6 +47,10 @@ const nextConfig = {
   env: { SNAGZO_LOOKS: LOOKS, SNAGZO_BUILD: BUILD },
   poweredByHeader: false,
   reactStrictMode: true,
+  // the guide moved when the owner dropped the words "factory second" (27 Dec 2026); old links still land on it
+  async redirects() {
+    return [{ source: "/factory-seconds", destination: "/small-flaw", permanent: true }];
+  },
   async headers() {
     return [
       {
@@ -65,6 +69,6 @@ const nextConfig = {
 };
 
 // Static files cannot set headers; the preview host applies its own policy.
-if (preview) delete nextConfig.headers;
+if (preview) { delete nextConfig.headers; delete nextConfig.redirects; }
 
 export default nextConfig;

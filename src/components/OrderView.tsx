@@ -59,7 +59,7 @@ export function OrderView() {
   const s = STATUS[order.status] ?? STATUS.pending_payment!;
   const shareUrl = order.referral ? `${site.url}/?ref=${order.referral}` : "";
   const shareText = order.referral
-    ? `I shop original brands at factory-second prices on Snagzo. Use my code ${order.referral} for ₹${offers.referral.friendDiscount} off your first order: ${shareUrl}`
+    ? `I shop original brands with one small flaw on Snagzo, for much less. Use my code ${order.referral} for ₹${offers.referral.friendDiscount} off your first order: ${shareUrl}`
     : "";
 
   return (

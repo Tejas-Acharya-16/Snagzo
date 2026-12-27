@@ -7,8 +7,8 @@ import { FAQ, FAQ_GROUPS } from "@/content/faq";
 const PATH = "/faq";
 
 export const metadata: Metadata = pageMeta({
-  title: "Questions about factory seconds, flaws and returns",
-  description: "Straight answers: what a factory second is, how we grade flaws, how much you save, delivery in Bengaluru, returns and the Snagzo Guarantee.",
+  title: "Questions about small-flaw pieces, flaws and returns",
+  description: "Straight answers: why a small flaw makes a piece cheaper, how we grade flaws, how much you save, delivery in Bengaluru, returns and the Snagzo Guarantee.",
   path: PATH,
 });
 
@@ -18,7 +18,7 @@ export default function FaqPage() {
     <div className="wrap page narrow">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
       <h1>Questions</h1>
-      <p className="lede">Short answers to what people ask before they buy. New to flawed branded clothes? Start with <Link href="/factory-seconds" className="text-link">what a factory second is</Link>.</p>
+      <p className="lede">Short answers to what people ask before they buy. New to flawed branded clothes? Start with <Link href="/small-flaw" className="text-link">why one small flaw costs less</Link>.</p>
       {FAQ_GROUPS.map((g) => (
         <section key={g.id} aria-labelledby={`faq-${g.id}`} className="faq-group">
           <h2 id={`faq-${g.id}`}>{g.title}</h2>

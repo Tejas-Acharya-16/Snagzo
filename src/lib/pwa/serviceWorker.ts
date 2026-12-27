@@ -25,7 +25,7 @@ export const SW_RULES = {
   /** never answered from a cache, not even offline (they get the offline page instead of an old copy) */
   networkOnly: ["/api/", "/checkout", "/bag", "/order", "/refer", "/admin", "/sw.js", "/manifest.webmanifest"],
   /** pages with no prices or stock: a copy is kept so they can be read offline */
-  readOffline: ["/faq", "/grades", "/guarantee", "/about", "/factory-seconds", "/policies/"],
+  readOffline: ["/faq", "/grades", "/guarantee", "/about", "/small-flaw", "/policies/"],
   /** cache once, reuse (their names change when their content does, or they hardly change) */
   staticFiles: ["/_next/static/", "/fonts/"],
   /** shown from the cache, refreshed in the background */

@@ -6,7 +6,7 @@ import { PromiseBand } from "@/components/PromiseBand";
 import Link from "next/link";
 
 export const metadata: Metadata = pageMeta({
-  title: "About Snagzo: branded factory seconds, Bengaluru",
+  title: "About Snagzo: branded clothes with one small flaw, Bengaluru",
   description: "Where Snagzo comes from: original brand clothes with one flaw each, from a family stock business in Bengaluru, and what we promise.",
   path: "/about",
 });

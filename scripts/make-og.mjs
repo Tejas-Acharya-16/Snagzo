@@ -20,7 +20,7 @@ p { position: absolute; left: 72px; bottom: 58px; margin: 0; font: 500 30px/1.3 
 </style></head><body><div class="card">
 <div class="brand"><svg width="64" height="64" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="11" fill="#0D100E" stroke="#C8F135" stroke-width="1.5"/><path d="M13 14H35L13 34H35" fill="none" stroke="#C8F135" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 7.5"/></svg><span>snagzo</span></div>
 <h1>Branded clothes with one honest flaw.</h1>
-<p>Original brands at factory-second prices. Every flaw photographed up close.</p>
+<p>Original brands for much less. Every flaw photographed up close.</p>
 <svg class="z" width="210" height="190" viewBox="0 0 210 190"><path d="M14 14H190L20 176H196" fill="none" stroke="#C8F135" stroke-opacity="0.55" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="20 32"/></svg>
 </div></body></html>`;
 

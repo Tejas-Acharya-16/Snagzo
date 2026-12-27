@@ -2,12 +2,12 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 // The real build, as it ships today: preview mode, sample pieces, ordering closed.
-const PAGES = ["/", "/men", "/women", "/shop", "/p/smp-jeans-indigo", "/grades", "/about", "/guarantee", "/offers", "/refer", "/policies/returns", "/bag", "/checkout", "/faq", "/factory-seconds"];
+const PAGES = ["/", "/men", "/women", "/shop", "/p/smp-jeans-indigo", "/grades", "/about", "/guarantee", "/offers", "/refer", "/policies/returns", "/bag", "/checkout", "/faq", "/small-flaw"];
 
 test("home: store front with men, women, budgets and new pieces, no sideways scroll", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Branded drip. Factory-second prices.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Branded drip. Small-flaw prices.");
   await expect(page.getByRole("heading", { name: "Brand quality, checked by hand" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "The Snagzo Guarantee" })).toBeVisible();
   await expect(page.getByRole("note")).toContainText(/samples|real pieces are up/);
@@ -17,15 +17,15 @@ test("home: store front with men, women, budgets and new pieces, no sideways scr
   // the first buyers' reviews sit right under the hero, with the real average
   const band = page.locator(".reviews-band");
   await expect(band.locator(".reviews li")).toHaveCount(6);
-  await expect(band.locator(".rev-score")).toContainText("4.0");
+  await expect(band.locator(".rev-score")).toContainText("4.4");
   await expect(band).toContainText("Bought a piece? Rate it from your order page.");
   // no store-wide rating badge in the hero (owner, 25 Dec)
   await expect(page.locator(".hero-rating")).toHaveCount(0);
   // no head counts and no "friends" note on the page
   await expect(page.locator("body")).not.toContainText(/first \d+ buyers|ratings, \d+ reviews|before the site opened/);
-  await expect(band.getByRole("img", { name: "4.0 out of 5" }).first()).toBeVisible();
+  await expect(band.getByRole("img", { name: "4.4 out of 5" }).first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Shop by budget" })).toBeVisible();
-  for (const p of ["/", "/p/smp-jeans-indigo", "/women", "/checkout", "/faq", "/factory-seconds"]) {
+  for (const p of ["/", "/p/smp-jeans-indigo", "/women", "/checkout", "/faq", "/small-flaw"]) {
     await page.goto(p);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, p).toBeLessThanOrEqual(0);
@@ -382,15 +382,15 @@ for (const [name, size] of [["phone", { width: 390, height: 844 }], ["laptop", {
   });
 }
 
-test("answer pages: FAQ and the factory-seconds guide are one click from every page", async ({ page }) => {
+test("answer pages: FAQ and the small-flaw guide are one click from every page", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/grades");
   await page.locator("footer").getByRole("link", { name: "Questions" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Questions");
-  await page.getByRole("group").filter({ hasText: "What is a factory second?" }).first().locator("summary").click();
+  await page.getByRole("group").filter({ hasText: "What is a small-flaw piece?" }).first().locator("summary").click();
   await expect(page.getByText("A new piece that a brand's factory set aside").first()).toBeVisible();
-  await page.goto("/factory-seconds");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What is a factory second?");
+  await page.goto("/small-flaw");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Why one small flaw costs less");
   await expect(page.getByRole("table")).toContainText("First copy");
   const res = await page.request.get("/llms.txt");
   expect(res.ok()).toBe(true);

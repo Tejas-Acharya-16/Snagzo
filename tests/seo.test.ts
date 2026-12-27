@@ -116,7 +116,7 @@ describe("answer engines and AI search", () => {
 
   it("lists the guide and the FAQ in the sitemap", () => {
     const urls = sitemap().map((e) => e.url);
-    expect(urls).toContain(`${site.url}/factory-seconds`);
+    expect(urls).toContain(`${site.url}/small-flaw`);
     expect(urls).toContain(`${site.url}/faq`);
   });
 
@@ -154,7 +154,7 @@ describe("answer engines and AI search", () => {
   });
 
   it("dates the guide and names Snagzo as its author", () => {
-    const a = articleJsonLd({ headline: "h", description: "d", path: "/factory-seconds", published: "2026-12-25", modified: "2026-12-25" });
+    const a = articleJsonLd({ headline: "h", description: "d", path: "/small-flaw", published: "2026-12-25", modified: "2026-12-25" });
     expect(a).toMatchObject({ "@type": "Article", datePublished: "2026-12-25", author: { "@type": "Organization", name: site.name } });
   });
 
@@ -174,7 +174,7 @@ describe("answer engines and AI search", () => {
   it("writes llms.txt from config: honest about samples, links on this site only", () => {
     const t = llmsText();
     expect(t.startsWith(`# ${site.name}\n`)).toBe(true);
-    expect(t).toContain(`${site.url}/factory-seconds`);
+    expect(t).toContain(`${site.url}/small-flaw`);
     if (site.showSamples || !site.orderingOpen) expect(t).toContain("not taking orders yet");
     const links = [...t.matchAll(/\]\((https?:[^)]+)\)/g)].map((m) => m[1]!);
     expect(links.length).toBeGreaterThan(5);

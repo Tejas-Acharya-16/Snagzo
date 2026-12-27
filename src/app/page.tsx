@@ -112,7 +112,7 @@ export default function Home() {
                 <p className="ny-kicker"><span>New Year drop</span> <strong>&apos;27</strong></p>
               </UntilEnd>
             )}
-            <h1>Branded drip. <span className="hero3-stitch">Factory-second prices.</span></h1>
+            <h1>Branded drip. <span className="hero3-stitch">Small-flaw prices.</span></h1>
             <p className="hero2-lede">Original brands, best quality, Gen Z fits. One small flaw, shown before you pay.</p>
             {festiveCoupon && (
               <UntilEnd endsAt={festiveCoupon.endsAt}>
@@ -349,7 +349,7 @@ export default function Home() {
         <div className={`wrap${qualityImg ? " quality-wrap" : ""}`}>
           <div>
             <h2 id="quality-h">Brand quality, checked by hand</h2>
-            <p className="lede">Brands can&apos;t sell a piece with a flaw at full price. You get their quality at a factory-second price.</p>
+            <p className="lede">Brands can&apos;t sell a piece with a flaw at full price. You get their quality at a small-flaw price.</p>
             <ul className="quality">
               {QUALITY.map(([title, text]) => (
                 <li key={title}>
@@ -393,7 +393,7 @@ export default function Home() {
         <p className="small faq-more">
           <Link href="/faq" className="text-link">All questions</Link>
           <span aria-hidden="true"> · </span>
-          <Link href="/factory-seconds" className="text-link">What is a factory second?</Link>
+          <Link href="/small-flaw" className="text-link">Why one small flaw costs less</Link>
         </p>
       </section>
 

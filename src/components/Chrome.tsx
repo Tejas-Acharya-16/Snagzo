@@ -63,7 +63,7 @@ export function Footer() {
       <div className="foot-grid">
         <div>
           <Logo />
-          <p className="foot-line">Branded quality at factory-second prices. One small flaw, shown before you pay. No first copies, no second-hand.</p>
+          <p className="foot-line">Branded quality at small-flaw prices. One small flaw, shown before you pay. No first copies, no second-hand.</p>
           {site.instagram && <p><a href={`https://instagram.com/${site.instagram}`} rel="noopener noreferrer" target="_blank">Instagram @{site.instagram}</a></p>}
           {site.email && <p><a href={`mailto:${site.email}`}>{site.email}</a></p>}
         </div>
@@ -78,7 +78,7 @@ export function Footer() {
         <nav aria-label="Help">
           <h2>Help</h2>
           <Link href="/faq">Questions</Link>
-          <Link href="/factory-seconds">What is a factory second?</Link>
+          <Link href="/small-flaw">Why one small flaw costs less</Link>
           <Link href="/guarantee">Snagzo Guarantee</Link>
           <Link href="/grades">How pricing works</Link>
           <Link href="/about">Where the pieces come from</Link>
