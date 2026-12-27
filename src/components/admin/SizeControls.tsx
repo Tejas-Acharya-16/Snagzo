@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useLiveWatch } from "./useLiveWatch";
 
 /** One size of a piece: the sold-out switch (saved to the site) and the private count (saved to the database). */
-export function SizeControls({ id, size, status, units }: { id: string; size: string; status: "available" | "reserved" | "sold"; units: number | null }) {
+export function SizeControls({ id, size, label, status, units }: { id: string; size: string; label?: string; status: "available" | "reserved" | "sold"; units: number | null }) {
   const [state, setState] = useState(status === "sold" ? "sold" : "available");
   const [count, setCount] = useState(units === null ? "" : String(units));
   const [saved, setSaved] = useState(units === null ? "" : String(units));
@@ -50,8 +50,8 @@ export function SizeControls({ id, size, status, units }: { id: string; size: st
   return (
     <div>
       <div className="adm-size">
-        <b>{size}</b>
-        <div className="adm-switch" role="group" aria-label={`Size ${size}`}>
+        <b>{label ?? size}</b>
+        <div className="adm-switch" role="group" aria-label={`Size ${label ?? size}`}>
           <button type="button" aria-pressed={state === "available"} disabled={busy} onClick={() => flip("available")}>In stock</button>
           <button type="button" aria-pressed={state === "sold"} disabled={busy} onClick={() => flip("sold")}>Sold out</button>
         </div>

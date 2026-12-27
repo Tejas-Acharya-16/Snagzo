@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 
-type Row = { size: string; measurements: Record<string, number> };
+type Row = { size: string; label?: string; measurements: Record<string, number> };
 
 const LABELS: Record<string, string> = {
   chest: "Chest", bust: "Bust", length: "Length", shoulder: "Shoulder", sleeve: "Sleeve", waist: "Waist", hip: "Hip", rise: "Rise", inseam: "Inseam", thigh: "Thigh", width: "Width",
@@ -32,7 +32,7 @@ export function SizeGuide({ rows, current, ask }: { rows: Row[]; current: string
             <div className="sg-scroll">
               <table className="measure sg-table">
                 <thead>
-                  <tr><th scope="col">Size</th>{rows.map((r) => <th key={r.size} scope="col" aria-current={r.size === current ? "true" : undefined}>{r.size}</th>)}</tr>
+                  <tr><th scope="col">Size</th>{rows.map((r) => <th key={r.size} scope="col" aria-current={r.size === current ? "true" : undefined}>{r.label ?? r.size}</th>)}</tr>
                 </thead>
                 <tbody>
                   {keys.map((k) => (

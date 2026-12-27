@@ -60,8 +60,8 @@ test("the owner adds a piece in two sizes with photos and a pinned flaw", async 
   await page.getByRole("group", { name: "How the price shows" }).getByRole("button", { name: "Tag price with a discount" }).click();
   await page.getByLabel("Price on the tag (₹)").fill("3999");
   await expect(page.getByText(/Shoppers pay ₹999/)).toBeVisible();
-  await page.getByRole("group", { name: "Sizes" }).getByRole("button", { name: "M", exact: true }).click();
-  await page.getByRole("group", { name: "Sizes" }).getByRole("button", { name: "L", exact: true }).click();
+  await page.getByRole("group", { name: "Sizes" }).getByRole("button", { name: "M · 30", exact: true }).click();
+  await page.getByRole("group", { name: "Sizes" }).getByRole("button", { name: "L · 32", exact: true }).click();
   await page.screenshot({ path: `${SHOTS}/2-add-piece-top.png`, fullPage: false });
 
   // without a size in the flaw note, the shop's rules refuse it, in plain words

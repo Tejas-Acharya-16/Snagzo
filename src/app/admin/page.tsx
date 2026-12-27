@@ -9,6 +9,7 @@ import { indiaDay, type Dashboard, type Funnel } from "@/lib/server/admin/data";
 import { allProducts } from "@/lib/products";
 import { inr } from "@/lib/pricing";
 import { testMode } from "@/config/site";
+import { sizeLabel } from "@/lib/sizeNumber";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Dashboard" };
@@ -48,7 +49,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const products = allProducts(false);
   const name = (id: string) => {
     const p = products.find((x) => x.id === id);
-    return p ? `${p.brand} ${p.title}, ${p.size}` : id;
+    return p ? `${p.brand} ${p.title}, ${sizeLabel(p.size, p)}` : id;
   };
   const low = products.filter((p) => p.status === "available" && (counts[p.id] ?? 99) <= 2);
   const conversion = dash && dash.visitors > 0 ? (100 * dash.orders) / dash.visitors : null;
@@ -143,7 +144,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         <h3>Running low</h3>
         {low.length ? (
           <ul className="adm-list">{low.map((p) => (
-            <li key={p.id}><span>{p.brand} {p.title}, {p.size}</span><span className="n">{counts[p.id]} left</span></li>
+            <li key={p.id}><span>{p.brand} {p.title}, {sizeLabel(p.size, p)}</span><span className="n">{counts[p.id]} left</span></li>
           ))}</ul>
         ) : <p className="adm-empty">Nothing is down to 2 or fewer. Sizes without a count are not checked.</p>}
         <p style={{ margin: "10px 0 0" }}><Link href="/admin/products">Manage products and stock</Link></p>

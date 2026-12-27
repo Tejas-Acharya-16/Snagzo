@@ -405,8 +405,9 @@ test("a real piece shows its brand label, says which photos are AI, and its flaw
   await expect(page.locator("body")).toContainText("Photos 1 and 2 and the 360° turn show the fit on a model made with AI.");
   await expect(page.getByRole("heading", { name: "Ratings and reviews" })).toBeVisible();
   await expect(page.locator(".pr-empty")).toContainText("No ratings for this shirt yet");
-  await expect(page.locator(".size-pick .size-chip")).toHaveText(["S", "M", "L", "XL", "XXL"]);
-  await expect(page.locator(".size-pick [aria-current=page]")).toHaveText("M");
+  await expect(page.locator(".size-pick .size-chip")).toHaveText(["S · 38", "M · 40", "L · 42", "XL · 44", "XXL · 46"]);
+  await expect(page.locator(".size-pick [aria-current=page]")).toHaveText("M · 40");
+  await expect(page.locator("table.measure:not(.sg-table)")).toContainText("Size number40 (chest size in inches)");
   await expect(page.getByRole("heading", { name: "Worn by buyers" })).toBeVisible();
   await page.locator(".size-pick").getByRole("link", { name: "Size L" }).click();
   await expect(page).toHaveURL(/\/p\/hoalen-overshirt-blue-l$/);
@@ -418,8 +419,8 @@ test("cards: a heart saves the piece and + adds a size to the bag; samples get n
   await card.getByRole("button", { name: /^Save Hoalen/ }).click();
   await expect(card.getByRole("button", { name: /^Remove Hoalen/ })).toHaveAttribute("aria-pressed", "true");
   await card.getByRole("button", { name: /^Add Hoalen.* to bag$/ }).click();
-  await card.getByRole("button", { name: "Size L, add to bag" }).click();
-  await expect(card.getByRole("status")).toHaveText("Size L in bag");
+  await card.getByRole("button", { name: "Size L · 42, add to bag" }).click();
+  await expect(card.getByRole("status")).toHaveText("Size L · 42 in bag");
   await page.goto("/saved");
   await expect(page.locator("main")).toContainText("Hoalen");
   await page.goto("/men");
@@ -436,7 +437,7 @@ test("product page: size guide sheet with every size, tax line and free delivery
   await page.getByRole("button", { name: "Size guide" }).click();
   const sheet = page.getByRole("dialog", { name: "Size guide" });
   await expect(sheet).toBeVisible();
-  await expect(sheet.locator("thead th")).toHaveText(["Size", "S", "M", "L", "XL", "XXL"]);
+  await expect(sheet.locator("thead th")).toHaveText(["Size", "S · 38", "M · 40", "L · 42", "XL · 44", "XXL · 46"]);
   await expect(sheet.locator('td[aria-current="true"]').first()).toHaveText("56");
   await expect(sheet).toContainText("not measured yet");
   await sheet.getByRole("button", { name: "Close size guide" }).click();

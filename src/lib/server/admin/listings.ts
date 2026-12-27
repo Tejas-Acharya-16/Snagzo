@@ -13,7 +13,7 @@ import type { NewFile } from "./catalogue";
  */
 
 export const MEASURE_KEYS = ["chest", "length", "shoulder", "sleeve", "waist", "hip", "inseam"] as const;
-export const SIZE_PRESETS = ["XS", "S", "M", "L", "XL", "XXL"] as const;
+export const SIZE_PRESETS = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"] as const;
 const MAX_PHOTO_BYTES = 700 * 1024;
 
 const SizeInput = z.object({

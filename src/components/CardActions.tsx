@@ -6,7 +6,7 @@ import { useBag } from "@/lib/useBag";
 import { useSaved } from "@/lib/saved";
 import { useLiveUnavailable } from "@/lib/useStock";
 
-type Size = { id: string; size: string };
+type Size = { id: string; size: string; label?: string };
 
 /**
  * On a store card: a heart to save the piece, and a quick "+" that adds a size to the bag without opening the page.
@@ -34,7 +34,7 @@ export function CardActions({ id, label, sizes, canAdd }: { id: string; label: s
 
   const add = (s: Size) => {
     if (!bag.has(s.id)) bag.add(s.id);
-    setAdded(s.size);
+    setAdded(s.label ?? s.size);
     setOpen(false);
   };
 
@@ -63,7 +63,7 @@ export function CardActions({ id, label, sizes, canAdd }: { id: string; label: s
               <p>Pick a size</p>
               <div>
                 {choices.map((s) => (
-                  <button key={s.id} type="button" onClick={() => add(s)} aria-label={`Size ${s.size}, add to bag`}>{s.size}</button>
+                  <button key={s.id} type="button" onClick={() => add(s)} aria-label={`Size ${s.label ?? s.size}, add to bag`}>{s.label ?? s.size}</button>
                 ))}
               </div>
             </div>

@@ -7,6 +7,7 @@ import { currentCatalogue, data, repo } from "@/lib/server/admin/service";
 import { modelsFrom } from "@/lib/server/admin/listings";
 import { allProducts, imageUrl, priceOf, type Product } from "@/lib/products";
 import { GRADES, inr } from "@/lib/pricing";
+import { sizeLabel } from "@/lib/sizeNumber";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Products" };
@@ -47,7 +48,7 @@ export default async function AdminProducts() {
             </div>
             <div className="adm-sizes">
               {m.listings.map((p) => (
-                <SizeControls key={p.id} id={p.id} size={p.size} status={p.status} units={counts[p.id] ?? null} />
+                <SizeControls key={p.id} id={p.id} size={p.size} label={sizeLabel(p.size, p)} status={p.status} units={counts[p.id] ?? null} />
               ))}
             </div>
             <p className="links">

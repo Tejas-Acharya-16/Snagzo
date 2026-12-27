@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { FIXES, FIX_KINDS, type FixKind } from "@/config/fixes";
 import { GRADES, GRADE_ORDER, inr, offShown, priceFor, type Grade } from "@/lib/pricing";
 import { useLiveWatch } from "./useLiveWatch";
+import { sizeLabel } from "@/lib/sizeNumber";
 
 /** Same shape as ModelInput in src/lib/server/admin/listings.ts (the server checks everything again). */
 type Size = { size: string; status: "available" | "sold"; units: number | null; measurements: Record<string, number> };
@@ -23,7 +24,7 @@ const CATEGORIES: [string, string][] = [
   ["shirt", "Shirt"], ["tee", "T-shirt"], ["top", "Top"], ["kurta", "Kurta"], ["dress", "Dress"], ["jeans", "Jeans"],
   ["trousers", "Trousers"], ["joggers", "Joggers"], ["skirt", "Skirt"], ["jacket", "Jacket"], ["hoodie", "Hoodie"], ["other", "Other"],
 ];
-const PRESETS = ["XS", "S", "M", "L", "XL", "XXL"];
+const PRESETS = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
 const MEASURES: [string, string][] = [["chest", "Chest"], ["length", "Length"], ["shoulder", "Shoulder"], ["sleeve", "Sleeve"], ["waist", "Waist"], ["hip", "Hip"], ["inseam", "Inseam"]];
 const W = 1200, H = 1500, STONE = "#E5E8DE", MAX = 680 * 1024;
 
@@ -282,7 +283,7 @@ export function ProductForm({ start }: { start: FormStart }) {
         <h3>Sizes</h3>
         <div className="adm-pick" role="group" aria-label="Sizes">
           {PRESETS.map((s) => (
-            <button type="button" key={s} aria-pressed={sizes.some((x) => x.size === s)} onClick={() => toggleSize(s)}>{s}</button>
+            <button type="button" key={s} aria-pressed={sizes.some((x) => x.size === s)} onClick={() => toggleSize(s)}>{sizeLabel(s, f)}</button>
           ))}
           {sizes.filter((x) => !PRESETS.includes(x.size)).map((x) => (
             <button type="button" key={x.size} aria-pressed onClick={() => toggleSize(x.size)}>{x.size}</button>
@@ -299,7 +300,7 @@ export function ProductForm({ start }: { start: FormStart }) {
         </label>
         {sizes.map((s, i) => (
           <details key={s.size} className="adm-flaw">
-            <summary><b>{s.size}</b> · {s.status === "sold" ? "sold out" : "in stock"}{s.units !== null ? ` · ${s.units} with you` : ""} · measurements</summary>
+            <summary><b>{sizeLabel(s.size, f)}</b> · {s.status === "sold" ? "sold out" : "in stock"}{s.units !== null ? ` · ${s.units} with you` : ""} · measurements</summary>
             <div className="adm-row" style={{ marginTop: 10 }}>
               <label className="adm-field"><span>On the shop</span>
                 <select value={s.status} onChange={(e) => patchSize(i, { status: e.target.value as Size["status"] })}>

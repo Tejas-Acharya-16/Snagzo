@@ -26,6 +26,7 @@ import { site } from "@/config/site";
 import { askLink } from "@/lib/whatsapp";
 import { freeDelivery, shippingSentence } from "@/lib/shippingText";
 import { SizeGuide } from "@/components/SizeGuide";
+import { sizeLabel, sizeNumber, sizeNumberNote, sizeSpoken } from "@/lib/sizeNumber";
 
 type Params = { id: string };
 
@@ -65,7 +66,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   const ask = !p.sample && p.status !== "sold" ? askLink(p) : null;
 
   const ld = productJsonLd(p);
-  const guide = <SizeGuide rows={sizesOf(p).map((x) => ({ size: x.size, measurements: x.measurements }))} current={p.size} ask={ask} />;
+  const guide = <SizeGuide rows={sizesOf(p).map((x) => ({ size: x.size, label: sizeLabel(x.size, x), measurements: x.measurements }))} current={p.size} ask={ask} />;
 
   return (
     <>
@@ -119,11 +120,11 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
               <nav className="size-pick" aria-labelledby="sizes-h">
                 {sizesOf(p).map((x) =>
                   x.id === p.id ? (
-                    <span key={x.id} className="size-chip" aria-current="page">{x.size}</span>
+                    <span key={x.id} className="size-chip" aria-current="page" aria-label={`Size ${sizeSpoken(x.size, p)}`}>{sizeLabel(x.size, p)}</span>
                   ) : x.status === "sold" ? (
-                    <s key={x.id} className="size-chip size-off" aria-label={`Size ${x.size}, sold out`}>{x.size}</s>
+                    <s key={x.id} className="size-chip size-off" aria-label={`Size ${sizeSpoken(x.size, p)}, sold out`}>{sizeLabel(x.size, p)}</s>
                   ) : (
-                    <Link key={x.id} href={`/p/${x.id}`} className="size-chip size-other" aria-label={`Size ${x.size}`}>{x.size}</Link>
+                    <Link key={x.id} href={`/p/${x.id}`} className="size-chip size-other" aria-label={`Size ${sizeSpoken(x.size, p)}`}>{sizeLabel(x.size, p)}</Link>
                   ),
                 )}
               </nav>
@@ -132,7 +133,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           ) : (
             <div className="size-row">
               <span className="size-label">Size</span>
-              <span className="size-chip" aria-label={`Size ${p.size}, the only one`}>{p.size}</span>
+              <span className="size-chip" aria-label={`Size ${sizeSpoken(p.size, p)}, the only one`}>{sizeLabel(p.size, p)}</span>
               <span className="muted">Only this one piece.</span>
               {guide}
             </div>
@@ -164,6 +165,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
               <table className="measure">
                 <tbody>
                   <tr><th scope="row">Size on the tag</th><td>{p.size}</td></tr>
+                  {sizeNumber(p.size, p) !== null && <tr><th scope="row">Size number</th><td>{sizeNumber(p.size, p)} <span className="muted">({sizeNumberNote(p)})</span></td></tr>}
                   {Object.entries(p.measurements).map(([k, v]) => (
                     <tr key={k}><th scope="row">{LABELS[k] ?? k}</th><td>{v} cm <span className="muted">({(v / 2.54).toFixed(1)} in)</span></td></tr>
                   ))}

@@ -7,6 +7,8 @@ import { data } from "@/lib/server/admin/service";
 import { getStore, type Order } from "@/lib/server/store";
 import { inr } from "@/lib/pricing";
 import { groupIds } from "@/lib/qty";
+import { sizeLabel } from "@/lib/sizeNumber";
+import { getProduct } from "@/lib/products";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Orders" };
@@ -71,7 +73,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
             <ul className="adm-list">
               {groupIds(o.items.map((it) => it.id)).map(({ id, qty }) => {
                 const it = o.items.find((x) => x.id === id)!;
-                return <li key={id}><span>{qty > 1 ? `${qty} × ` : ""}{it.brand} {it.title}, {it.size}{it.fix ? " + fix" : ""}</span><span className="n">{inr(it.price * qty)}</span></li>;
+                return <li key={id}><span>{qty > 1 ? `${qty} × ` : ""}{it.brand} {it.title}, {sizeLabel(it.size, getProduct(it.id))}{it.fix ? " + fix" : ""}</span><span className="n">{inr(it.price * qty)}</span></li>;
               })}
             </ul>
             <div className="who">

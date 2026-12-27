@@ -45,7 +45,7 @@ export default function Home() {
   const budgets = BUDGETS.map((b) => ({ b, n: available.filter((p) => priceOf(p) <= b).length }))
     .filter((x, i, all) => x.n > 0 && (i === 0 || x.n !== all[i - 1]!.n));
   // sizes you can buy today (real pieces only), each counted once per model
-  const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
+  const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL", "XXXL", "3XL"];
   const sizeCounts = new Map<string, Set<string>>();
   for (const p of buyable) sizeCounts.set(p.size, (sizeCounts.get(p.size) ?? new Set()).add(p.group ?? p.id));
   const shopSizes = [...sizeCounts.entries()]

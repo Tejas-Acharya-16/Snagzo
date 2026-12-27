@@ -12,6 +12,8 @@ import { PriceSummary } from "./PriceSummary";
 import { DELIVERY_SUMMARY } from "@/lib/delivery";
 import { ReviewForm } from "./ReviewForm";
 import { ORDER_ID, ORDER_STEPS, canAskCancel, helpMail, orderStep, readMyOrders, rememberOrder, type MyOrder } from "@/lib/myOrders";
+import { sizeLabel } from "@/lib/sizeNumber";
+import { getProduct } from "@/lib/products";
 
 type PublicOrder = {
   id: string; status: string; payment: "prepaid" | "cod"; firstName: string; city: string; createdAt: string; referral: string | null;
@@ -81,7 +83,7 @@ export function OrderView() {
             <li key={id}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={it.image} alt="" width={56} height={67} />
-              <span>{it.brand} {it.title}<small>Size {it.size}{qty > 1 ? `. Quantity ${qty}` : ""}{it.fix ? `. Fix: ${it.fix.jobs.join(", ").toLowerCase()} (+${inr(it.fix.price)}${qty > 1 ? " each" : ""})` : ""}</small></span>
+              <span>{it.brand} {it.title}<small>Size {sizeLabel(it.size, getProduct(it.id))}{qty > 1 ? `. Quantity ${qty}` : ""}{it.fix ? `. Fix: ${it.fix.jobs.join(", ").toLowerCase()} (+${inr(it.fix.price)}${qty > 1 ? " each" : ""})` : ""}</small></span>
               <strong>{inr(it.price * qty)}</strong>
             </li>
           );

@@ -16,6 +16,7 @@ import { fixFor } from "@/lib/fixes";
 import { previewMode, site } from "@/config/site";
 import { PriceSummary } from "./PriceSummary";
 import { REF_KEY } from "./RefCapture";
+import { sizeLabel } from "@/lib/sizeNumber";
 
 type Methods = { prepaid: boolean; cod: boolean; demo: boolean };
 type Issues = Record<string, string>;
@@ -343,7 +344,7 @@ export function CheckoutView() {
               <li key={id}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={imageUrl(p, p.images[0] ?? "")} alt="" width={56} height={Math.round(56 * p.aspect)} />
-                <span>{p.brand} {p.title}<small>Size {p.size}{qty > 1 ? `. Quantity ${qty}` : ""}{bag.wantsFix(p.id) && fixFor(p) ? <>. Fix +{inr(fixFor(p)!.price)}{qty > 1 ? " each" : ""} <button type="button" className="link-btn" onClick={() => bag.setFix(p.id, false)} aria-label={`Remove the fix for ${p.brand} ${p.title}`}>Remove fix</button></> : ""}</small></span>
+                <span>{p.brand} {p.title}<small>Size {sizeLabel(p.size, p)}{qty > 1 ? `. Quantity ${qty}` : ""}{bag.wantsFix(p.id) && fixFor(p) ? <>. Fix +{inr(fixFor(p)!.price)}{qty > 1 ? " each" : ""} <button type="button" className="link-btn" onClick={() => bag.setFix(p.id, false)} aria-label={`Remove the fix for ${p.brand} ${p.title}`}>Remove fix</button></> : ""}</small></span>
                 <strong>{inr(priceOf(p) * qty)}</strong>
               </li>
             );

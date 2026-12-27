@@ -14,6 +14,7 @@ import { QtyStepper } from "./QtyStepper";
 import { groupIds, maxQty } from "@/lib/qty";
 import { useFewLeft } from "@/lib/useStock";
 import { FixOption } from "./FixOption";
+import { sizeLabel, sizeSpoken } from "@/lib/sizeNumber";
 
 export function BagView() {
   const bag = useBag();
@@ -55,9 +56,9 @@ export function BagView() {
               <div>
                 <p className="card-brand">{p.brand}</p>
                 <Link href={`/p/${p.id}`}><strong>{p.title}</strong></Link>
-                <p className="muted">Size {p.size}. {gradeLabel(p)}.</p>
+                <p className="muted">Size {sizeLabel(p.size, p)}. {gradeLabel(p)}.</p>
                 <p className="card-price"><span className="now">{inr(priceOf(p) * qty)}</span>{p.mrp !== null && <> <s>{inr(p.mrp * qty)}</s> <span className="off">{offOf(p)}% off</span></>}{qty > 1 && <small className="muted"> {inr(priceOf(p))} each</small>}</p>
-                {max > 1 && <QtyStepper value={qty} max={max} onChange={(n) => bag.setQty(p.id, n)} label={`How many of size ${p.size}`} />}
+                {max > 1 && <QtyStepper value={qty} max={max} onChange={(n) => bag.setQty(p.id, n)} label={`How many of size ${sizeSpoken(p.size, p)}`} />}
                 <FewLeft id={p.id} size={p.size} className="few-left few-left-bag" />
                 <FixOption p={p} compact />
               </div>

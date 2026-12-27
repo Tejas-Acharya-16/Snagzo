@@ -10,6 +10,7 @@ import { previewMode, testMode } from "@/config/site";
 import { useBag } from "@/lib/useBag";
 import { dropAlertLink } from "@/lib/whatsapp";
 import { cartOpen, isShownSample, type Product } from "@/lib/products";
+import { sizeSpoken } from "@/lib/sizeNumber";
 
 /** compact: one button only, for the sticky bar on phones. */
 export function ReserveButton({ p, compact = false }: { p: Product; compact?: boolean }) {
@@ -59,7 +60,7 @@ export function ReserveButton({ p, compact = false }: { p: Product; compact?: bo
         value={inBag ? bag.qty(p.id) : Math.min(pick, max)}
         max={max}
         onChange={(n) => (inBag ? bag.setQty(p.id, n) : setPick(Math.max(1, Math.min(n, max))))}
-        label={`How many of size ${p.size}`}
+        label={`How many of size ${sizeSpoken(p.size, p)}`}
       />
     </div>
   );
