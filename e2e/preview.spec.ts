@@ -9,6 +9,10 @@ test("home: store front with men, women, budgets and new pieces, no sideways scr
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Branded drip. Small-flaw prices.");
   await expect(page.getByRole("heading", { name: "Brand quality, checked by hand" })).toBeVisible();
+  // the quality promise is the first band under the hero, above the new pieces
+  const promiseTop = (await page.getByRole("heading", { name: "Brand quality, checked by hand" }).boundingBox())!.y;
+  const freshTop = (await page.getByRole("heading", { name: "Fresh off the rack" }).boundingBox())!.y;
+  expect(promiseTop).toBeLessThan(freshTop);
   await expect(page.getByRole("heading", { name: "The Snagzo Guarantee" })).toBeVisible();
   await expect(page.getByRole("note")).toContainText(/samples|real pieces are up/);
   await expect(page.getByRole("heading", { name: /Trust us/ })).toBeVisible();
@@ -442,10 +446,9 @@ test("product page: size guide sheet with every size, tax line and free delivery
   await expect(sheet).toContainText("not measured yet");
   await sheet.getByRole("button", { name: "Close size guide" }).click();
   await expect(sheet).toBeHidden();
+  // the home page has no size tiles (owner, 28 Dec 2026): sizes are picked on the shop page
   await page.goto("/");
-  await page.getByRole("heading", { name: "Shop your size" }).scrollIntoViewIfNeeded();
-  await page.locator(".shop-sizes").getByRole("link", { name: /Size M/ }).click();
-  await expect(page).toHaveURL(/\/shop\?size=M$/);
+  await expect(page.getByRole("heading", { name: "Shop your size" })).toHaveCount(0);
 });
 
 test("big-store touches: a date to expect it, a photo to zoom, and who sells it", async ({ page }) => {

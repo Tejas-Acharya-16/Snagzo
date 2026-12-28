@@ -1204,3 +1204,20 @@ body:has(.chat-panel) .install-card { display: none; }
 .qty-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .qty-label { font-weight: 600; }
 .bag-list .qty { margin: 6px 0; }
+
+/* Quality promise, first band under the hero: the most important message on the home page (owner, 28 Dec 2026).
+   Stitched lime edges set it apart from the dark hero above it. */
+.quality-band.quality-first { margin-block: 0; padding-block: clamp(48px, 10vw, 96px); border-top: 3px dashed var(--lime); border-bottom: 3px dashed var(--lime); }
+.quality-first h2 { font-size: clamp(2.7rem, 11vw, 4.6rem); line-height: 0.98; max-width: 12ch; margin-bottom: 18px; }
+.quality-first .quality-hi { color: var(--lime); }
+.quality-first .lede { color: var(--paper); font-size: clamp(1.25rem, 4.6vw, 1.5rem); line-height: 1.4; max-width: 30rem; margin-bottom: 10px; }
+.quality-first .lede strong { color: var(--lime); font-weight: 700; }
+.quality-first .quality { margin-top: 26px; }
+.quality-first .quality li { grid-template-columns: 30px minmax(0, 1fr); padding: 18px 0; border-top: 1.5px dashed rgb(200 241 53 / 0.45); }
+.quality-first .quality svg { width: 30px; height: 30px; margin-top: 0; }
+.quality-first .quality p { font-size: 1.05rem; }
+.quality-first .quality strong { font-size: 1.28rem; margin-bottom: 4px; }
+.quality-first .quality-more { margin: 22px 0 0; }
+.quality-first .quality-more .btn { color: var(--ink); border-color: var(--lime); }
+.quality-first .quality-more .btn:hover { background: var(--paper); color: var(--ink); }
+.quality-first .quality-more .btn:focus-visible { outline-color: var(--lime); }

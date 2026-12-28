@@ -44,13 +44,6 @@ export default function Home() {
   // a budget that shows the same pieces as the one before it adds nothing
   const budgets = BUDGETS.map((b) => ({ b, n: available.filter((p) => priceOf(p) <= b).length }))
     .filter((x, i, all) => x.n > 0 && (i === 0 || x.n !== all[i - 1]!.n));
-  // sizes you can buy today (real pieces only), each counted once per model
-  const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL", "XXXL", "3XL"];
-  const sizeCounts = new Map<string, Set<string>>();
-  for (const p of buyable) sizeCounts.set(p.size, (sizeCounts.get(p.size) ?? new Set()).add(p.group ?? p.id));
-  const shopSizes = [...sizeCounts.entries()]
-    .map(([size, models]) => ({ size, n: models.size }))
-    .sort((x, y) => (SIZE_ORDER.indexOf(x.size) + 1 || 99) - (SIZE_ORDER.indexOf(y.size) + 1 || 99) || (Number(x.size) || 0) - (Number(y.size) || 0));
   const welcome = liveCoupons().find((c) => c.firstOrderOnly);
   const festiveCode = festive?.code;
   const festiveCoupon = festiveCode ? liveCoupons().find((c) => c.code === festiveCode) : undefined;
@@ -169,6 +162,34 @@ export default function Home() {
           </ul>
         </nav>
       )}
+
+      {/* the quality promise is the most important message on the page (owner, 28 Dec 2026), so it comes first */}
+      <section className="quality-band quality-first" aria-labelledby="quality-h">
+        <div className={`wrap${qualityImg ? " quality-wrap" : ""}`}>
+          <div>
+            <h2 id="quality-h">Brand quality, <span className="quality-hi">checked by hand</span></h2>
+            <p className="lede">Brands can&apos;t sell a piece with a flaw at full price. <strong>You get their quality at a small-flaw price.</strong></p>
+            <ul className="quality">
+              {QUALITY.map(([title, text]) => (
+                <li key={title}>
+                  <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="11" fill="currentColor" stroke="none" /><path d="m7.5 12.5 3 3 6-6.5" stroke="var(--ink)" strokeWidth="2.6" />
+                  </svg>
+                  <p><strong>{title}</strong> {text}</p>
+                </li>
+              ))}
+            </ul>
+            <p className="quality-more"><Link href="/grades" className="btn">How we grade a flaw</Link></p>
+          </div>
+          {qualityImg && (
+            <figure className="quality-photo">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={qualityImg} srcSet={lookSrcSet("quality", 1200)} sizes="(min-width: 760px) 50vw, 100vw" alt={LOOK_ALT.quality} width={1024} height={1024} loading="lazy" />
+              <span className="quality-tag" aria-hidden="true"><span className="tag-hole" />Checked by hand</span>
+            </figure>
+          )}
+        </div>
+      </section>
 
       <section className="wrap band-tight" aria-labelledby="new-h">
         <div className="band-head">
@@ -323,17 +344,6 @@ export default function Home() {
         </div>
       )}
 
-      {shopSizes.length > 0 && (
-        <section className="wrap band-tight" aria-labelledby="size-shop-h">
-          <h2 id="size-shop-h">Shop your size</h2>
-          <ul className="budgets shop-sizes">
-            {shopSizes.map(({ size, n }) => (
-              <li key={size}><Link href={`/shop?size=${encodeURIComponent(size)}`}><span>Size</span> <strong>{size}</strong> <small>{n} {n === 1 ? "piece" : "pieces"}</small></Link></li>
-            ))}
-          </ul>
-        </section>
-      )}
-
       {budgets.length > 0 && (
         <section className="wrap band-tight" aria-labelledby="budget-h">
           <h2 id="budget-h">Shop by budget</h2>
@@ -344,33 +354,6 @@ export default function Home() {
           </ul>
         </section>
       )}
-
-      <section className="quality-band" aria-labelledby="quality-h">
-        <div className={`wrap${qualityImg ? " quality-wrap" : ""}`}>
-          <div>
-            <h2 id="quality-h">Brand quality, checked by hand</h2>
-            <p className="lede">Brands can&apos;t sell a piece with a flaw at full price. You get their quality at a small-flaw price.</p>
-            <ul className="quality">
-              {QUALITY.map(([title, text]) => (
-                <li key={title}>
-                  <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="12" r="10" /><path d="m7.5 12.5 3 3 6-6.5" />
-                  </svg>
-                  <p><strong>{title}</strong> {text}</p>
-                </li>
-              ))}
-            </ul>
-            <p><Link href="/grades" className="text-link">How we grade a flaw</Link></p>
-          </div>
-          {qualityImg && (
-            <figure className="quality-photo">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={qualityImg} srcSet={lookSrcSet("quality", 1200)} sizes="(min-width: 760px) 50vw, 100vw" alt={LOOK_ALT.quality} width={1024} height={1024} loading="lazy" />
-              <span className="quality-tag" aria-hidden="true"><span className="tag-hole" />Checked by hand</span>
-            </figure>
-          )}
-        </div>
-      </section>
 
       <section className="wrap band-tight" aria-labelledby="g-home-h">
         <div className="g-card">
