@@ -18,6 +18,8 @@ Boldness is spent there. Everything else stays quiet.
 
 The owner tried extra party colours (indigo, gold, lilac) on 24 Dec 2026 and chose to stay with the brand colours only: ink, lime and paper.
 
+The site has no dark theme and opts out of forced dark modes (`color-scheme: only light`, `darkreader-lock`). Without that, a phone browser in dark mode repainted lime as dark olive (#1F3A00-ish) and paper as near-black; the owner asked for the brand colours back on 30 Dec 2026.
+
 Ink and Lime are the brand pair Tejas chose. The exact lime will be swapped for the logo file's value once final (`--lime` in `globals.css`, plus `tools/listing-maker.html` and the OG image).
 
 ## Type

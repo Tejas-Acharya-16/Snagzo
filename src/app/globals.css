@@ -3,6 +3,7 @@
    condensed type is the size-tag letterforms. */
 
 :root {
+  color-scheme: only light; /* no forced dark mode: lime stays lime (see layout.tsx viewport) */
   --flaw: #d92d20; /* only for marking a flaw: white text on it is 4.8:1 */
   --ink: #0d100e;
   --lime: #c8f135;

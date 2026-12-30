@@ -32,9 +32,13 @@ export const metadata: Metadata = {
   // Google Search Console ownership check for the URL-prefix property https://snagzo.snagzoindia.workers.dev/.
   // Keep it: removing the tag un-verifies the site. A new domain needs its own property and tag.
   verification: { google: "qq0GObyniVBCBTRZ0ck3lMbTEBLeAw7bIBwuUm1qZWk" },
+  // tells the Dark Reader extension (and browsers built on it) to leave the brand colours alone
+  other: { "darkreader-lock": "" },
 };
 
-export const viewport: Viewport = { themeColor: "#0D100E", width: "device-width", initialScale: 1 };
+// "only light": the store is always ink, lime and paper. Phone browsers with a forced dark mode
+// (Chrome, Samsung Internet, dark-mode extensions) otherwise repaint lime as dark olive and paper as black (owner, 30 Dec 2026).
+export const viewport: Viewport = { themeColor: "#0D100E", colorScheme: "only light", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   preload("/fonts/archivo-latin.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
