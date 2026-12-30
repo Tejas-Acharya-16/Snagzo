@@ -64,7 +64,7 @@ export function Footer() {
         <div>
           <Logo />
           <p className="foot-line">Branded quality at small-flaw prices. One small flaw, shown before you pay. No first copies, no second-hand.</p>
-          {site.instagram && <p><a href={`https://instagram.com/${site.instagram}`} rel="noopener noreferrer" target="_blank">Instagram @{site.instagram}</a></p>}
+          {site.instagram && <p><a href={`https://www.instagram.com/${site.instagram}`} rel="noopener noreferrer me" target="_blank">Instagram @{site.instagram}</a></p>}
           {site.email && <p><a href={`mailto:${site.email}`}>{site.email}</a></p>}
         </div>
         <nav aria-label="Shop">

@@ -75,6 +75,11 @@ describe("store structured data", () => {
     expect(json.includes('"email"')).toBe(Boolean(site.email));
     expect(json.includes("instagram.com")).toBe(Boolean(site.instagram));
   });
+  it("ties the store to its official Instagram account", () => {
+    const store = (storeJsonLd()["@graph"] as Record<string, unknown>[])[0]!;
+    expect(store.sameAs).toEqual(["https://www.instagram.com/snagzoindia"]);
+    expect(llmsText()).toContain("Instagram: https://www.instagram.com/snagzoindia.");
+  });
 });
 
 describe("search snippets and canonical URLs", () => {
