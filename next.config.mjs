@@ -1,4 +1,5 @@
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 
 // Security headers. The site loads nothing from other origins (fonts are self-hosted),
 // so the policy can stay tight. 'unsafe-inline' is needed for the inline bootstrap
@@ -37,6 +38,10 @@ const LOOKS = existsSync("public/look")
 // Workers Builds and GitHub Actions give the commit; a local build uses the time.
 const BUILD = (process.env.WORKERS_CI_COMMIT_SHA || process.env.GITHUB_SHA || "").slice(0, 10) || Date.now().toString(36);
 
+// The catalogue's version: the same first 12 hex of SHA-256 over products.json that the Java Commerce Core reports,
+// so the quote shadow compares answers only when both sides priced from the same catalogue.
+const CATALOG_VERSION = createHash("sha256").update(readFileSync("src/data/products.json")).digest("hex").slice(0, 12);
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
@@ -44,7 +49,7 @@ const nextConfig = {
   ...(preview ? { output: "export", trailingSlash: true } : {}),
   // Claude artifact preview only: a placeholder base path that scripts/make-preview.mjs swaps for the real one at run time
   ...(preview && process.env.SNAGZO_PREVIEW_BASE ? { basePath: process.env.SNAGZO_PREVIEW_BASE } : {}),
-  env: { SNAGZO_LOOKS: LOOKS, SNAGZO_BUILD: BUILD },
+  env: { SNAGZO_LOOKS: LOOKS, SNAGZO_BUILD: BUILD, SNAGZO_CATALOG_VERSION: CATALOG_VERSION },
   poweredByHeader: false,
   reactStrictMode: true,
   // the guide moved when the owner dropped the words "factory second" (27 Dec 2026); old links still land on it

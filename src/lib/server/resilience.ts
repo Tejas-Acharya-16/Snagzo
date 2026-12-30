@@ -121,6 +121,8 @@ export const breakers = {
   db: new CircuitBreaker("database", { failureThreshold: 5, openMs: 20_000, isFailure: isRetryable }),
   payments: new CircuitBreaker("payments", { failureThreshold: 4, openMs: 30_000, isFailure: isRetryable }),
   ai: new CircuitBreaker("ai", { failureThreshold: 3, openMs: 60_000, isFailure: isRetryable }),
+  // the Java Commerce Core on a free host: after 3 misses (asleep, slow, down) the Worker answers by itself for 30 s
+  core: new CircuitBreaker("core", { failureThreshold: 3, openMs: 30_000, isFailure: isRetryable }),
 };
 
 export function resetBreakers() {
@@ -128,5 +130,5 @@ export function resetBreakers() {
 }
 
 export function breakerStates(): Record<keyof typeof breakers, BreakerState> {
-  return { db: breakers.db.state(), payments: breakers.payments.state(), ai: breakers.ai.state() };
+  return { db: breakers.db.state(), payments: breakers.payments.state(), ai: breakers.ai.state(), core: breakers.core.state() };
 }

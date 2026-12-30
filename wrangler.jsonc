@@ -40,6 +40,7 @@
     { "name": "RL_TRACK", "namespace_id": "4106", "simple": { "limit": 6, "period": 60 } },
     { "name": "RL_REVIEW", "namespace_id": "4107", "simple": { "limit": 6, "period": 60 } },
     { "name": "RL_VIEW", "namespace_id": "4108", "simple": { "limit": 120, "period": 60 } },
-    { "name": "RL_ADMIN", "namespace_id": "4109", "simple": { "limit": 10, "period": 60 } }
+    { "name": "RL_ADMIN", "namespace_id": "4109", "simple": { "limit": 10, "period": 60 } },
+    { "name": "RL_FIT", "namespace_id": "4110", "simple": { "limit": 30, "period": 60 } }
   ]
 }
