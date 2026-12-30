@@ -110,8 +110,8 @@ export function buildScene(fit: FitResult, garmentColor: string): Built {
 
   // the piece, from its measured size; never smaller than the body under it
   const marks: THREE.Object3D[] = [];
-  let garmentTop = shoulderY;
-  let garmentBottom = hipY;
+  let garmentTop: number;
+  let garmentBottom: number;
   if (kind !== "bottom") {
     const length = g.length ?? (kind === "dress" ? 0.5 * H : 0.4 * H);
     const top = shoulderY + 1.5;

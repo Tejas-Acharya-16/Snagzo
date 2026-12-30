@@ -1,0 +1,12 @@
+# Secret scan settings: gitleaks' own rules, plus two values that are fake on purpose.
+# Both are test-only HMAC secrets shared by the TypeScript and Java edge-signing tests (contracts/vectors/edge.json,
+# scripts/contract-vectors.ts, core-service ApiTest). They sign nothing real. Add nothing here that is a real key.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake test secrets for the edge-signing contract tests"
+regexes = [
+  '''^test-edge-secret-0123456789abcdef0123456789$''',
+  '''^test-secret-for-the-api-test-0123456789$''',
+]

@@ -84,7 +84,7 @@ export function DropAlerts() {
     return state === "not-set-up" ? <p className="small muted">Drop alerts are coming soon.</p> : null;
   }
   if (state === "iphone-install") return <p className="small muted">On iPhone, add Snagzo to your Home Screen to get Friday drop alerts.</p>;
-  if (state === "denied") return <p className="small muted">Notifications are blocked for Snagzo in this browser's settings.</p>;
+  if (state === "denied") return <p className="small muted">Notifications are blocked for Snagzo in this browser’s settings.</p>;
   if (state === "on") {
     return (
       <p className="small drop-alerts-on">

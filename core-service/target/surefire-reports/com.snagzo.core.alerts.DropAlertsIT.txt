@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: com.snagzo.core.alerts.DropAlertsIT
--------------------------------------------------------------------------------
-Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.909 s -- in com.snagzo.core.alerts.DropAlertsIT
