@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
-import { CrumbLd } from "@/components/JsonLd";
+import { CrumbLd, JsonLd } from "@/components/JsonLd";
+import { site } from "@/config/site";
+import { aboutJsonLd } from "@/lib/seo";
 import { ReviewsBand } from "@/components/Reviews";
 import { PromiseBand } from "@/components/PromiseBand";
 import Link from "next/link";
@@ -16,6 +18,7 @@ export default function About() {
     <>
     <div className="wrap page narrow">
       <CrumbLd trail={[{ name: "About Snagzo", path: "/about" }]} />
+      <JsonLd data={aboutJsonLd()} />
       <h1>About Snagzo</h1>
       <p className="lede">Snagzo started in a stocklot shop.</p>
       <p>
@@ -34,7 +37,16 @@ export default function About() {
         <li>Every flaw is photographed, measured and graded by the same rules, written on the <Link href="/grades">grading page</Link>.</li>
         <li>Reviews on this site are written by people who bought, and only with their yes.</li>
       </ul>
-      <p className="muted">Based in Bengaluru. Shipping across Karnataka first, India-wide next.</p>
+      <h2>Snagzo at a glance</h2>
+      <dl className="facts">
+        <div><dt>What it is</dt><dd>An online store that sells original brand clothes with one small flaw, shown before you buy, for much less than the tag price.</dd></div>
+        <div><dt>Where</dt><dd>Bengaluru, Karnataka, India. Shipping across Karnataka first, India-wide next.</dd></div>
+        <div><dt>Online since</dt><dd>December 2026</dd></div>
+        <div><dt>Official website</dt><dd>{site.url.replace("https://", "")}</dd></div>
+        {site.instagram && <div><dt>Instagram</dt><dd><a href={`https://www.instagram.com/${site.instagram}`} rel="noopener noreferrer me" target="_blank">@{site.instagram}</a></dd></div>}
+        {site.email && <div><dt>Contact</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></div>}
+      </dl>
+      <p className="muted">Other businesses and accounts with similar names, such as snagzo.com, are not connected to this store. Snagzo is also not affiliated with any brand it sells.</p>
     </div>
     <ReviewsBand compact />
     <PromiseBand />

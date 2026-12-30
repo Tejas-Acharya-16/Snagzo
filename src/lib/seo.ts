@@ -8,7 +8,7 @@
 //  * No review or rating markup: our reviews are about the shop, not about one piece.
 import type { Metadata } from "next";
 import { site } from "@/config/site";
-import { gradeLabel, imageUrl, priceOf, offOf, type Product } from "@/lib/products";
+import { gradeLabel, imageUrl, priceOf, offOf, sizesOf, type Product } from "@/lib/products";
 import { inr } from "@/lib/pricing";
 
 const abs = (path: string) => `${site.url}${path}`;
@@ -16,7 +16,7 @@ const abs = (path: string) => `${site.url}${path}`;
 /** The site-wide search snippet (under 155 characters). */
 export const SITE_DESCRIPTION =
   "Original brand clothes for men and women from Bengaluru, for much less. Each has one flaw, shown clearly before you buy.";
-export const SITE_TITLE = "Snagzo: branded clothes with one small flaw, at honest prices";
+export const SITE_TITLE = "Snagzo: branded clothes with one small flaw, honest prices";
 const OG_IMAGE = { url: "/og.png", width: 1200, height: 630, alt: "Snagzo: branded clothes with one honest flaw" };
 
 /**
@@ -78,43 +78,65 @@ export function shippingDetails(price: number) {
   };
 }
 
-/** Product + breadcrumb markup for a real piece. Null for samples. */
-export function productJsonLd(p: Product) {
-  if (p.sample) return null;
+/** One real piece as a schema.org Product with its offer. */
+function productNode(p: Product) {
   const price = priceOf(p);
-  const section = p.fit === "women" ? "women" : "men";
   const url = abs(`/p/${p.id}`);
   const shipping = shippingDetails(price);
   return {
+    "@type": "Product",
+    "@id": `${url}#product`,
+    name: `${p.brand} ${p.title}`,
+    description: `${p.brand} ${p.title}, size ${p.size}. ${gradeLabel(p)}: ${p.defects.map((d) => d.note).join(" ")}`.slice(0, 5000),
+    sku: p.id,
+    brand: { "@type": "Brand", name: p.brand },
+    image: p.images.map((f) => abs(imageUrl(p, f))),
+    size: p.size,
+    ...(p.material ? { material: p.material } : {}),
+    ...(p.origin ? { countryOfOrigin: p.origin } : {}),
+    // the flaw, in words a shopping or AI answer can repeat: grade, size and side of every flaw
+    additionalProperty: [
+      { "@type": "PropertyValue", name: "Flaw grade", value: gradeLabel(p) },
+      ...p.defects.map((d, i) => ({ "@type": "PropertyValue", name: p.defects.length > 1 ? `Flaw ${i + 1}` : "Flaw", value: `${d.side === "inside" ? "Inside" : "Outside"}: ${d.note}` })),
+    ],
+    offers: {
+      "@type": "Offer",
+      url,
+      priceCurrency: "INR",
+      price,
+      itemCondition: "https://schema.org/DamagedCondition",
+      availability: p.status === "available" ? "https://schema.org/InStock" : "https://schema.org/SoldOut",
+      seller: { "@type": "Organization", name: site.name },
+      ...(shipping ? { shippingDetails: shipping } : {}),
+    },
+  };
+}
+
+/**
+ * Product + breadcrumb markup for a real piece. Null for samples. A piece sold in several sizes (a group) is
+ * marked up as a ProductGroup whose variants are the real sizes, so Google and AI answers see one shirt in
+ * five sizes instead of five unrelated shirts.
+ */
+export function productJsonLd(p: Product) {
+  if (p.sample) return null;
+  const section = p.fit === "women" ? "women" : "men";
+  const url = abs(`/p/${p.id}`);
+  const sizes = sizesOf(p).filter((x) => !x.sample);
+  const main = sizes.length > 1 && p.group
+    ? {
+        "@type": "ProductGroup",
+        "@id": abs(`/p/${sizes[0]!.id}#group`),
+        name: `${p.brand} ${p.title}`,
+        productGroupID: p.group,
+        brand: { "@type": "Brand", name: p.brand },
+        variesBy: "https://schema.org/size",
+        hasVariant: sizes.map((x) => ({ ...productNode(x), inProductGroupWithID: p.group })),
+      }
+    : productNode(p);
+  return {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "Product",
-        "@id": `${url}#product`,
-        name: `${p.brand} ${p.title}`,
-        description: `${p.brand} ${p.title}, size ${p.size}. ${gradeLabel(p)}: ${p.defects.map((d) => d.note).join(" ")}`.slice(0, 5000),
-        sku: p.id,
-        brand: { "@type": "Brand", name: p.brand },
-        image: p.images.map((f) => abs(imageUrl(p, f))),
-        size: p.size,
-        ...(p.material ? { material: p.material } : {}),
-        ...(p.origin ? { countryOfOrigin: p.origin } : {}),
-        // the flaw, in words a shopping or AI answer can repeat: grade, size and side of every flaw
-        additionalProperty: [
-          { "@type": "PropertyValue", name: "Flaw grade", value: gradeLabel(p) },
-          ...p.defects.map((d, i) => ({ "@type": "PropertyValue", name: p.defects.length > 1 ? `Flaw ${i + 1}` : "Flaw", value: `${d.side === "inside" ? "Inside" : "Outside"}: ${d.note}` })),
-        ],
-        offers: {
-          "@type": "Offer",
-          url,
-          priceCurrency: "INR",
-          price,
-          itemCondition: "https://schema.org/DamagedCondition",
-          availability: p.status === "available" ? "https://schema.org/InStock" : "https://schema.org/SoldOut",
-          seller: { "@type": "Organization", name: site.name },
-          ...(shipping ? { shippingDetails: shipping } : {}),
-        },
-      },
+      main,
       {
         "@type": "BreadcrumbList",
         itemListElement: [
@@ -138,7 +160,9 @@ export function storeJsonLd() {
         "@id": `${site.url}#store`,
         name: site.name,
         url: site.url,
-        logo: abs("/icon.svg"),
+        // a 512 px square PNG of the stitched-Z icon (Google wants a raster logo of at least 112 px)
+        logo: abs("/icons/icon-512.png"),
+        image: abs("/og.png"),
         slogan: site.tagline,
         description: SITE_DESCRIPTION,
         // where the shop is and where it delivers today; no street address until the owner publishes one
@@ -155,6 +179,20 @@ export function storeJsonLd() {
       { "@type": "WebSite", "@id": `${site.url}#website`, name: site.name, url: site.url, inLanguage: "en-IN", publisher: { "@id": `${site.url}#store` } },
     ],
   };
+}
+
+/** The About page: an AboutPage about the store itself, so answer engines can tie the brand name to this site. */
+export function aboutJsonLd() {
+  return graphOf({
+    "@type": "AboutPage",
+    "@id": `${abs("/about")}#page`,
+    url: abs("/about"),
+    name: `About ${site.name}`,
+    inLanguage: "en-IN",
+    isPartOf: { "@id": `${site.url}#website` },
+    about: { "@id": `${site.url}#store` },
+    mainEntity: { "@id": `${site.url}#store` },
+  }, storeJsonLd()["@graph"][0]!);
 }
 
 /** Breadcrumb trail for an info page: Home, then each step. The last step is the page itself. */
