@@ -26,6 +26,7 @@ import { site } from "@/config/site";
 import { askLink } from "@/lib/whatsapp";
 import { freeDelivery, shippingSentence } from "@/lib/shippingText";
 import { SizeGuide } from "@/components/SizeGuide";
+import { FitStudio } from "@/components/fit/FitStudio";
 import { sizeLabel, sizeNumber, sizeNumberNote, sizeSpoken } from "@/lib/sizeNumber";
 
 type Params = { id: string };
@@ -142,6 +143,11 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           {!isShownSample(p) && p.status !== "sold" && freeDelivery && <p className="free-strip">Free delivery on every order</p>}
 
           <FlawBox p={p} />
+
+          {Object.keys(p.measurements).length > 0 && (
+            <FitStudio pieceId={p.id} defaultShape={p.fit === "women" ? "female" : "male"} photo={imageUrl(p, p.images[0]!)}
+              sizeHref={Object.fromEntries(sizesOf(p).map((x) => [x.id, `/p/${x.id}`]))} />
+          )}
 
           <div className="buy">
             <ReserveButton p={p} />

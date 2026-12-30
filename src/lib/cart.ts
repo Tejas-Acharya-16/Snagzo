@@ -36,7 +36,7 @@ export type CartQuote = {
 
 const rupees = (n: number) => Math.max(0, Math.floor(n));
 
-export function quoteCart(items: Product[], opts: { code?: string | null; payment?: PaymentMethod; ctx?: CodeContext; fixes?: string[] } = {}): CartQuote {
+export function quoteCart(items: Product[], opts: { code?: string | null; payment?: PaymentMethod; ctx?: CodeContext; fixes?: string[]; now?: Date } = {}): CartQuote {
   const count = items.length;
   // a piece sold at a set price with no tag price counts at its own price, so it adds no "tag saving"
   const mrpTotal = items.reduce((s, p) => s + (p.mrp ?? priceOf(p)), 0);
@@ -52,7 +52,7 @@ export function quoteCart(items: Product[], opts: { code?: string | null; paymen
   let codeError: string | null = null;
   const raw = (opts.code ?? "").trim().toUpperCase();
   if (raw) {
-    const coupon = findCoupon(raw);
+    const coupon = findCoupon(raw, opts.now);
     if (coupon) {
       if (afterOffers < coupon.minSubtotal) codeError = `${coupon.code} needs a cart of ₹${coupon.minSubtotal} or more.`;
       else if (coupon.firstOrderOnly && opts.ctx?.firstOrder === false) codeError = `${coupon.code} is for a first order only.`;

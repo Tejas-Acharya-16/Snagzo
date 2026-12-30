@@ -76,8 +76,11 @@ async function stockCaps(ids: string[]): Promise<Record<string, number>> {
   }
 }
 
-async function codeContext(store: Store, code: string, phone: string | undefined) {
-  const ctx: { firstOrder?: boolean; referralValid?: boolean } = {};
+/** What the server read about the buyer's code; stays on the server (the Core's quote shadow gets it, the browser never does). */
+export type CodeCtx = { firstOrder?: boolean; referralValid?: boolean };
+
+async function codeContext(store: Store, code: string, phone: string | undefined): Promise<CodeCtx> {
+  const ctx: CodeCtx = {};
   if (phone && /^[6-9]\d{9}$/.test(phone)) ctx.firstOrder = (await store.paidOrdersForPhone(phone)) === 0;
   const c = code.trim().toUpperCase();
   if (REFERRAL_PATTERN.test(c)) {
@@ -87,13 +90,13 @@ async function codeContext(store: Store, code: string, phone: string | undefined
   return ctx;
 }
 
-export async function quote(store: Store, body: QuoteIn): Promise<{ ok: true; quote: CartQuote; methods: Methods; unavailable: string[] } | Fail> {
+export async function quote(store: Store, body: QuoteIn): Promise<{ ok: true; quote: CartQuote; methods: Methods; unavailable: string[]; ctx: CodeCtx } | Fail> {
   const r = resolveItems(body.ids, await stockCaps(body.ids));
   if (!r.ok) return r;
   const taken = new Set(await store.unavailable());
   const unavailable = [...new Set(r.items.filter((p) => taken.has(p.id)).map((p) => p.id))];
   const ctx = await codeContext(store, body.code, body.phone);
-  return { ok: true, quote: quoteCart(r.items, { code: body.code, payment: body.payment, ctx, fixes: body.fixes }), methods: methods(), unavailable };
+  return { ok: true, quote: quoteCart(r.items, { code: body.code, payment: body.payment, ctx, fixes: body.fixes }), methods: methods(), unavailable, ctx };
 }
 
 export type PlaceResult =

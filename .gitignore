@@ -26,3 +26,6 @@ private/
 ops-service/target/
 ops-web/dist/
 coverage/
+
+# Commerce Core build output
+core-service/target/

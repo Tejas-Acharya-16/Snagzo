@@ -1,0 +1,4 @@
+gradio>=5
+spaces
+pillow
+fashn-vton @ git+https://github.com/fashn-AI/fashn-vton-1.5.git

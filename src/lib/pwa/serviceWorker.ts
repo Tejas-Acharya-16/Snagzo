@@ -157,5 +157,29 @@ self.addEventListener("fetch", (event) => {
   else if (kind === "static") event.respondWith(staticFile(event));
   else if (kind === "picture") event.respondWith(picture(event));
 });
+
+// Friday drop alerts: the push carries nothing; ask the shop what to say, and open the newest pieces on a tap.
+self.addEventListener("push", (event) => {
+  event.waitUntil((async () => {
+    let d = { title: "The Friday drop is live", body: "See what is new on Snagzo.", url: "/shop?sort=new" };
+    try {
+      const r = await fetch("/api/drops/latest", { cache: "no-store" });
+      if (r.ok) d = Object.assign(d, await r.json());
+    } catch (e) {}
+    const url = typeof d.url === "string" && d.url.startsWith("/") && !d.url.startsWith("//") ? d.url : "/shop?sort=new";
+    await self.registration.showNotification(String(d.title).slice(0, 60), { body: String(d.body).slice(0, 120), icon: "/icon1.png", badge: "/icon1.png", tag: "friday-drop", data: { url } });
+  })());
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || "/shop?sort=new";
+  event.waitUntil((async () => {
+    for (const c of await self.clients.matchAll({ type: "window", includeUncontrolled: true })) {
+      if (new URL(c.url).origin === self.location.origin && "focus" in c) { await c.navigate(url); return c.focus(); }
+    }
+    return self.clients.openWindow(url);
+  })());
+});
 `;
 }

@@ -48,6 +48,13 @@ A storefront for one-of-a-kind branded clothes with a graded flaw. Next.js App R
 - Encryption, event hashes and pricing must match `contracts/vectors` in both languages (`npm run contracts` rewrites them; both test suites read them).
 - Checks: `cd ops-service && mvn verify` (needs Docker for Testcontainers), `cd ops-web && npm run check`, `docker compose --profile demo up --build`.
 
+## Commerce Core (core-service)
+- Spring Boot (Java 21) behind the Worker. Only signed calls from the Worker reach it. Every Worker call to it has a working fallback; never make the store depend on the Core being awake.
+- Shop rules come from the TypeScript config through `npm run contracts` (contracts/commerce.json). Change the config, run the script, commit both. Fit Studio's source is Java: change `FitEngine`/`FlawPlacer`, run `mvn test -Dsnagzo.writeFitVectors=true`, then make `src/lib/fit.ts` match.
+- Height, weight and try-on photos are never stored or logged, on either side. Try-on runs only after the buyer ticks consent; its picture always says it does not show the flaw.
+- Switches (`CORE_SHADOW`, `CORE_CHECKOUT`, `TRYON_ON`, `VAPID_PUBLIC_KEY`) are the owner's to turn on.
+- Checks: `cd core-service && mvn verify` (with `SNAGZO_TEST_DATABASE_URL` for the Postgres tests).
+
 ## Commands
 `npm run dev`, `npm run check`, `npm run validate`, `npm run launch-check`, `npm run photos -- <id> <files>`, `npm run spin -- <id> <photos in turn order>`.
 

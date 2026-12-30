@@ -1229,3 +1229,49 @@ body:has(.chat-panel) .install-card { display: none; }
 .facts dt { font-weight: 700; }
 .facts dd { margin: 0; }
 @media (max-width: 520px) { .facts > div { grid-template-columns: 1fr; gap: 2px; } }
+
+/* Fit Studio: height and weight in, this exact piece and its flaws on a turning figure out */
+.fit-studio { margin: 18px 0; padding: 16px; border: 2px dashed var(--ink); border-radius: 16px; background: var(--white); }
+.fit-h { font-family: var(--head, inherit); font-size: 1.25rem; margin: 0 0 4px; }
+.fit-h3 { font-size: 1.05rem; margin: 18px 0 6px; }
+.fit-form { display: grid; gap: 12px; margin-top: 10px; }
+.fit-form > label { display: grid; gap: 4px; font-weight: 700; }
+.fit-form input[type="number"] { min-height: 48px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 10px; font: inherit; background: var(--paper); }
+.fit-seg { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.fit-seg-4 { grid-template-columns: repeat(4, 1fr); }
+.fit-seg legend { font-weight: 700; margin-bottom: 6px; padding: 0; }
+.fit-seg label { position: relative; display: grid; place-items: center; min-height: 44px; border: 2px solid var(--ink); border-radius: 10px; cursor: pointer; font-size: 0.92rem; }
+.fit-seg input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.fit-seg label:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+.fit-error { color: var(--flaw, #d92d20); font-weight: 700; }
+.fit-result { margin-top: 16px; border-top: 1px dashed var(--line); padding-top: 14px; }
+.fit-answer { font-size: 1.15rem; font-weight: 700; margin: 0 0 4px; }
+.fit-lines, .fit-flaws { margin: 8px 0; padding-left: 1.2rem; display: grid; gap: 4px; }
+.fit-lines li.fit-bad { color: var(--flaw, #d92d20); font-weight: 700; }
+.fit-hidden { display: inline-block; background: var(--lime); border: 2px solid var(--ink); border-radius: 999px; padding: 4px 12px; font-weight: 700; margin: 0 0 6px; }
+.fit-view { margin: 12px 0 6px; }
+.fit-canvas { width: 100%; aspect-ratio: 4 / 5; background: var(--stone); border-radius: 14px; overflow: hidden; cursor: grab; }
+.fit-canvas canvas { display: block; width: 100% !important; height: 100% !important; }
+.fit-loading { display: grid; place-items: center; color: var(--graphite); }
+.fit-turn { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+.fit-turn button { min-height: 44px; border: 2px solid var(--ink); border-radius: 10px; background: transparent; font: inherit; font-weight: 700; cursor: pointer; }
+.fit-turn button:hover { background: var(--ink); color: var(--lime); }
+@media (max-width: 400px) { .fit-seg-4 { grid-template-columns: repeat(2, 1fr); } }
+
+/* Friday drop alerts, inside the drop strip */
+.drop-alerts { display: grid; gap: 10px; width: 100%; margin-top: 8px; }
+.drop-alerts-btn { min-height: 40px; }
+.fit-seg-3 { grid-template-columns: repeat(3, 1fr); }
+.drop-sizes { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.drop-sizes legend { font-weight: 700; margin-bottom: 6px; padding: 0; }
+.drop-sizes label { position: relative; min-width: 44px; min-height: 40px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 10px; cursor: pointer; font-size: 0.9rem; padding: 0 8px; }
+.drop-sizes input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.drop-sizes label:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+.linkish { background: none; border: 0; padding: 0; font: inherit; text-decoration: underline; cursor: pointer; color: inherit; }
+
+/* Fit Studio: optional photo try-on */
+.tryon { margin-top: 16px; border-top: 1px dashed var(--line); padding-top: 12px; display: grid; gap: 10px; }
+.tryon-consent { align-items: flex-start; }
+.tryon-file { display: grid; gap: 4px; font-weight: 700; }
+.tryon-out { margin: 0; display: grid; gap: 6px; }
+.tryon-out img { width: 100%; border-radius: 14px; border: 2px solid var(--ink); }

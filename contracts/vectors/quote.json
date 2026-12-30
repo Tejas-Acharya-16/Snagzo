@@ -1,0 +1,565 @@
+{
+  "note": "Carts priced by src/lib/cart.ts quoteCart. core-service QuoteEngine must give the same quote for each.",
+  "pieces": [
+    {
+      "id": "v-shirt",
+      "sample": false,
+      "title": "v-shirt",
+      "brand": "Test",
+      "category": "shirt",
+      "fit": "men",
+      "size": "M",
+      "measurements": {},
+      "material": null,
+      "origin": null,
+      "mrp": 2499,
+      "grade": "small",
+      "off": 75,
+      "price": null,
+      "defects": [
+        {
+          "x": 50,
+          "y": 50,
+          "image": 1,
+          "note": "A small mark near the hem, about 1 cm.",
+          "side": "outside",
+          "fix": null
+        }
+      ],
+      "images": [
+        "1.webp"
+      ],
+      "spin": null,
+      "aspect": 1.25,
+      "labelPhoto": "label.webp",
+      "status": "available",
+      "stock": "one",
+      "addedAt": "2026-12-01T00:00:00Z",
+      "note": null,
+      "group": null,
+      "photosFrom": null
+    },
+    {
+      "id": "v-jeans",
+      "sample": false,
+      "title": "v-jeans",
+      "brand": "Test",
+      "category": "jeans",
+      "fit": "men",
+      "size": "M",
+      "measurements": {},
+      "material": null,
+      "origin": null,
+      "mrp": 3999,
+      "grade": "small",
+      "off": 80,
+      "price": null,
+      "defects": [
+        {
+          "x": 50,
+          "y": 50,
+          "image": 1,
+          "note": "A small mark near the hem, about 1 cm.",
+          "side": "outside",
+          "fix": null
+        }
+      ],
+      "images": [
+        "1.webp"
+      ],
+      "spin": null,
+      "aspect": 1.25,
+      "labelPhoto": "label.webp",
+      "status": "available",
+      "stock": "one",
+      "addedAt": "2026-12-01T00:00:00Z",
+      "note": null,
+      "group": null,
+      "photosFrom": null
+    },
+    {
+      "id": "v-jacket",
+      "sample": false,
+      "title": "v-jacket",
+      "brand": "Test",
+      "category": "jacket",
+      "fit": "men",
+      "size": "M",
+      "measurements": {},
+      "material": null,
+      "origin": null,
+      "mrp": 6999,
+      "grade": "large",
+      "off": 85,
+      "price": null,
+      "defects": [
+        {
+          "x": 1,
+          "y": 1,
+          "image": 1,
+          "note": "An open seam under the left arm, 3 cm.",
+          "side": "outside",
+          "fix": "stitch"
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "image": 1,
+          "note": "A loose thread at the cuff, 2 cm.",
+          "side": "outside",
+          "fix": "thread"
+        }
+      ],
+      "images": [
+        "1.webp"
+      ],
+      "spin": null,
+      "aspect": 1.25,
+      "labelPhoto": "label.webp",
+      "status": "available",
+      "stock": "one",
+      "addedAt": "2026-12-01T00:00:00Z",
+      "note": null,
+      "group": null,
+      "photosFrom": null
+    },
+    {
+      "id": "v-set",
+      "sample": false,
+      "title": "v-set",
+      "brand": "Test",
+      "category": "shirt",
+      "fit": "men",
+      "size": "M",
+      "measurements": {},
+      "material": null,
+      "origin": null,
+      "mrp": null,
+      "grade": "small",
+      "off": null,
+      "price": 799,
+      "defects": [
+        {
+          "x": 50,
+          "y": 50,
+          "image": 1,
+          "note": "A small mark near the hem, about 1 cm.",
+          "side": "outside",
+          "fix": null
+        }
+      ],
+      "images": [
+        "1.webp"
+      ],
+      "spin": null,
+      "aspect": 1.25,
+      "labelPhoto": "label.webp",
+      "status": "available",
+      "stock": "many",
+      "addedAt": "2026-12-01T00:00:00Z",
+      "note": null,
+      "group": null,
+      "photosFrom": null
+    },
+    {
+      "id": "v-cheap",
+      "sample": false,
+      "title": "v-cheap",
+      "brand": "Test",
+      "category": "shirt",
+      "fit": "men",
+      "size": "M",
+      "measurements": {},
+      "material": null,
+      "origin": null,
+      "mrp": 999,
+      "grade": "small",
+      "off": 80,
+      "price": null,
+      "defects": [
+        {
+          "x": 50,
+          "y": 50,
+          "image": 1,
+          "note": "A small mark near the hem, about 1 cm.",
+          "side": "outside",
+          "fix": null
+        }
+      ],
+      "images": [
+        "1.webp"
+      ],
+      "spin": null,
+      "aspect": 1.25,
+      "labelPhoto": "label.webp",
+      "status": "available",
+      "stock": "one",
+      "addedAt": "2026-12-01T00:00:00Z",
+      "note": null,
+      "group": null,
+      "photosFrom": null
+    }
+  ],
+  "cases": [
+    {
+      "name": "one piece, no code",
+      "ids": [
+        "v-shirt"
+      ],
+      "now": "2027-01-01T12:00:00+05:30",
+      "quote": {
+        "count": 1,
+        "mrpTotal": 2499,
+        "itemsTotal": 619,
+        "tagSaving": 1880,
+        "multiBuy": 0,
+        "code": null,
+        "codeDiscount": 0,
+        "codeLabel": null,
+        "codeError": null,
+        "shipping": 0,
+        "codFee": 0,
+        "fixTotal": 0,
+        "fixCount": 0,
+        "total": 619,
+        "totalSaving": 1880,
+        "nudges": [
+          "Add 2 more pieces to get 10% extra off."
+        ]
+      }
+    },
+    {
+      "name": "welcome code, first order",
+      "ids": [
+        "v-shirt",
+        "v-jeans"
+      ],
+      "code": "welcome100",
+      "ctx": {
+        "firstOrder": true
+      },
+      "now": "2027-01-01T12:00:00+05:30",
+      "quote": {
+        "count": 2,
+        "mrpTotal": 6498,
+        "itemsTotal": 1418,
+        "tagSaving": 5080,
+        "multiBuy": 0,
+        "code": "WELCOME100",
+        "codeDiscount": 100,
+        "codeLabel": "₹100 off your first order above ₹999",
+        "codeError": null,
+        "shipping": 0,
+        "codFee": 0,
+        "fixTotal": 0,
+        "fixCount": 0,
+        "total": 1318,
+        "totalSaving": 5180,
+        "nudges": [
+          "Add 1 more piece to get 10% extra off."
+        ]
+      }
+    },
+    {
+      "name": "welcome code, not first order",
+      "ids": [
+        "v-shirt",
+        "v-jeans"
+      ],
+      "code": "WELCOME100",
+      "ctx": {
+        "firstOrder": false
+      },
+      "now": "2027-01-01T12:00:00+05:30",
+      "quote": {
+        "count": 2,
+        "mrpTotal": 6498,
+        "itemsTotal": 1418,
+        "tagSaving": 5080,
+        "multiBuy": 0,
+        "code": null,
+        "codeDiscount": 0,
+        "codeLabel": null,
+        "codeError": "WELCOME100 is for a first order only.",
+        "shipping": 0,
+        "codFee": 0,
+        "fixTotal": 0,
+        "fixCount": 0,
+        "total": 1418,
+        "totalSaving": 5080,
+        "nudges": [
+          "Add 1 more piece to get 10% extra off."
+        ]
+      }
+    },
+    {
+      "name": "welcome code under minimum",
+      "ids": [
+        "v-cheap"
+      ],
+      "code": "WELCOME100",
+      "ctx": {
+        "firstOrder": true
+      },
+      "now": "2027-01-01T12:00:00+05:30",
+      "quote": {
+        "count": 1,
+        "mrpTotal": 999,
+        "itemsTotal": 199,
+        "tagSaving": 800,
+        "multiBuy": 0,
+        "code": null,
+        "codeDiscount": 0,
+        "codeLabel": null,
+        "codeError": "WELCOME100 needs a cart of ₹999 or more.",
+        "shipping": 0,
+        "codFee": 0,
+        "fixTotal": 0,
+        "fixCount": 0,
+        "total": 199,
+        "totalSaving": 800,
+        "nudges": [
+          "Add 2 more pieces to get 10% extra off."
+        ]
+      }
+    },
+    {
+      "name": "three pieces get multi-buy plus New Year code",
+      "ids": [
+        "v-shirt",
+        "v-jeans",
+        "v-jacket"
+      ],
+      "code": "NEWYEAR27",
+      "now": "2027-01-01T12:00:00+05:30",
+      "quote": {
+        "count": 3,
+        "mrpTotal": 13497,
+        "itemsTotal": 2467,
+        "tagSaving": 11030,
+        "multiBuy": 246,
+        "code": "NEWYEAR27",
+        "codeDiscount": 222,
+        "codeLabel": "Extra 10% off above ₹1,499, up to ₹300. Till 5 Jan",
+        "codeError": null,
+        "shipping": 0,
+        "codFee": 0,
+        "fixTotal": 0,
+        "fixCount": 0,
+        "total": 1999,
+        "totalSaving": 11498,
+        "nudges": []
+      }
+    },
+    {
+      "name": "New Year code after it ends",
+      "ids": [
+        "v-shirt",
+        "v-jeans",
+        "v-jacket"
+      ],
+      "code": "NEWYEAR27",
+      "now": "2027-01-10T12:00:00+05:30",
+      "quote": {
+        "count": 3,
+        "mrpTotal": 13497,
+        "itemsTotal": 2467,
+        "tagSaving": 11030,
+        "multiBuy": 246,
+        "code": null,
+        "codeDiscount": 0,
+        "codeLabel": null,
+        "codeError": "That code is not valid.",
+        "shipping": 0,
+        "codFee": 0,
+        "fixTotal": 0,
+        "fixCount": 0,
+        "total": 2221,
+        "totalSaving": 11276,
+        "nudges": []
+      }
+    },
+    {
+      "name": "percent code capped",
+      "ids": [
+        "v-jacket",
+        "v-jeans",
+        "v-shirt",
+        "v-set"
+      ],
+      "code": "SNAG5",
+      "now": "2027-01-10T12:00:00+05:30",
+      "quote": {
+        "count": 4,
+        "mrpTotal": 14296,
+        "itemsTotal": 3266,
+        "tagSaving": 11030,
+        "multiBuy": 326,
+        "code": "SNAG5",
+        "codeDiscount": 147,
+        "codeLabel": "5% off above ₹1,499, up to ₹150",
+        "codeError": null,
+        "shipping": 0,
+        "codFee": 0,
+        "fixTotal": 0,
+        "fixCount": 0,
+        "total": 2793,
+        "totalSaving": 11503,
+        "nudges": []
+      }
+    },
+    {
+      "name": "friend's referral",
+      "ids": [
+        "v-set"
+      ],
+      "code": "r-abc234",
+      "ctx": {
+        "firstOrder": true,
+        "referralValid": true
+      },
+      "now": "2027-01-01T12:00:00+05:30",
+      "quote": {
+        "count": 1,
+        "mrpTotal": 799,
+        "itemsTotal": 799,
+        "tagSaving": 0,
+        "multiBuy": 0,
+        "code": "R-ABC234",
+        "codeDiscount": 150,
+        "codeLabel": "Friend's referral: ₹150 off",
+        "codeError": null,
+        "shipping": 0,
+        "codFee": 0,
+        "fixTotal": 0,
+        "fixCount": 0,
+        "total": 649,
+        "totalSaving": 150,
+        "nudges": [
+          "Add 2 more pieces to get 10% extra off."
+        ]
+      }
+    },
+    {
+      "name": "referral that does not exist",
+      "ids": [
+        "v-set"
+      ],
+      "code": "R-ABC234",
+      "ctx": {
+        "firstOrder": true,
+        "referralValid": false
+      },
+      "now": "2027-01-01T12:00:00+05:30",
+      "quote": {
+        "count": 1,
+        "mrpTotal": 799,
+        "itemsTotal": 799,
+        "tagSaving": 0,
+        "multiBuy": 0,
+        "code": null,
+        "codeDiscount": 0,
+        "codeLabel": null,
+        "codeError": "That referral code is not valid.",
+        "shipping": 0,
+        "codFee": 0,
+        "fixTotal": 0,
+        "fixCount": 0,
+        "total": 799,
+        "totalSaving": 0,
+        "nudges": [
+          "Add 2 more pieces to get 10% extra off."
+        ]
+      }
+    },
+    {
+      "name": "garbage code",
+      "ids": [
+        "v-shirt"
+      ],
+      "code": "FREESTUFF",
+      "now": "2027-01-01T12:00:00+05:30",
+      "quote": {
+        "count": 1,
+        "mrpTotal": 2499,
+        "itemsTotal": 619,
+        "tagSaving": 1880,
+        "multiBuy": 0,
+        "code": null,
+        "codeDiscount": 0,
+        "codeLabel": null,
+        "codeError": "That code is not valid.",
+        "shipping": 0,
+        "codFee": 0,
+        "fixTotal": 0,
+        "fixCount": 0,
+        "total": 619,
+        "totalSaving": 1880,
+        "nudges": [
+          "Add 2 more pieces to get 10% extra off."
+        ]
+      }
+    },
+    {
+      "name": "cash on delivery with two fixes",
+      "ids": [
+        "v-jacket",
+        "v-shirt"
+      ],
+      "payment": "cod",
+      "fixes": [
+        "v-jacket",
+        "v-shirt"
+      ],
+      "now": "2027-01-01T12:00:00+05:30",
+      "quote": {
+        "count": 2,
+        "mrpTotal": 9498,
+        "itemsTotal": 1668,
+        "tagSaving": 7830,
+        "multiBuy": 0,
+        "code": null,
+        "codeDiscount": 0,
+        "codeLabel": null,
+        "codeError": null,
+        "shipping": 0,
+        "codFee": 49,
+        "fixTotal": 108,
+        "fixCount": 1,
+        "total": 1825,
+        "totalSaving": 7830,
+        "nudges": [
+          "Add 1 more piece to get 10% extra off."
+        ]
+      }
+    },
+    {
+      "name": "same size twice",
+      "ids": [
+        "v-set",
+        "v-set"
+      ],
+      "now": "2027-01-01T12:00:00+05:30",
+      "quote": {
+        "count": 2,
+        "mrpTotal": 1598,
+        "itemsTotal": 1598,
+        "tagSaving": 0,
+        "multiBuy": 0,
+        "code": null,
+        "codeDiscount": 0,
+        "codeLabel": null,
+        "codeError": null,
+        "shipping": 0,
+        "codFee": 0,
+        "fixTotal": 0,
+        "fixCount": 0,
+        "total": 1598,
+        "totalSaving": 0,
+        "nudges": [
+          "Add 1 more piece to get 10% extra off."
+        ]
+      }
+    }
+  ]
+}
