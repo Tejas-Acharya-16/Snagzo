@@ -64,6 +64,17 @@
       "darn": 149,
       "clean": 149
     },
-    "maxPerSize": 5
+    "fixLabels": {
+      "thread": "Trim and secure the loose thread",
+      "snag": "Ease the snag back into the fabric",
+      "stitch": "Re-stitch the open seam with matching thread",
+      "button": "Sew on a matching button",
+      "darn": "Darn the hole with matching thread",
+      "clean": "Professional spot cleaning"
+    },
+    "maxPerSize": 5,
+    "cod": true,
+    "onlyKarnataka": true,
+    "holdMinutes": 15
   }
 }

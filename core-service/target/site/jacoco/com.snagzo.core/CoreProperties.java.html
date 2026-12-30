@@ -25,7 +25,7 @@ public record CoreProperties(
 
 <span class="fc" id="L26">  public CoreProperties {</span>
 <span class="pc bpc" id="L27" title="1 of 2 branches missed.">    if (ratePerMinute &lt;= 0) ratePerMinute = 60;</span>
-<span class="pc bpc" id="L28" title="3 of 6 branches missed.">    if (requireEdge &amp;&amp; (edgeSecret == null || edgeSecret.length() &lt; 32)) {</span>
+<span class="pc bpc" id="L28" title="2 of 6 branches missed.">    if (requireEdge &amp;&amp; (edgeSecret == null || edgeSecret.length() &lt; 32)) {</span>
 <span class="nc" id="L29">      throw new IllegalStateException(&quot;SNAGZO_EDGE_SECRET must be set (32+ characters) when SNAGZO_REQUIRE_EDGE is true&quot;);</span>
     }
 <span class="fc" id="L31">  }</span>

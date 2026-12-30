@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ShopStore.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-service</a> &gt; <a href="index.source.html" class="el_package">com.snagzo.core.checkout</a> &gt; <span class="el_source">ShopStore.java</span></div><h1>ShopStore.java</h1><pre class="source lang-java linenums">package com.snagzo.core.checkout;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.security.SecureRandom;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.jdbc.core.simple.JdbcClient;
+
+/**
+ * The shop tables, through the same SQL functions the Worker uses (supabase/migrations). Selling a piece once is
+ * decided inside Postgres (advisory locks in hold_pieces and mark_cod_placed), so the Core and the Worker are
+ * interchangeable callers: whichever places an order, the database keeps the rule.
+ */
+public class ShopStore {
+  private static final String PLACED = &quot;('paid','cod_placed','packed','shipped','delivered')&quot;;
+  private static final String OPEN_COD = &quot;('cod_placed','packed','shipped')&quot;;
+  private static final String REF_ALPHABET = &quot;ABCDEFGHJKLMNPQRSTUVWXYZ23456789&quot;;
+<span class="fc" id="L19">  private static final SecureRandom RANDOM = new SecureRandom();</span>
+
+  private final JdbcClient jdbc;
+  private final ObjectMapper mapper;
+  private final PiiCipher cipher;
+  private final PhoneHasher hasher;
+
+<span class="fc" id="L26">  public ShopStore(JdbcClient jdbc, CheckoutProperties props, ObjectMapper mapper) {</span>
+<span class="fc" id="L27">    this.jdbc = jdbc;</span>
+<span class="fc" id="L28">    this.mapper = mapper;</span>
+<span class="pc bpc" id="L29" title="1 of 2 branches missed.">    this.cipher = props.piiSet() ? PiiCipher.fromBase64(props.piiKey(), props.piiKeyPrevious()) : null;</span>
+<span class="pc bpc" id="L30" title="1 of 2 branches missed.">    this.hasher = props.piiSet() ? PhoneHasher.fromBase64(props.piiHashKey()) : null;</span>
+<span class="fc" id="L31">  }</span>
+
+  public boolean encrypted() {
+<span class="nc bnc" id="L34" title="All 2 branches missed.">    return cipher != null;</span>
+  }
+
+  public boolean reachable() {
+    try {
+<span class="nc bnc" id="L39" title="All 2 branches missed.">      return jdbc.sql(&quot;select 1&quot;).query(Integer.class).single() == 1;</span>
+<span class="nc" id="L40">    } catch (RuntimeException e) {</span>
+<span class="nc" id="L41">      return false;</span>
+    }
+  }
+
+  /** What an existing order needs to answer a repeated checkout call. */
+<span class="fc" id="L46">  public record Existing(String status, String payment, String razorpayOrderId, int total) {}</span>
+
+  public Optional&lt;Existing&gt; find(String orderId) {
+<span class="fc" id="L49">    return jdbc.sql(&quot;select status, payment, razorpay_order_id, total from orders where id = :id&quot;).param(&quot;id&quot;, orderId)</span>
+<span class="fc" id="L50">        .query((rs, i) -&gt; new Existing(rs.getString(1), rs.getString(2), rs.getString(3), rs.getInt(4))).optional();</span>
+  }
+
+  /** Holds all the pieces for the order or none; returns the ids someone else is holding or bought. */
+  public List&lt;String&gt; holdPieces(List&lt;String&gt; ids, String orderId, int minutes) {
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">    if (ids.isEmpty()) return List.of();</span>
+<span class="fc" id="L56">    String[] arr = ids.toArray(String[]::new);</span>
+<span class="fc" id="L57">    List&lt;String&gt; taken = jdbc.sql(&quot;select unnest(coalesce(hold_pieces(cast(:ids as text[]), :order, :minutes), '{}'::text[]))&quot;)</span>
+<span class="fc" id="L58">        .param(&quot;ids&quot;, arr).param(&quot;order&quot;, orderId).param(&quot;minutes&quot;, minutes).query(String.class).list();</span>
+<span class="fc" id="L59">    return List.copyOf(taken);</span>
+  }
+
+  public void releaseHolds(String orderId) {
+<span class="fc" id="L63">    jdbc.sql(&quot;delete from piece_holds where order_id = :id&quot;).param(&quot;id&quot;, orderId).update();</span>
+<span class="fc" id="L64">  }</span>
+
+<span class="fc" id="L66">  public record NewOrder(String id, String createdAt, String payment, Object items, Object quote, Object address, String phone,</span>
+                         String razorpayOrderId, String referralCode, int total) {}
+
+  /** Inserts the order; contact details are sealed with the order id as authenticated data, as the Worker does. */
+  public void createOrder(NewOrder o) {
+<span class="fc" id="L71">    var q = jdbc.sql(&quot;&quot;&quot;</span>
+        insert into orders (id, created_at, status, payment, items, quote, address, phone, pii, phone_hash, razorpay_order_id, payment_id, referral_code, total)
+        values (:id, cast(:created as timestamptz), 'pending_payment', :payment, cast(:items as jsonb), cast(:quote as jsonb),
+                cast(:address as jsonb), :phone, :pii, :phoneHash, :rzp, null, :ref, :total)&quot;&quot;&quot;)
+<span class="fc" id="L75">        .param(&quot;id&quot;, o.id()).param(&quot;created&quot;, o.createdAt()).param(&quot;payment&quot;, o.payment())</span>
+<span class="fc" id="L76">        .param(&quot;items&quot;, json(o.items())).param(&quot;quote&quot;, json(o.quote()))</span>
+<span class="fc" id="L77">        .param(&quot;rzp&quot;, o.razorpayOrderId()).param(&quot;ref&quot;, o.referralCode()).param(&quot;total&quot;, o.total());</span>
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">    if (cipher != null) {</span>
+<span class="fc" id="L79">      q = q.param(&quot;address&quot;, null).param(&quot;phone&quot;, null)</span>
+<span class="fc" id="L80">          .param(&quot;pii&quot;, cipher.seal(json(o.address()), &quot;order:&quot; + o.id())).param(&quot;phoneHash&quot;, hasher.hash(o.phone()));</span>
+    } else {
+<span class="nc" id="L82">      q = q.param(&quot;address&quot;, json(o.address())).param(&quot;phone&quot;, o.phone()).param(&quot;pii&quot;, null).param(&quot;phoneHash&quot;, null);</span>
+    }
+<span class="fc" id="L84">    q.update();</span>
+<span class="fc" id="L85">  }</span>
+
+  /** &quot;ok&quot;, &quot;already&quot;, &quot;conflict&quot; or &quot;missing&quot;, from mark_cod_placed (002_harden_holds.sql). */
+  public String markCodPlaced(String orderId) {
+<span class="fc" id="L89">    String r = jdbc.sql(&quot;select mark_cod_placed(:id)::text&quot;).param(&quot;id&quot;, orderId).query(String.class).optional().orElse(null);</span>
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">    return r == null ? &quot;ok&quot; : r;</span>
+  }
+
+  public int paidOrdersForPhone(String phone) {
+<span class="fc" id="L94">    return countForPhone(phone, &quot;status in &quot; + PLACED);</span>
+  }
+
+  public int openCodOrdersForPhone(String phone) {
+<span class="fc" id="L98">    return countForPhone(phone, &quot;payment = 'cod' and status in &quot; + OPEN_COD);</span>
+  }
+
+  private int countForPhone(String phone, String where) {
+<span class="pc bpc" id="L102" title="1 of 2 branches missed.">    String who = hasher != null ? &quot;(phone_hash = :hash or phone = :phone)&quot; : &quot;phone = :phone&quot;;</span>
+<span class="fc" id="L103">    var q = jdbc.sql(&quot;select count(*) from (select 1 from orders where &quot; + who + &quot; and &quot; + where + &quot; limit 1) x&quot;).param(&quot;phone&quot;, phone);</span>
+<span class="pc bpc" id="L104" title="1 of 2 branches missed.">    if (hasher != null) q = q.param(&quot;hash&quot;, hasher.hash(phone));</span>
+<span class="fc" id="L105">    return q.query(Integer.class).single();</span>
+  }
+
+  /** The phone that owns a referral code, or empty. */
+  public Optional&lt;String&gt; referralOwner(String code) {
+<span class="nc" id="L110">    return jdbc.sql(&quot;select phone, phone_sealed from referral_codes where code = :code&quot;).param(&quot;code&quot;, code)</span>
+<span class="nc" id="L111">        .query((rs, i) -&gt; {</span>
+<span class="nc" id="L112">          String sealed = rs.getString(&quot;phone_sealed&quot;);</span>
+<span class="nc bnc" id="L113" title="All 4 branches missed.">          if (sealed != null &amp;&amp; cipher != null) return unquote(cipher.open(sealed, &quot;referral:&quot; + code));</span>
+<span class="nc" id="L114">          return rs.getString(&quot;phone&quot;);</span>
+<span class="nc" id="L115">        }).optional();</span>
+  }
+
+  /** The buyer's own code to share, made on their first placed order. */
+  public String referralCodeFor(String phone) {
+<span class="pc bpc" id="L120" title="1 of 2 branches missed.">    String who = hasher != null ? &quot;(phone_hash = :hash or phone = :phone)&quot; : &quot;phone = :phone&quot;;</span>
+<span class="fc" id="L121">    var q = jdbc.sql(&quot;select code from referral_codes where &quot; + who + &quot; limit 1&quot;).param(&quot;phone&quot;, phone);</span>
+<span class="pc bpc" id="L122" title="1 of 2 branches missed.">    if (hasher != null) q = q.param(&quot;hash&quot;, hasher.hash(phone));</span>
+<span class="fc" id="L123">    Optional&lt;String&gt; existing = q.query(String.class).optional();</span>
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">    if (existing.isPresent()) return existing.get();</span>
+<span class="fc" id="L125">    String code = newReferralCode();</span>
+<span class="pc bpc" id="L126" title="1 of 2 branches missed.">    if (cipher != null) {</span>
+<span class="fc" id="L127">      jdbc.sql(&quot;insert into referral_codes (code, phone, phone_hash, phone_sealed) values (:code, null, :hash, :sealed)&quot;)</span>
+<span class="fc" id="L128">          .param(&quot;code&quot;, code).param(&quot;hash&quot;, hasher.hash(phone)).param(&quot;sealed&quot;, cipher.seal(json(phone), &quot;referral:&quot; + code)).update();</span>
+    } else {
+<span class="nc" id="L130">      jdbc.sql(&quot;insert into referral_codes (code, phone) values (:code, :phone)&quot;).param(&quot;code&quot;, code).param(&quot;phone&quot;, phone).update();</span>
+    }
+<span class="fc" id="L132">    return code;</span>
+  }
+
+  public void recordReferralUse(String code, String orderId, String friendPhone) {
+<span class="nc bnc" id="L136" title="All 2 branches missed.">    if (hasher != null) {</span>
+<span class="nc" id="L137">      jdbc.sql(&quot;insert into referral_uses (order_id, code, friend_phone, friend_phone_hash) values (:o, :c, null, :h) on conflict do nothing&quot;)</span>
+<span class="nc" id="L138">          .param(&quot;o&quot;, orderId).param(&quot;c&quot;, code).param(&quot;h&quot;, hasher.hash(friendPhone)).update();</span>
+    } else {
+<span class="nc" id="L140">      jdbc.sql(&quot;insert into referral_uses (order_id, code, friend_phone) values (:o, :c, :p) on conflict do nothing&quot;)</span>
+<span class="nc" id="L141">          .param(&quot;o&quot;, orderId).param(&quot;c&quot;, code).param(&quot;p&quot;, friendPhone).update();</span>
+    }
+<span class="nc" id="L143">  }</span>
+
+  static String newReferralCode() {
+<span class="fc" id="L146">    StringBuilder sb = new StringBuilder(&quot;R-&quot;);</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">    for (int i = 0; i &lt; 6; i++) sb.append(REF_ALPHABET.charAt(RANDOM.nextInt(REF_ALPHABET.length())));</span>
+<span class="fc" id="L148">    return sb.toString();</span>
+  }
+
+  private String json(Object o) {
+    try {
+<span class="fc" id="L153">      return mapper.writeValueAsString(o);</span>
+<span class="nc" id="L154">    } catch (JsonProcessingException e) {</span>
+<span class="nc" id="L155">      throw new IllegalStateException(e);</span>
+    }
+  }
+
+  private String unquote(String jsonText) {
+    try {
+<span class="nc" id="L161">      return mapper.readValue(jsonText, String.class);</span>
+<span class="nc" id="L162">    } catch (JsonProcessingException e) {</span>
+<span class="nc" id="L163">      return jsonText;</span>
+    }
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

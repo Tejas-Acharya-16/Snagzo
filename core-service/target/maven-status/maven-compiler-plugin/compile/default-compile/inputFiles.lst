@@ -4,6 +4,15 @@
 /home/user/snagzo/core-service/src/main/java/com/snagzo/core/catalog/CatalogSnapshot.java
 /home/user/snagzo/core-service/src/main/java/com/snagzo/core/catalog/Flaw.java
 /home/user/snagzo/core-service/src/main/java/com/snagzo/core/catalog/Piece.java
+/home/user/snagzo/core-service/src/main/java/com/snagzo/core/checkout/CheckoutController.java
+/home/user/snagzo/core-service/src/main/java/com/snagzo/core/checkout/CheckoutProperties.java
+/home/user/snagzo/core-service/src/main/java/com/snagzo/core/checkout/CheckoutService.java
+/home/user/snagzo/core-service/src/main/java/com/snagzo/core/checkout/DbConfig.java
+/home/user/snagzo/core-service/src/main/java/com/snagzo/core/checkout/PhoneHasher.java
+/home/user/snagzo/core-service/src/main/java/com/snagzo/core/checkout/PiiCipher.java
+/home/user/snagzo/core-service/src/main/java/com/snagzo/core/checkout/PiiException.java
+/home/user/snagzo/core-service/src/main/java/com/snagzo/core/checkout/RazorpayClient.java
+/home/user/snagzo/core-service/src/main/java/com/snagzo/core/checkout/ShopStore.java
 /home/user/snagzo/core-service/src/main/java/com/snagzo/core/fit/Body.java
 /home/user/snagzo/core-service/src/main/java/com/snagzo/core/fit/BodyEstimator.java
 /home/user/snagzo/core-service/src/main/java/com/snagzo/core/fit/FitController.java

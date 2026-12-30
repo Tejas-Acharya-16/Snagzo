@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: com.snagzo.core.ArchitectureTest
 -------------------------------------------------------------------------------
-Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.605 s -- in com.snagzo.core.ArchitectureTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.193 s -- in com.snagzo.core.ArchitectureTest

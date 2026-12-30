@@ -23,12 +23,21 @@ public record Piece(
     List<Flaw> defects,
     String status,
     String stock,
-    String group) {
+    String group,
+    List<String> images,
+    String photosFrom) {
 
   public Piece {
     measurements = measurements == null ? Map.of() : Map.copyOf(measurements);
     defects = defects == null ? List.of() : List.copyOf(defects);
     if (stock == null) stock = "one";
+    images = images == null ? List.of() : List.copyOf(images);
+  }
+
+  /** The first photo's address, as the storefront builds it (imageUrl in src/lib/products.ts). */
+  public String firstImageUrl() {
+    String file = images.isEmpty() ? "" : images.getFirst();
+    return sample ? "/sample/" + file : "/products/" + (photosFrom != null ? photosFrom : id) + "/" + file;
   }
 
   /** Selling price in rupees: the set price, or the tag price less the grade discount, rounded down to end in 9. */

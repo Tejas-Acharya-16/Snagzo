@@ -54,10 +54,10 @@ public class QuoteService {
 <span class="fc" id="L54">        continue;</span>
       }
 <span class="fc" id="L56">      int n = taken.getOrDefault(id, 0);</span>
-<span class="pc bpc" id="L57" title="1 of 2 branches missed.">      if (!p.many()) {</span>
-<span class="nc bnc" id="L58" title="All 2 branches missed.">        if (n == 0) {</span>
-<span class="nc" id="L59">          taken.put(id, 1);</span>
-<span class="nc" id="L60">          items.add(p);</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">      if (!p.many()) {</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">        if (n == 0) {</span>
+<span class="fc" id="L59">          taken.put(id, 1);</span>
+<span class="fc" id="L60">          items.add(p);</span>
         }
         continue;
       }
@@ -73,7 +73,7 @@ public class QuoteService {
 <span class="fc" id="L73">      meters.counter(&quot;snagzo.quote&quot;, &quot;result&quot;, &quot;unavailable&quot;).increment();</span>
 <span class="fc" id="L74">      return new Refused(409, &quot;Some pieces are no longer available.&quot;, List.copyOf(bad));</span>
     }
-<span class="pc bpc" id="L76" title="1 of 2 branches missed.">    Quote q = engine.quote(items, code, payment, ctx, fixes == null ? Set.of() : new HashSet&lt;&gt;(fixes), clock.instant());</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">    Quote q = engine.quote(items, code, payment, ctx, fixes == null ? Set.of() : new HashSet&lt;&gt;(fixes), clock.instant());</span>
 <span class="fc" id="L77">    meters.counter(&quot;snagzo.quote&quot;, &quot;result&quot;, &quot;priced&quot;).increment();</span>
 <span class="fc" id="L78">    return new Priced(q, snap.version(), rules.version());</span>
   }

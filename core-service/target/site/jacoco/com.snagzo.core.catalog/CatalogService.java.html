@@ -76,7 +76,7 @@ public class CatalogService {
 
   private byte[] readInitial() throws IOException {
 <span class="fc" id="L78">    String path = props.catalogPath();</span>
-<span class="pc bpc" id="L79" title="2 of 4 branches missed.">    if (path != null &amp;&amp; !path.isBlank()) return Files.readAllBytes(Path.of(path));</span>
+<span class="pc bpc" id="L79" title="1 of 4 branches missed.">    if (path != null &amp;&amp; !path.isBlank()) return Files.readAllBytes(Path.of(path));</span>
 <span class="fc" id="L80">    try (InputStream in = new ClassPathResource(&quot;catalog/products.json&quot;).getInputStream()) {</span>
 <span class="fc" id="L81">      return in.readAllBytes();</span>
     }

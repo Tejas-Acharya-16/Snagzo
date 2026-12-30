@@ -24,14 +24,23 @@ import java.util.Optional;
 <span class="fc" id="L24">    return Optional.ofNullable(byId.get(id));</span>
   }
 
-  /** The other sizes of the same model, in the order they are listed, the piece itself included. */
+<span class="fc" id="L27">  private static final List&lt;String&gt; SIZE_ORDER = List.of(&quot;XXS&quot;, &quot;XS&quot;, &quot;S&quot;, &quot;M&quot;, &quot;L&quot;, &quot;XL&quot;, &quot;XXL&quot;, &quot;XXXL&quot;);</span>
+
+  /** The sizes of the same model, smallest first, the piece itself included (same order as sizesOf in products.ts). */
   public List&lt;Piece&gt; sizesOf(Piece p) {
-<span class="pc bpc" id="L29" title="1 of 2 branches missed.">    if (p.group() == null) return List.of(p);</span>
-<span class="fc" id="L30">    return byId.values().stream().filter(x -&gt; p.group().equals(x.group())).toList();</span>
+<span class="pc bpc" id="L31" title="1 of 2 branches missed.">    if (p.group() == null) return List.of(p);</span>
+<span class="fc" id="L32">    return byId.values().stream().filter(x -&gt; p.group().equals(x.group()))</span>
+<span class="fc" id="L33">        .sorted(java.util.Comparator.comparingDouble(x -&gt; sizeRank(x.size()))).toList();</span>
+  }
+
+  static double sizeRank(String s) {
+<span class="fc" id="L37">    int i = SIZE_ORDER.indexOf(s.toUpperCase());</span>
+<span class="pc bpc" id="L38" title="1 of 2 branches missed.">    if (i &gt;= 0) return i;</span>
+<span class="nc" id="L39">    try { return 100 + Double.parseDouble(s); } catch (NumberFormatException e) { return 100; }</span>
   }
 
   public int size() {
-<span class="fc" id="L34">    return byId.size();</span>
+<span class="fc" id="L43">    return byId.size();</span>
   }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

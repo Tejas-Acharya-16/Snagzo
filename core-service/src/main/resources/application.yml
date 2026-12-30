@@ -8,6 +8,13 @@ spring:
     banner-mode: off
   jackson:
     default-property-inclusion: always
+  # the database is optional: without SNAGZO_DATABASE_URL the Core still serves fit and quotes, and checkout says it is not set up
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceTransactionManagerAutoConfiguration
+      - org.springframework.boot.autoconfigure.jdbc.JdbcClientAutoConfiguration
+      - org.springframework.boot.autoconfigure.jdbc.JdbcTemplateAutoConfiguration
 
 server:
   port: ${PORT:8080}
@@ -24,6 +31,14 @@ snagzo:
   require-edge: ${SNAGZO_REQUIRE_EDGE:false}
   rate-per-minute: ${SNAGZO_RATE_PER_MINUTE:60}
   sell-samples: ${SNAGZO_SELL_SAMPLES:false}
+  database-url: ${SNAGZO_DATABASE_URL:}
+  database-user: ${SNAGZO_DATABASE_USER:}
+  database-password: ${SNAGZO_DATABASE_PASSWORD:}
+  pii-key: ${PII_KEY:}
+  pii-hash-key: ${PII_HASH_KEY:}
+  pii-key-previous: ${PII_KEY_PREVIOUS:}
+  razorpay-key-id: ${RAZORPAY_KEY_ID:}
+  razorpay-key-secret: ${RAZORPAY_KEY_SECRET:}
 
 management:
   server:

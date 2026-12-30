@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CheckoutService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-service</a> &gt; <a href="index.source.html" class="el_package">com.snagzo.core.checkout</a> &gt; <span class="el_source">CheckoutService.java</span></div><h1>CheckoutService.java</h1><pre class="source lang-java linenums">package com.snagzo.core.checkout;
+
+import com.snagzo.core.catalog.CatalogService;
+import com.snagzo.core.catalog.CatalogSnapshot;
+import com.snagzo.core.catalog.Flaw;
+import com.snagzo.core.catalog.Piece;
+import com.snagzo.core.pricing.CommerceRules;
+import com.snagzo.core.pricing.Quote;
+import com.snagzo.core.pricing.QuoteEngine;
+import com.snagzo.core.pricing.QuoteService;
+import com.snagzo.core.pricing.RulesConfig;
+import io.micrometer.core.instrument.MeterRegistry;
+import java.time.Clock;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Pattern;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.stereotype.Service;
+
+/**
+ * Places an order: the same steps, checks and rows as placeOrder in src/lib/server/orders.ts.
+ *
+ * The Worker stays in charge of the door (rate limits, idempotency keys, the ordering switch) and picks the order id,
+ * derived from the buyer's idempotency key, so a repeated call for the same checkout finds the first order here
+ * instead of making a second one. Holding pieces and marking them sold happen inside Postgres functions, so the
+ * Worker and the Core can never sell one piece twice between them.
+ */
+@Service
+public class CheckoutService {
+<span class="fc" id="L38">  private static final Logger log = LoggerFactory.getLogger(CheckoutService.class);</span>
+<span class="fc" id="L39">  private static final Pattern REFERRAL = Pattern.compile(&quot;^R-[A-Z2-9]{6}$&quot;);</span>
+<span class="fc" id="L40">  private static final Pattern PHONE = Pattern.compile(&quot;^[6-9]\\d{9}$&quot;);</span>
+
+  private final ObjectProvider&lt;ShopStore&gt; store;
+  private final QuoteService quotes;
+  private final QuoteEngine engine;
+  private final CatalogService catalog;
+  private final RulesConfig.LoadedRules rules;
+  private final RazorpayClient razorpay;
+  private final CheckoutProperties props;
+  private final Clock clock;
+  private final MeterRegistry meters;
+
+  public CheckoutService(ObjectProvider&lt;ShopStore&gt; store, QuoteService quotes, QuoteEngine engine, CatalogService catalog,
+<span class="fc" id="L53">                         RulesConfig.LoadedRules rules, RazorpayClient razorpay, CheckoutProperties props, Clock clock, MeterRegistry meters) {</span>
+<span class="fc" id="L54">    this.store = store;</span>
+<span class="fc" id="L55">    this.quotes = quotes;</span>
+<span class="fc" id="L56">    this.engine = engine;</span>
+<span class="fc" id="L57">    this.catalog = catalog;</span>
+<span class="fc" id="L58">    this.rules = rules;</span>
+<span class="fc" id="L59">    this.razorpay = razorpay;</span>
+<span class="fc" id="L60">    this.props = props;</span>
+<span class="fc" id="L61">    this.clock = clock;</span>
+<span class="fc" id="L62">    this.meters = meters;</span>
+<span class="fc" id="L63">  }</span>
+
+<span class="fc" id="L65">  public record Address(String name, String phone, String email, String line1, String line2, String city, String state, String pincode) {}</span>
+
+<span class="fc" id="L67">  public record Command(String orderId, List&lt;String&gt; ids, String code, List&lt;String&gt; fixes, String payment, Address address) {}</span>
+
+  /** ok: next is &quot;razorpay&quot; (with keyId, rzpOrderId, amount) or &quot;done&quot;. Otherwise status and error, as the Worker answers. */
+<span class="fc" id="L70">  public record Result(boolean ok, int status, String orderId, String next, Map&lt;String, Object&gt; razorpay, String error, List&lt;String&gt; unavailable) {</span>
+<span class="fc" id="L71">    static Result fail(int status, String error) { return new Result(false, status, null, null, null, error, null); }</span>
+<span class="fc" id="L72">    static Result fail(int status, String error, List&lt;String&gt; unavailable) { return new Result(false, status, null, null, null, error, unavailable); }</span>
+  }
+
+  public boolean ready() {
+<span class="nc bnc" id="L76" title="All 2 branches missed.">    return store.getIfAvailable() != null;</span>
+  }
+
+  public Map&lt;String, Object&gt; health() {
+<span class="nc" id="L80">    ShopStore s = store.getIfAvailable();</span>
+<span class="nc" id="L81">    Map&lt;String, Object&gt; h = new LinkedHashMap&lt;&gt;();</span>
+<span class="nc bnc" id="L82" title="All 4 branches missed.">    h.put(&quot;database&quot;, s != null &amp;&amp; s.reachable());</span>
+<span class="nc bnc" id="L83" title="All 4 branches missed.">    h.put(&quot;encrypted&quot;, s != null &amp;&amp; s.encrypted());</span>
+<span class="nc" id="L84">    h.put(&quot;payments&quot;, props.paymentsSet());</span>
+<span class="nc" id="L85">    h.put(&quot;catalogVersion&quot;, catalog.snapshot().version());</span>
+<span class="nc" id="L86">    h.put(&quot;rulesVersion&quot;, rules.version());</span>
+<span class="nc" id="L87">    return h;</span>
+  }
+
+  public Result place(Command c) {
+<span class="fc" id="L91">    ShopStore s = store.getIfAvailable();</span>
+<span class="pc bpc" id="L92" title="1 of 2 branches missed.">    if (s == null) return Result.fail(503, &quot;The shop is not set up for orders yet.&quot;);</span>
+<span class="fc" id="L93">    CommerceRules r = rules.rules();</span>
+<span class="pc bpc" id="L94" title="1 of 4 branches missed.">    if (&quot;prepaid&quot;.equals(c.payment()) &amp;&amp; !props.paymentsSet()) return Result.fail(503, &quot;Online payment is not set up yet.&quot;);</span>
+<span class="pc bpc" id="L95" title="1 of 4 branches missed.">    if (&quot;cod&quot;.equals(c.payment()) &amp;&amp; !r.cod()) return Result.fail(400, &quot;Cash on delivery is not available.&quot;);</span>
+<span class="pc bpc" id="L96" title="2 of 4 branches missed.">    if (c.address() == null || !PHONE.matcher(c.address().phone()).matches()) return Result.fail(400, &quot;Enter a 10-digit mobile number&quot;);</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">    if (!r.deliverable(c.address().pincode())) return Result.fail(400, &quot;We do not deliver to this pincode yet.&quot;);</span>
+
+    // the same checkout again (a retry after a timeout): answer from the order that already exists
+<span class="fc" id="L100">    Optional&lt;ShopStore.Existing&gt; existing = s.find(c.orderId());</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">    if (existing.isPresent()) return replay(c.orderId(), existing.get());</span>
+
+<span class="fc bfc" id="L103" title="All 4 branches covered.">    if (&quot;cod&quot;.equals(c.payment()) &amp;&amp; s.openCodOrdersForPhone(c.address().phone()) &gt; 0) {</span>
+<span class="fc" id="L104">      return Result.fail(409, &quot;You already have a cash-on-delivery order on the way. Pay online for this one, or wait until the first one is delivered.&quot;);</span>
+    }
+
+    // items, through the same rules as the quote (unknown, sold and sample pieces refused; per-size cap)
+<span class="fc" id="L108">    QuoteService.Result priced = quotes.quote(c.ids(), null, c.payment(), QuoteEngine.CodeContext.NONE, List.of());</span>
+<span class="pc bpc" id="L109" title="3 of 4 branches missed.">    if (priced instanceof QuoteService.Refused refused) return Result.fail(refused.status(), refused.error(), refused.unavailable().isEmpty() ? null : refused.unavailable());</span>
+<span class="fc" id="L110">    CatalogSnapshot snap = catalog.snapshot();</span>
+<span class="fc" id="L111">    List&lt;Piece&gt; items = new ArrayList&lt;&gt;();</span>
+<span class="pc bpc" id="L112" title="2 of 6 branches missed.">    for (String id : c.ids()) snap.find(id).ifPresent(p -&gt; { if (p.many() || items.stream().noneMatch(x -&gt; x.id().equals(id))) items.add(p); });</span>
+
+<span class="fc" id="L114">    QuoteEngine.CodeContext ctx = codeContext(s, c.code(), c.address().phone());</span>
+<span class="pc bpc" id="L115" title="1 of 2 branches missed.">    Set&lt;String&gt; wanted = c.fixes() == null ? Set.of() : new HashSet&lt;&gt;(c.fixes());</span>
+<span class="fc" id="L116">    Quote q = engine.quote(items, c.code(), c.payment(), ctx, wanted, clock.instant());</span>
+<span class="pc bpc" id="L117" title="4 of 6 branches missed.">    if (c.code() != null &amp;&amp; !c.code().isBlank() &amp;&amp; q.codeError() != null) return Result.fail(400, q.codeError());</span>
+
+<span class="pc bpc" id="L119" title="1 of 2 branches missed.">    List&lt;String&gt; single = new ArrayList&lt;&gt;(new LinkedHashSet&lt;&gt;(items.stream().filter(p -&gt; !p.many()).map(Piece::id).toList()));</span>
+<span class="fc" id="L120">    List&lt;String&gt; taken = s.holdPieces(single, c.orderId(), r.holdMinutes());</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">    if (!taken.isEmpty()) {</span>
+<span class="fc" id="L122">      meters.counter(&quot;snagzo.checkout&quot;, &quot;result&quot;, &quot;held_elsewhere&quot;).increment();</span>
+<span class="fc" id="L123">      return Result.fail(409, &quot;Someone else is buying some of these pieces right now.&quot;, taken);</span>
+    }
+
+<span class="fc" id="L126">    List&lt;Map&lt;String, Object&gt;&gt; orderItems = items.stream().map(p -&gt; item(p, wanted.contains(p.id()), r)).toList();</span>
+<span class="pc bpc" id="L127" title="3 of 4 branches missed.">    String referral = q.code() != null &amp;&amp; REFERRAL.matcher(q.code()).matches() ? q.code() : null;</span>
+<span class="fc" id="L128">    String created = clock.instant().toString();</span>
+    try {
+<span class="fc bfc" id="L130" title="All 2 branches covered.">      if (&quot;cod&quot;.equals(c.payment())) {</span>
+<span class="fc" id="L131">        s.createOrder(new ShopStore.NewOrder(c.orderId(), created, &quot;cod&quot;, orderItems, q, c.address(), c.address().phone(), null, referral, q.total()));</span>
+<span class="fc" id="L132">        String placed = s.markCodPlaced(c.orderId());</span>
+<span class="pc bpc" id="L133" title="1 of 2 branches missed.">        if (&quot;conflict&quot;.equals(placed)) {</span>
+<span class="nc" id="L134">          meters.counter(&quot;snagzo.checkout&quot;, &quot;result&quot;, &quot;conflict&quot;).increment();</span>
+<span class="nc" id="L135">          return Result.fail(409, &quot;Someone else bought one of these pieces a moment ago. Nothing was charged.&quot;, single);</span>
+        }
+<span class="fc" id="L137">        afterPurchase(s, referral, c.orderId(), c.address().phone());</span>
+<span class="fc" id="L138">        meters.counter(&quot;snagzo.checkout&quot;, &quot;result&quot;, &quot;cod_placed&quot;).increment();</span>
+<span class="fc" id="L139">        return new Result(true, 200, c.orderId(), &quot;done&quot;, null, null, null);</span>
+      }
+<span class="fc" id="L141">      RazorpayClient.RzpOrder rz = razorpay.createOrder(q.total(), c.orderId(), Map.of(&quot;snagzo_order&quot;, c.orderId()));</span>
+<span class="fc" id="L142">      s.createOrder(new ShopStore.NewOrder(c.orderId(), created, &quot;prepaid&quot;, orderItems, q, c.address(), c.address().phone(), rz.id(), referral, q.total()));</span>
+<span class="fc" id="L143">      meters.counter(&quot;snagzo.checkout&quot;, &quot;result&quot;, &quot;awaiting_payment&quot;).increment();</span>
+<span class="fc" id="L144">      return new Result(true, 200, c.orderId(), &quot;razorpay&quot;, Map.of(&quot;keyId&quot;, razorpay.publicKeyId(), &quot;orderId&quot;, rz.id(), &quot;amount&quot;, rz.amount()), null, null);</span>
+<span class="fc" id="L145">    } catch (RuntimeException e) {</span>
+<span class="fc" id="L146">      log.warn(&quot;checkout failed for {}: {}&quot;, c.orderId(), e.getClass().getSimpleName());</span>
+<span class="fc" id="L147">      s.releaseHolds(c.orderId());</span>
+<span class="fc" id="L148">      meters.counter(&quot;snagzo.checkout&quot;, &quot;result&quot;, &quot;failed&quot;).increment();</span>
+<span class="fc" id="L149">      return Result.fail(502, &quot;Could not start the payment. Nothing was charged. Please try again.&quot;);</span>
+    }
+  }
+
+  private Result replay(String orderId, ShopStore.Existing e) {
+<span class="fc" id="L154">    meters.counter(&quot;snagzo.checkout&quot;, &quot;result&quot;, &quot;replayed&quot;).increment();</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">    if (&quot;cod&quot;.equals(e.payment())) return new Result(true, 200, orderId, &quot;done&quot;, null, null, null);</span>
+<span class="pc bpc" id="L156" title="2 of 4 branches missed.">    if (e.razorpayOrderId() != null &amp;&amp; &quot;pending_payment&quot;.equals(e.status())) {</span>
+<span class="fc" id="L157">      return new Result(true, 200, orderId, &quot;razorpay&quot;, Map.of(&quot;keyId&quot;, razorpay.publicKeyId(), &quot;orderId&quot;, e.razorpayOrderId(), &quot;amount&quot;, e.total() * 100), null, null);</span>
+    }
+<span class="nc" id="L159">    return Result.fail(409, &quot;This order was already placed. Check your order page.&quot;);</span>
+  }
+
+  private QuoteEngine.CodeContext codeContext(ShopStore s, String code, String phone) {
+<span class="pc bpc" id="L163" title="3 of 6 branches missed.">    Boolean first = phone != null &amp;&amp; PHONE.matcher(phone).matches() ? s.paidOrdersForPhone(phone) == 0 : null;</span>
+<span class="pc bpc" id="L164" title="1 of 2 branches missed.">    String c = code == null ? &quot;&quot; : code.trim().toUpperCase();</span>
+<span class="fc" id="L165">    Boolean referralValid = null;</span>
+<span class="pc bpc" id="L166" title="1 of 2 branches missed.">    if (REFERRAL.matcher(c).matches()) {</span>
+<span class="nc" id="L167">      Optional&lt;String&gt; owner = s.referralOwner(c);</span>
+<span class="nc bnc" id="L168" title="All 4 branches missed.">      referralValid = owner.isPresent() &amp;&amp; !owner.get().equals(phone);</span>
+    }
+<span class="fc" id="L170">    return new QuoteEngine.CodeContext(first, referralValid);</span>
+  }
+
+  private void afterPurchase(ShopStore s, String referral, String orderId, String phone) {
+<span class="pc bpc" id="L174" title="1 of 2 branches missed.">    if (referral != null) s.recordReferralUse(referral, orderId, phone);</span>
+<span class="fc" id="L175">    s.referralCodeFor(phone);</span>
+<span class="fc" id="L176">  }</span>
+
+  private static Map&lt;String, Object&gt; item(Piece p, boolean fix, CommerceRules r) {
+<span class="fc" id="L179">    Map&lt;String, Object&gt; m = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L180">    m.put(&quot;id&quot;, p.id());</span>
+<span class="fc" id="L181">    m.put(&quot;brand&quot;, p.brand());</span>
+<span class="fc" id="L182">    m.put(&quot;title&quot;, p.title());</span>
+<span class="fc" id="L183">    m.put(&quot;size&quot;, p.size());</span>
+<span class="fc" id="L184">    m.put(&quot;price&quot;, p.sellingPrice());</span>
+<span class="fc" id="L185">    m.put(&quot;image&quot;, p.firstImageUrl());</span>
+<span class="fc" id="L186">    Map&lt;String, Object&gt; f = null;</span>
+<span class="pc bpc" id="L187" title="5 of 6 branches missed.">    if (fix &amp;&amp; r.fixesOn() &amp;&amp; p.available()) {</span>
+<span class="nc" id="L188">      List&lt;String&gt; jobs = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L189">      int price = 0;</span>
+<span class="nc bnc" id="L190" title="All 2 branches missed.">      for (Flaw d : p.defects()) {</span>
+<span class="nc bnc" id="L191" title="All 4 branches missed.">        if (d.fix() == null || !r.fixPrices().containsKey(d.fix())) continue;</span>
+<span class="nc" id="L192">        jobs.add(r.fixLabels().getOrDefault(d.fix(), d.fix()));</span>
+<span class="nc" id="L193">        price += r.fixPrices().get(d.fix());</span>
+<span class="nc" id="L194">      }</span>
+<span class="nc bnc" id="L195" title="All 2 branches missed.">      if (!jobs.isEmpty()) f = Map.of(&quot;jobs&quot;, jobs, &quot;price&quot;, price);</span>
+    }
+<span class="fc" id="L197">    m.put(&quot;fix&quot;, f);</span>
+<span class="pc bpc" id="L198" title="1 of 2 branches missed.">    if (p.many()) m.put(&quot;stock&quot;, &quot;many&quot;);</span>
+<span class="fc" id="L199">    return m;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

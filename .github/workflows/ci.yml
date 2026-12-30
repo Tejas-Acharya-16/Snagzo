@@ -19,6 +19,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # the Java Commerce Core loads contracts/commerce.json and checks the shared vectors: they must match the TypeScript config
+      - name: Shared contracts are up to date
+        run: npm run contracts && git diff --exit-code -- contracts/
       # types, unit tests, catalogue rules, both builds, browser tests (uses the runner's Google Chrome)
       - run: npm run check
         env:

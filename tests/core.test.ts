@@ -26,3 +26,13 @@ describe("quote vectors", () => {
     }
   });
 });
+
+describe("order ids for the Core", () => {
+  it("are stable per idempotency key and shaped like the Worker's own", async () => {
+    const { orderIdFor } = await import("@/lib/server/core");
+    const a = await orderIdFor("bag-v1-0123456789abcdef");
+    expect(a).toMatch(/^SZ[A-Z0-9x]{8,20}$/);
+    expect(await orderIdFor("bag-v1-0123456789abcdef")).toBe(a);
+    expect(await orderIdFor("bag-v2-0123456789abcdef")).not.toBe(a);
+  });
+});

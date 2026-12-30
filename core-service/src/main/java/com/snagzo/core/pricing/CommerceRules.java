@@ -22,7 +22,19 @@ public record CommerceRules(
     int codFee,
     boolean fixesOn,
     Map<String, Integer> fixPrices,
-    int maxPerSize) {
+    Map<String, String> fixLabels,
+    int maxPerSize,
+    boolean cod,
+    boolean onlyKarnataka,
+    int holdMinutes) {
+
+  /** Same rule as deliverable() in src/lib/address.ts: a real pincode, and Karnataka only while that switch is on. */
+  public boolean deliverable(String pincode) {
+    if (pincode == null || !pincode.matches("^[1-9]\\d{5}$")) return false;
+    if (!onlyKarnataka) return true;
+    int two = Integer.parseInt(pincode.substring(0, 2));
+    return two >= 56 && two <= 59;
+  }
 
   public record MultiBuy(boolean active, int minItems, int extraPercent) {}
 

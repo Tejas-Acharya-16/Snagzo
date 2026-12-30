@@ -51,6 +51,7 @@ import { site } from "../src/config/site";
 import { FIXES, FIXES_ON } from "../src/config/fixes";
 import { quoteCart } from "../src/lib/cart";
 import type { Product } from "../src/lib/products";
+import { HOLD_MINUTES } from "../src/lib/server/orders";
 
 writeFileSync("contracts/commerce.json", JSON.stringify({
   note: "Written by `npm run contracts` from src/config/offers.ts, site.ts and fixes.ts. The Java Commerce Core loads this file; never edit it by hand.",
@@ -64,7 +65,11 @@ writeFileSync("contracts/commerce.json", JSON.stringify({
     codFee: site.codFee,
     fixesOn: FIXES_ON,
     fixPrices: Object.fromEntries(Object.entries(FIXES).map(([k, f]) => [k, f.price])),
+    fixLabels: Object.fromEntries(Object.entries(FIXES).map(([k, f]) => [k, f.label])),
     maxPerSize: site.maxPerSize,
+    cod: site.cod,
+    onlyKarnataka: site.shipping.onlyKarnataka,
+    holdMinutes: HOLD_MINUTES,
   },
 }, null, 2) + "\n");
 

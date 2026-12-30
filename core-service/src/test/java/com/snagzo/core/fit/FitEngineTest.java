@@ -12,7 +12,7 @@ class FitEngineTest {
 
   static Piece top(String id, String size, double chest, double length, double shoulder, double sleeve, List<Flaw> flaws) {
     return new Piece(id, false, "Shirt", "Test", "shirt", "men", size,
-        Map.of("chest", chest, "length", length, "shoulder", shoulder, "sleeve", sleeve), null, "small", null, 799, flaws, "available", "one", "g");
+        Map.of("chest", chest, "length", length, "shoulder", shoulder, "sleeve", sleeve), null, "small", null, 799, flaws, "available", "one", "g", List.of("1.webp"), null);
   }
 
   static Flaw flaw(String note, String side, double x, double y) {
@@ -63,7 +63,7 @@ class FitEngineTest {
   @Test
   void jeansUseWaistAndInseam() {
     Piece jeans = new Piece("j", false, "Jeans", "Test", "jeans", "men", "32",
-        Map.of("waist", 41.0, "rise", 27.0, "inseam", 79.0, "thigh", 30.0), null, "small", null, 999, List.of(), "available", "one", null);
+        Map.of("waist", 41.0, "rise", 27.0, "inseam", 79.0, "thigh", 30.0), null, "small", null, 999, List.of(), "available", "one", null, List.of("1.webp"), null);
     SizeFit f = FitEngine.fit(jeans, BodyEstimator.estimate(175, 70, "male"), "regular");
     assertThat(f.lines()).extracting(FitLine::dim).containsExactly("waist", "inseam", "thigh");
     assertThat(f.fits()).isTrue();
