@@ -1257,3 +1257,14 @@ body:has(.chat-panel) .install-card { display: none; }
 .fit-turn button { min-height: 44px; border: 2px solid var(--ink); border-radius: 10px; background: transparent; font: inherit; font-weight: 700; cursor: pointer; }
 .fit-turn button:hover { background: var(--ink); color: var(--lime); }
 @media (max-width: 400px) { .fit-seg-4 { grid-template-columns: repeat(2, 1fr); } }
+
+/* Friday drop alerts, inside the drop strip */
+.drop-alerts { display: grid; gap: 10px; width: 100%; margin-top: 8px; }
+.drop-alerts-btn { min-height: 40px; }
+.fit-seg-3 { grid-template-columns: repeat(3, 1fr); }
+.drop-sizes { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.drop-sizes legend { font-weight: 700; margin-bottom: 6px; padding: 0; }
+.drop-sizes label { position: relative; min-width: 44px; min-height: 40px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 10px; cursor: pointer; font-size: 0.9rem; padding: 0 8px; }
+.drop-sizes input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.drop-sizes label:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+.linkish { background: none; border: 0; padding: 0; font: inherit; text-decoration: underline; cursor: pointer; color: inherit; }

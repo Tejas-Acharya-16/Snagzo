@@ -25,7 +25,8 @@ public record Piece(
     String stock,
     String group,
     List<String> images,
-    String photosFrom) {
+    String photosFrom,
+    String addedAt) {
 
   public Piece {
     measurements = measurements == null ? Map.of() : Map.copyOf(measurements);

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DropMatcher.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-service</a> &gt; <a href="index.source.html" class="el_package">com.snagzo.core.alerts</a> &gt; <span class="el_source">DropMatcher.java</span></div><h1>DropMatcher.java</h1><pre class="source lang-java linenums">package com.snagzo.core.alerts;
+
+import com.snagzo.core.catalog.Piece;
+import java.time.Instant;
+import java.util.List;
+
+/** Which new pieces a drop alert asked about: its fit (men, women or any; unisex counts for both) and its sizes (none means any). */
+public final class DropMatcher {
+  private DropMatcher() {}
+
+  /** Pieces on sale that were listed since the given moment (the last drop), samples never. */
+  public static List&lt;Piece&gt; newPieces(java.util.Collection&lt;Piece&gt; all, Instant since) {
+<span class="pc bpc" id="L13" title="4 of 8 branches missed.">    return all.stream().filter(p -&gt; p.available() &amp;&amp; !p.sample() &amp;&amp; p.addedAt() != null &amp;&amp; !Instant.parse(p.addedAt()).isBefore(since)).toList();</span>
+  }
+
+  public static boolean wants(AlertStore.Alert a, Piece p) {
+<span class="pc bpc" id="L17" title="1 of 6 branches missed.">    boolean fitOk = &quot;any&quot;.equals(a.fit()) || a.fit().equals(p.fit()) || &quot;unisex&quot;.equals(p.fit());</span>
+<span class="fc bfc" id="L18" title="All 4 branches covered.">    boolean sizeOk = a.sizes().isEmpty() || a.sizes().stream().anyMatch(s -&gt; s.equalsIgnoreCase(p.size()));</span>
+<span class="fc bfc" id="L19" title="All 4 branches covered.">    return fitOk &amp;&amp; sizeOk;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

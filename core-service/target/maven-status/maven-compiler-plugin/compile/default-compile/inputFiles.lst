@@ -1,5 +1,13 @@
 /home/user/snagzo/core-service/src/main/java/com/snagzo/core/CoreApplication.java
 /home/user/snagzo/core-service/src/main/java/com/snagzo/core/CoreProperties.java
+/home/user/snagzo/core-service/src/main/java/com/snagzo/core/alerts/AlertConfig.java
+/home/user/snagzo/core-service/src/main/java/com/snagzo/core/alerts/AlertController.java
+/home/user/snagzo/core-service/src/main/java/com/snagzo/core/alerts/AlertProperties.java
+/home/user/snagzo/core-service/src/main/java/com/snagzo/core/alerts/AlertService.java
+/home/user/snagzo/core-service/src/main/java/com/snagzo/core/alerts/AlertStore.java
+/home/user/snagzo/core-service/src/main/java/com/snagzo/core/alerts/DropMatcher.java
+/home/user/snagzo/core-service/src/main/java/com/snagzo/core/alerts/PushSender.java
+/home/user/snagzo/core-service/src/main/java/com/snagzo/core/alerts/Vapid.java
 /home/user/snagzo/core-service/src/main/java/com/snagzo/core/catalog/CatalogService.java
 /home/user/snagzo/core-service/src/main/java/com/snagzo/core/catalog/CatalogSnapshot.java
 /home/user/snagzo/core-service/src/main/java/com/snagzo/core/catalog/Flaw.java

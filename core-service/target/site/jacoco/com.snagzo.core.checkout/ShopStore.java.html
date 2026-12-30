@@ -26,8 +26,8 @@ public class ShopStore {
 <span class="fc" id="L26">  public ShopStore(JdbcClient jdbc, CheckoutProperties props, ObjectMapper mapper) {</span>
 <span class="fc" id="L27">    this.jdbc = jdbc;</span>
 <span class="fc" id="L28">    this.mapper = mapper;</span>
-<span class="pc bpc" id="L29" title="1 of 2 branches missed.">    this.cipher = props.piiSet() ? PiiCipher.fromBase64(props.piiKey(), props.piiKeyPrevious()) : null;</span>
-<span class="pc bpc" id="L30" title="1 of 2 branches missed.">    this.hasher = props.piiSet() ? PhoneHasher.fromBase64(props.piiHashKey()) : null;</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">    this.cipher = props.piiSet() ? PiiCipher.fromBase64(props.piiKey(), props.piiKeyPrevious()) : null;</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">    this.hasher = props.piiSet() ? PhoneHasher.fromBase64(props.piiHashKey()) : null;</span>
 <span class="fc" id="L31">  }</span>
 
   public boolean encrypted() {

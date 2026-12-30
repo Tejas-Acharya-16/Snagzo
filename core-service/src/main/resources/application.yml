@@ -39,6 +39,10 @@ snagzo:
   pii-key-previous: ${PII_KEY_PREVIOUS:}
   razorpay-key-id: ${RAZORPAY_KEY_ID:}
   razorpay-key-secret: ${RAZORPAY_KEY_SECRET:}
+  alerts:
+    vapid-public: ${SNAGZO_VAPID_PUBLIC:}
+    vapid-private: ${SNAGZO_VAPID_PRIVATE:}
+    vapid-subject: ${SNAGZO_VAPID_SUBJECT:https://snagzo.snagzoindia.workers.dev}
 
 management:
   server:

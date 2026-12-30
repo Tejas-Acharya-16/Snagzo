@@ -45,3 +45,42 @@ test.describe("Fit Studio", () => {
     expect((await ok.json()).source).toBe("edge");
   });
 });
+
+test.describe("Flaws hard to see, and Friday alerts", () => {
+  test("the shop can show only pieces whose flaws are hard to see when worn", async ({ page }) => {
+    await page.goto("/shop");
+    const all = await page.locator(".card").count();
+    await page.getByText("Flaws hard to see when worn").click();
+    await expect(page).toHaveURL(/side=unseen/);
+    const some = await page.locator(".card").count();
+    expect(some).toBeGreaterThan(0);
+    expect(some).toBeLessThanOrEqual(all);
+  });
+
+  test("Friday alerts ask for sizes and say plainly when they are not set up yet", async ({ page }) => {
+    await page.goto("/");
+    const canPush = await page.evaluate(() => "PushManager" in window && "Notification" in window);
+    if (!canPush) {
+      // a browser without web push shows no button at all, rather than one that cannot work
+      await expect(page.getByRole("button", { name: "Tell me on Friday" })).toHaveCount(0);
+      return;
+    }
+    if ((await page.evaluate(() => Notification.permission)) === "denied") {
+      // headless browsers start with notifications blocked: the strip says so instead of offering a button that cannot work
+      await expect(page.getByText("Notifications are blocked for Snagzo")).toBeVisible();
+      return;
+    }
+    await page.getByRole("button", { name: "Tell me on Friday" }).click();
+    await page.locator(".drop-sizes label", { hasText: /^M$/ }).click();
+    await page.getByRole("button", { name: "Turn on Friday alerts" }).click();
+    await expect(page.getByText("Drop alerts are coming soon.")).toBeVisible();
+  });
+
+  test("the drop summary the alert shows is public and has no personal data", async ({ request }) => {
+    const r = await request.get("/api/drops/latest");
+    expect(r.ok()).toBe(true);
+    const d = await r.json();
+    expect(Object.keys(d).sort()).toEqual(["body", "count", "title", "url"]);
+    expect(d.url).toBe("/shop?sort=new");
+  });
+});

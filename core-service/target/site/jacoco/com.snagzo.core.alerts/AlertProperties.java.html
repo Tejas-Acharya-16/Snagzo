@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AlertProperties.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-service</a> &gt; <a href="index.source.html" class="el_package">com.snagzo.core.alerts</a> &gt; <span class="el_source">AlertProperties.java</span></div><h1>AlertProperties.java</h1><pre class="source lang-java linenums">package com.snagzo.core.alerts;
+
+import java.util.List;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+
+/**
+ * Friday drop alerts over web push.
+ *
+ * @param vapidPublic   base64url of the uncompressed P-256 public key (65 bytes); not secret, the browser needs it too
+ * @param vapidPrivate  base64url of the 32-byte private scalar; a secret, only in the host's environment
+ * @param vapidSubject  who runs the sender, as the push services ask (the shop's own address, never a person's)
+ * @param pushHosts     the only hosts a push may go to: the browsers' own push services, so the Core cannot be made
+ *                      to send requests anywhere else
+ */
+@ConfigurationProperties(prefix = &quot;snagzo.alerts&quot;)
+public record AlertProperties(String vapidPublic, String vapidPrivate, String vapidSubject, List&lt;String&gt; pushHosts) {
+<span class="fc" id="L17">  public AlertProperties {</span>
+<span class="pc bpc" id="L18" title="1 of 4 branches missed.">    if (vapidSubject == null || vapidSubject.isBlank()) vapidSubject = &quot;https://snagzo.snagzoindia.workers.dev&quot;;</span>
+<span class="pc bpc" id="L19" title="1 of 4 branches missed.">    if (pushHosts == null || pushHosts.isEmpty()) {</span>
+<span class="fc" id="L20">      pushHosts = List.of(&quot;fcm.googleapis.com&quot;, &quot;updates.push.services.mozilla.com&quot;, &quot;web.push.apple.com&quot;, &quot;.notify.windows.com&quot;, &quot;.push.apple.com&quot;);</span>
+    }
+<span class="fc" id="L22">  }</span>
+
+  public boolean keysSet() {
+<span class="pc bpc" id="L25" title="3 of 8 branches missed.">    return vapidPublic != null &amp;&amp; !vapidPublic.isBlank() &amp;&amp; vapidPrivate != null &amp;&amp; !vapidPrivate.isBlank();</span>
+  }
+
+  public boolean allowed(String host) {
+<span class="fc bfc" id="L29" title="All 2 branches covered.">    if (host == null) return false;</span>
+<span class="fc bfc" id="L30" title="All 8 branches covered.">    for (String h : pushHosts) if (h.startsWith(&quot;.&quot;) ? host.endsWith(h) : host.equals(h)) return true;</span>
+<span class="fc" id="L31">    return false;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

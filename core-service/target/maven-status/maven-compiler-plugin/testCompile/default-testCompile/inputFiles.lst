@@ -1,5 +1,7 @@
 /home/user/snagzo/core-service/src/test/java/com/snagzo/core/ArchitectureTest.java
 /home/user/snagzo/core-service/src/test/java/com/snagzo/core/Repo.java
+/home/user/snagzo/core-service/src/test/java/com/snagzo/core/alerts/DropAlertsIT.java
+/home/user/snagzo/core-service/src/test/java/com/snagzo/core/alerts/VapidTest.java
 /home/user/snagzo/core-service/src/test/java/com/snagzo/core/checkout/CheckoutIT.java
 /home/user/snagzo/core-service/src/test/java/com/snagzo/core/fit/FitEngineTest.java
 /home/user/snagzo/core-service/src/test/java/com/snagzo/core/fit/FitVectorsTest.java

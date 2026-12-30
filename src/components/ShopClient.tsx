@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
+import { placeFlaws } from "@/lib/fit";
 import { useEffect, useMemo, useState } from "react";
 import { ProductCard } from "./ProductCard";
 import { GRADES, GRADE_ORDER, type Grade } from "@/lib/pricing";
@@ -16,8 +17,8 @@ function pick<T extends string>(value: string | null, allowed: readonly T[]): T 
   return value && (allowed as readonly string[]).includes(value) ? (value as T) : null;
 }
 
-type Filters = { gender: Gender | null; grade: Grade | null; category: string | null; brand: string | null; size: string | null; max: number | null; sort: Sort; hideSold: boolean; inside: boolean };
-const DEFAULTS: Filters = { gender: null, grade: null, category: null, brand: null, size: null, max: null, sort: "new", hideSold: false, inside: false };
+type Filters = { gender: Gender | null; grade: Grade | null; category: string | null; brand: string | null; size: string | null; max: number | null; sort: Sort; hideSold: boolean; inside: boolean; unseen: boolean };
+const DEFAULTS: Filters = { gender: null, grade: null, category: null, brand: null, size: null, max: null, sort: "new", hideSold: false, inside: false, unseen: false };
 
 // Everything in the address bar is untrusted: only known values are used.
 function readFilters(params: URLSearchParams, categories: string[], sizes: string[], brands: string[], fixedGender: Gender | null): Filters {
@@ -32,6 +33,7 @@ function readFilters(params: URLSearchParams, categories: string[], sizes: strin
     sort: pick(params.get("sort"), SORTS) ?? "new",
     hideSold: params.get("sold") === "0",
     inside: params.get("side") === "inside",
+    unseen: params.get("side") === "unseen",
   };
 }
 
@@ -54,6 +56,7 @@ function toQuery(f: Filters, fixedGender: Gender | null): string {
   if (f.sort !== "new") q.set("sort", f.sort);
   if (f.hideSold) q.set("sold", "0");
   if (f.inside) q.set("side", "inside");
+  else if (f.unseen) q.set("side", "unseen");
   return q.toString();
 }
 
@@ -99,10 +102,15 @@ export function ShopFallback({ products, gender }: Props) {
   return <ShopView products={products} fixed={fixed} filters={{ ...DEFAULTS, gender: fixed }} update={() => {}} clear={() => {}} />;
 }
 
+/** Every flaw is inside, or sits where clothes hide it when worn (under the arm, at the hem, on the back, at a cuff). Same rules as Fit Studio. */
+function hardToSee(p: Product): boolean {
+  return placeFlaws(p).every((f) => f.visibility !== "seen");
+}
+
 type ViewProps = { products: Product[]; fixed: Gender | null; filters: Filters; update: (patch: Partial<Filters>) => void; clear: () => void };
 
 function ShopView({ products, fixed, filters, update, clear }: ViewProps) {
-  const { gender, grade, category, brand, size, max, sort, hideSold, inside } = filters;
+  const { gender, grade, category, brand, size, max, sort, hideSold, inside, unseen } = filters;
   const { scoped, categories, sizes, brands, brandNames } = useOptions(products, gender);
   const [open, setOpen] = useState(false);
 
@@ -111,18 +119,19 @@ function ShopView({ products, fixed, filters, update, clear }: ViewProps) {
       (p) =>
         (!grade || p.grade === grade) && (!category || p.category === category) && (!brand || brandSlug(p.brand) === brand) && (!size || p.size === size) &&
         (!max || priceOf(p) <= max) && (!hideSold || p.status !== "sold") &&
-        (!inside || p.defects.every((d) => d.side === "inside")),
+        (!inside || p.defects.every((d) => d.side === "inside")) &&
+        (!unseen || hardToSee(p)),
     );
     if (sort === "price-low") list = [...list].sort((a, b) => priceOf(a) - priceOf(b));
     if (sort === "price-high") list = [...list].sort((a, b) => priceOf(b) - priceOf(a));
     if (sort === "discount") list = [...list].sort((a, b) => (offOf(b) ?? 0) - (offOf(a) ?? 0));
     // sold-out pieces stay in view (they show what goes fast) but always after the ones you can buy
     return oneCardPerGroup([...list.filter((p) => p.status !== "sold"), ...list.filter((p) => p.status === "sold")]);
-  }, [scoped, grade, category, brand, size, max, sort, hideSold, inside]);
+  }, [scoped, grade, category, brand, size, max, sort, hideSold, inside, unseen]);
 
   // pieces you can buy anywhere in the shop, one card per model, for the note on a page where everything is sold out
   const openElsewhere = useMemo(() => oneCardPerGroup(products.filter((p) => p.status === "available")).length, [products]);
-  const active = [grade, brand, size, max, hideSold || null, inside || null].filter(Boolean).length;
+  const active = [grade, brand, size, max, hideSold || null, inside || null, unseen || null].filter(Boolean).length;
   const anyFilter = Boolean(active || category || sort !== "new" || (!fixed && gender));
 
   return (
@@ -194,8 +203,12 @@ function ShopView({ products, fixed, filters, update, clear }: ViewProps) {
           </select>
         </label>
         <label className="check">
-          <input type="checkbox" checked={inside} onChange={(e) => update({ inside: e.target.checked })} />
+          <input type="checkbox" checked={inside} onChange={(e) => update({ inside: e.target.checked, unseen: false })} />
           <span>Only flaws on the inside</span>
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={unseen} onChange={(e) => update({ unseen: e.target.checked, inside: false })} />
+          <span>Flaws hard to see when worn</span>
         </label>
         <label className="check">
           <input type="checkbox" checked={hideSold} onChange={(e) => update({ hideSold: e.target.checked })} />

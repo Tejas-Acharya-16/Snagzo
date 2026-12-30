@@ -32,7 +32,7 @@ import org.springframework.test.context.DynamicPropertySource;
  */
 @EnabledIfEnvironmentVariable(named = "SNAGZO_TEST_DATABASE_URL", matches = ".+")
 @SpringBootTest
-class CheckoutIT {
+public class CheckoutIT {
   static final String URL = System.getenv("SNAGZO_TEST_DATABASE_URL");
   static final String KEY = Base64.getEncoder().encodeToString(new byte[32]).replace('A', 'B');
   static final String HASH_KEY = Base64.getEncoder().encodeToString("0123456789abcdef0123456789abcdef".getBytes(StandardCharsets.UTF_8));
@@ -74,12 +74,12 @@ class CheckoutIT {
     r.add("snagzo.razorpay-base-url", () -> "http://127.0.0.1:" + rzp.getAddress().getPort());
   }
 
-  static void migrate() throws Exception {
+  public static void migrate() throws Exception {
     try (Connection c = DriverManager.getConnection(URL); Statement s = c.createStatement()) {
       s.execute("drop schema public cascade; create schema public;");
       s.execute("do $$ begin if not exists (select 1 from pg_roles where rolname='anon') then create role anon nologin; end if; "
           + "if not exists (select 1 from pg_roles where rolname='authenticated') then create role authenticated nologin; end if; end $$");
-      for (String m : List.of("001_init", "002_harden_holds", "003_reviews", "004_events", "005_pii", "006_fulfilment", "007_many_stock", "008_admin", "009_funnel")) {
+      for (String m : List.of("001_init", "002_harden_holds", "003_reviews", "004_events", "005_pii", "006_fulfilment", "007_many_stock", "008_admin", "009_funnel", "010_drop_alerts")) {
         s.execute(Files.readString(Repo.path("supabase/migrations/" + m + ".sql")));
       }
     }

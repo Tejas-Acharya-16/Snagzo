@@ -25,40 +25,41 @@ public record Piece(
     String stock,
     String group,
     List&lt;String&gt; images,
-    String photosFrom) {
+    String photosFrom,
+    String addedAt) {
 
-<span class="fc" id="L30">  public Piece {</span>
-<span class="pc bpc" id="L31" title="1 of 2 branches missed.">    measurements = measurements == null ? Map.of() : Map.copyOf(measurements);</span>
-<span class="pc bpc" id="L32" title="1 of 2 branches missed.">    defects = defects == null ? List.of() : List.copyOf(defects);</span>
-<span class="fc bfc" id="L33" title="All 2 branches covered.">    if (stock == null) stock = &quot;one&quot;;</span>
-<span class="pc bpc" id="L34" title="1 of 2 branches missed.">    images = images == null ? List.of() : List.copyOf(images);</span>
-<span class="fc" id="L35">  }</span>
+<span class="fc" id="L31">  public Piece {</span>
+<span class="pc bpc" id="L32" title="1 of 2 branches missed.">    measurements = measurements == null ? Map.of() : Map.copyOf(measurements);</span>
+<span class="pc bpc" id="L33" title="1 of 2 branches missed.">    defects = defects == null ? List.of() : List.copyOf(defects);</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">    if (stock == null) stock = &quot;one&quot;;</span>
+<span class="pc bpc" id="L35" title="1 of 2 branches missed.">    images = images == null ? List.of() : List.copyOf(images);</span>
+<span class="fc" id="L36">  }</span>
 
   /** The first photo's address, as the storefront builds it (imageUrl in src/lib/products.ts). */
   public String firstImageUrl() {
-<span class="pc bpc" id="L39" title="1 of 2 branches missed.">    String file = images.isEmpty() ? &quot;&quot; : images.getFirst();</span>
-<span class="pc bpc" id="L40" title="2 of 4 branches missed.">    return sample ? &quot;/sample/&quot; + file : &quot;/products/&quot; + (photosFrom != null ? photosFrom : id) + &quot;/&quot; + file;</span>
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">    String file = images.isEmpty() ? &quot;&quot; : images.getFirst();</span>
+<span class="pc bpc" id="L41" title="2 of 4 branches missed.">    return sample ? &quot;/sample/&quot; + file : &quot;/products/&quot; + (photosFrom != null ? photosFrom : id) + &quot;/&quot; + file;</span>
   }
 
   /** Selling price in rupees: the set price, or the tag price less the grade discount, rounded down to end in 9. */
   public int sellingPrice() {
-<span class="pc bpc" id="L45" title="1 of 4 branches missed.">    if (mrp == null || off == null) {</span>
-<span class="pc bpc" id="L46" title="1 of 2 branches missed.">      if (price == null) throw new IllegalStateException(id + &quot; has neither a tag price nor a set price&quot;);</span>
-<span class="fc" id="L47">      return price;</span>
+<span class="pc bpc" id="L46" title="1 of 4 branches missed.">    if (mrp == null || off == null) {</span>
+<span class="pc bpc" id="L47" title="1 of 2 branches missed.">      if (price == null) throw new IllegalStateException(id + &quot; has neither a tag price nor a set price&quot;);</span>
+<span class="fc" id="L48">      return price;</span>
     }
-<span class="fc" id="L49">    return PricingRules.priceFor(mrp, off);</span>
+<span class="fc" id="L50">    return PricingRules.priceFor(mrp, off);</span>
   }
 
   public boolean available() {
-<span class="fc" id="L53">    return &quot;available&quot;.equals(status);</span>
+<span class="fc" id="L54">    return &quot;available&quot;.equals(status);</span>
   }
 
   public boolean many() {
-<span class="fc" id="L57">    return &quot;many&quot;.equals(stock);</span>
+<span class="fc" id="L58">    return &quot;many&quot;.equals(stock);</span>
   }
 
   public Double measure(String key) {
-<span class="fc" id="L61">    return measurements.get(key);</span>
+<span class="fc" id="L62">    return measurements.get(key);</span>
   }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
