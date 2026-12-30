@@ -39,7 +39,7 @@ export const site = {
 
   /** WhatsApp number in international format without +, e.g. "919812345678". */
   whatsapp: (testMode ? "919999999999" : null) as string | null,
-  instagram: null as string | null, // handle without @
+  instagram: "snagzoindia" as string | null, // handle without @. The owner sent @snagzoindia on 30 Dec.
   email: "tp5063144@gmail.com" as string | null, // owner's inbox, sent 25 Dec. Switch to an @snagzo address once a domain is bought.
 
   /** Required before real sales (Consumer Protection (E-Commerce) Rules, 2020). */
