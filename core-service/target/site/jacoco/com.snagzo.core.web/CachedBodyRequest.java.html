@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CachedBodyRequest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-service</a> &gt; <a href="index.source.html" class="el_package">com.snagzo.core.web</a> &gt; <span class="el_source">CachedBodyRequest.java</span></div><h1>CachedBodyRequest.java</h1><pre class="source lang-java linenums">package com.snagzo.core.web;
+
+import jakarta.servlet.ReadListener;
+import jakarta.servlet.ServletInputStream;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequestWrapper;
+import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+
+/** Reads the body once (up to a limit) so the edge signature can be checked before the controller reads it again. */
+final class CachedBodyRequest extends HttpServletRequestWrapper {
+  private final byte[] body;
+
+  CachedBodyRequest(HttpServletRequest req, byte[] body) {
+<span class="fc" id="L17">    super(req);</span>
+<span class="fc" id="L18">    this.body = body;</span>
+<span class="fc" id="L19">  }</span>
+
+  byte[] body() {
+<span class="nc" id="L22">    return body;</span>
+  }
+
+  @Override
+  public ServletInputStream getInputStream() {
+<span class="fc" id="L27">    ByteArrayInputStream in = new ByteArrayInputStream(body);</span>
+<span class="fc" id="L28">    return new ServletInputStream() {</span>
+<span class="nc bnc" id="L29" title="All 2 branches missed.">      @Override public boolean isFinished() { return in.available() == 0; }</span>
+<span class="nc" id="L30">      @Override public boolean isReady() { return true; }</span>
+<span class="nc" id="L31">      @Override public void setReadListener(ReadListener l) { throw new UnsupportedOperationException(); }</span>
+<span class="fc" id="L32">      @Override public int read() { return in.read(); }</span>
+<span class="fc" id="L33">      @Override public int read(byte[] b, int off, int len) { return in.read(b, off, len); }</span>
+    };
+  }
+
+  @Override
+  public BufferedReader getReader() {
+<span class="nc" id="L39">    return new BufferedReader(new InputStreamReader(getInputStream(), StandardCharsets.UTF_8));</span>
+  }
+
+  @Override
+  public int getContentLength() {
+<span class="nc" id="L44">    return body.length;</span>
+  }
+
+  @Override
+  public long getContentLengthLong() {
+<span class="nc" id="L49">    return body.length;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

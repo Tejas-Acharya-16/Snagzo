@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RateLimitFilter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-service</a> &gt; <a href="index.source.html" class="el_package">com.snagzo.core.web</a> &gt; <span class="el_source">RateLimitFilter.java</span></div><h1>RateLimitFilter.java</h1><pre class="source lang-java linenums">package com.snagzo.core.web;
+
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
+import com.snagzo.core.CoreProperties;
+import io.github.bucket4j.Bandwidth;
+import io.github.bucket4j.Bucket;
+import io.github.bucket4j.ConsumptionProbe;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.time.Duration;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+/**
+ * Token bucket per buyer address and endpoint (Bucket4j). The buyer's address comes from the Worker's x-client-ip
+ * header only when the call is signed; otherwise from the socket, so a direct caller cannot pick someone else's bucket.
+ * Buckets live in a bounded Caffeine cache, so a flood from many addresses cannot use up the memory.
+ */
+@Component
+@Order(Ordered.HIGHEST_PRECEDENCE + 10)
+public class RateLimitFilter extends OncePerRequestFilter {
+<span class="fc" id="L28">  private final Cache&lt;String, Bucket&gt; buckets = Caffeine.newBuilder().maximumSize(50_000).expireAfterAccess(Duration.ofMinutes(3)).build();</span>
+  private final int perMinute;
+
+<span class="fc" id="L31">  public RateLimitFilter(CoreProperties props) {</span>
+<span class="fc" id="L32">    this.perMinute = props.ratePerMinute();</span>
+<span class="fc" id="L33">  }</span>
+
+  @Override
+  protected boolean shouldNotFilter(HttpServletRequest req) {
+<span class="pc bpc" id="L37" title="1 of 2 branches missed.">    return !req.getRequestURI().startsWith(&quot;/api/&quot;);</span>
+  }
+
+  @Override
+  protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain) throws ServletException, IOException {
+<span class="pc bpc" id="L42" title="2 of 4 branches missed.">    String ip = Boolean.TRUE.equals(req.getAttribute(EdgeFilter.EDGE_OK)) &amp;&amp; req.getHeader(&quot;x-client-ip&quot;) != null</span>
+<span class="pc" id="L43">        ? req.getHeader(&quot;x-client-ip&quot;) : req.getRemoteAddr();</span>
+<span class="fc" id="L44">    String key = req.getRequestURI() + &quot;|&quot; + ip;</span>
+<span class="fc" id="L45">    Bucket bucket = buckets.get(key, k -&gt; Bucket.builder()</span>
+<span class="fc" id="L46">        .addLimit(Bandwidth.builder().capacity(perMinute).refillGreedy(perMinute, Duration.ofMinutes(1)).build()).build());</span>
+<span class="fc" id="L47">    ConsumptionProbe probe = bucket.tryConsumeAndReturnRemaining(1);</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">    if (!probe.isConsumed()) {</span>
+<span class="fc" id="L49">      res.setHeader(&quot;Retry-After&quot;, String.valueOf(Math.max(1, probe.getNanosToWaitForRefill() / 1_000_000_000)));</span>
+<span class="fc" id="L50">      EdgeFilter.problem(res, 429, &quot;Too many requests. Wait a minute.&quot;);</span>
+<span class="fc" id="L51">      return;</span>
+    }
+<span class="fc" id="L53">    res.setHeader(&quot;X-RateLimit-Remaining&quot;, String.valueOf(probe.getRemainingTokens()));</span>
+<span class="fc" id="L54">    chain.doFilter(req, res);</span>
+<span class="fc" id="L55">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

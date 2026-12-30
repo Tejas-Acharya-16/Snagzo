@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CatalogSnapshot.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-service</a> &gt; <a href="index.source.html" class="el_package">com.snagzo.core.catalog</a> &gt; <span class="el_source">CatalogSnapshot.java</span></div><h1>CatalogSnapshot.java</h1><pre class="source lang-java linenums">package com.snagzo.core.catalog;
+
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * An immutable view of the catalogue at one moment. A refresh builds a new snapshot and swaps it in whole,
+ * so a request never sees half of an old list and half of a new one.
+ *
+ * @param version first 12 hex characters of the SHA-256 of the file; the Worker compares it before trusting a shadow result
+ */
+<span class="fc" id="L15">public record CatalogSnapshot(String version, Map&lt;String, Piece&gt; byId) {</span>
+
+  public static CatalogSnapshot of(String version, List&lt;Piece&gt; pieces) {
+<span class="fc" id="L18">    Map&lt;String, Piece&gt; m = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L19" title="All 2 branches covered.">    for (Piece p : pieces) m.put(p.id(), p);</span>
+<span class="fc" id="L20">    return new CatalogSnapshot(version, Collections.unmodifiableMap(m));</span>
+  }
+
+  public Optional&lt;Piece&gt; find(String id) {
+<span class="fc" id="L24">    return Optional.ofNullable(byId.get(id));</span>
+  }
+
+  /** The other sizes of the same model, in the order they are listed, the piece itself included. */
+  public List&lt;Piece&gt; sizesOf(Piece p) {
+<span class="pc bpc" id="L29" title="1 of 2 branches missed.">    if (p.group() == null) return List.of(p);</span>
+<span class="fc" id="L30">    return byId.values().stream().filter(x -&gt; p.group().equals(x.group())).toList();</span>
+  }
+
+  public int size() {
+<span class="fc" id="L34">    return byId.size();</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

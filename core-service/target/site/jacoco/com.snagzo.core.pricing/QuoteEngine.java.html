@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>QuoteEngine.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-service</a> &gt; <a href="index.source.html" class="el_package">com.snagzo.core.pricing</a> &gt; <span class="el_source">QuoteEngine.java</span></div><h1>QuoteEngine.java</h1><pre class="source lang-java linenums">package com.snagzo.core.pricing;
+
+import com.snagzo.core.catalog.Flaw;
+import com.snagzo.core.catalog.Piece;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+
+/**
+ * Prices a bag: multi-buy offer, one code (coupon or a friend's referral), delivery, cash-on-delivery fee and paid fixes.
+ * A pure function of its inputs (the clock is passed in), so the same carts can be replayed from
+ * contracts/vectors/quote.json and must give exactly what the TypeScript store gives.
+ */
+public final class QuoteEngine {
+  private final CommerceRules rules;
+
+<span class="fc" id="L19">  public QuoteEngine(CommerceRules rules) {</span>
+<span class="fc" id="L20">    this.rules = Objects.requireNonNull(rules);</span>
+<span class="fc" id="L21">  }</span>
+
+  /** What the server knows about a code that the browser cannot check: a first order, and whether a referral code exists. */
+<span class="fc" id="L24">  public record CodeContext(Boolean firstOrder, Boolean referralValid) {</span>
+<span class="fc" id="L25">    public static final CodeContext NONE = new CodeContext(null, null);</span>
+  }
+
+  public Quote quote(List&lt;Piece&gt; items, String rawCode, String payment, CodeContext ctx, Set&lt;String&gt; fixes, Instant now) {
+<span class="pc bpc" id="L29" title="1 of 2 branches missed.">    CodeContext c = ctx == null ? CodeContext.NONE : ctx;</span>
+<span class="fc" id="L30">    int count = items.size();</span>
+<span class="fc" id="L31">    int mrpTotal = 0;</span>
+<span class="fc" id="L32">    int itemsTotal = 0;</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">    for (Piece p : items) {</span>
+<span class="fc" id="L34">      int price = p.sellingPrice();</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">      mrpTotal += p.mrp() != null ? p.mrp() : price;</span>
+<span class="fc" id="L36">      itemsTotal += price;</span>
+<span class="fc" id="L37">    }</span>
+
+<span class="fc" id="L39">    CommerceRules.MultiBuy mb = rules.multiBuy();</span>
+<span class="pc bpc" id="L40" title="1 of 4 branches missed.">    int multiBuy = mb.active() &amp;&amp; count &gt;= mb.minItems() ? floor(itemsTotal * mb.extraPercent() / 100.0) : 0;</span>
+<span class="fc" id="L41">    int afterOffers = itemsTotal - multiBuy;</span>
+
+<span class="fc" id="L43">    String code = null;</span>
+<span class="fc" id="L44">    String codeLabel = null;</span>
+<span class="fc" id="L45">    String codeError = null;</span>
+<span class="fc" id="L46">    int codeDiscount = 0;</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">    String raw = rawCode == null ? &quot;&quot; : rawCode.trim().toUpperCase();</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">    if (!raw.isEmpty()) {</span>
+<span class="fc" id="L49">      var coupon = rules.findCoupon(raw, now);</span>
+<span class="fc" id="L50">      CommerceRules.Referral r = rules.referral();</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">      if (coupon.isPresent()) {</span>
+<span class="fc" id="L52">        var cp = coupon.get();</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        if (afterOffers &lt; cp.minSubtotal()) codeError = cp.code() + &quot; needs a cart of ₹&quot; + cp.minSubtotal() + &quot; or more.&quot;;</span>
+<span class="fc bfc" id="L54" title="All 4 branches covered.">        else if (cp.firstOrderOnly() &amp;&amp; Boolean.FALSE.equals(c.firstOrder())) codeError = cp.code() + &quot; is for a first order only.&quot;;</span>
+        else {
+<span class="fc" id="L56">          code = cp.code();</span>
+<span class="fc" id="L57">          codeLabel = cp.label();</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">          codeDiscount = &quot;flat&quot;.equals(cp.kind()) ? cp.value() : floor(afterOffers * cp.value() / 100.0);</span>
+<span class="pc bpc" id="L59" title="1 of 4 branches missed.">          if (cp.maxDiscount() != null &amp;&amp; cp.maxDiscount() &gt; 0) codeDiscount = Math.min(codeDiscount, cp.maxDiscount());</span>
+        }
+<span class="pc bpc" id="L61" title="1 of 4 branches missed.">      } else if (r.active() &amp;&amp; r.looksLikeCode(raw)) {</span>
+<span class="pc bpc" id="L62" title="1 of 2 branches missed.">        if (afterOffers &lt; r.friendMinSubtotal()) codeError = &quot;Referral codes need a cart of ₹&quot; + r.friendMinSubtotal() + &quot; or more.&quot;;</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">        else if (Boolean.FALSE.equals(c.firstOrder())) codeError = &quot;Referral codes are for a first order only.&quot;;</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        else if (Boolean.FALSE.equals(c.referralValid())) codeError = &quot;That referral code is not valid.&quot;;</span>
+        else {
+<span class="fc" id="L66">          code = raw;</span>
+<span class="fc" id="L67">          codeLabel = &quot;Friend's referral: ₹&quot; + r.friendDiscount() + &quot; off&quot;;</span>
+<span class="fc" id="L68">          codeDiscount = r.friendDiscount();</span>
+        }
+      } else {
+<span class="fc" id="L71">        codeError = &quot;That code is not valid.&quot;;</span>
+      }
+    }
+    // a discount never makes the pieces free
+<span class="fc" id="L75">    codeDiscount = Math.min(codeDiscount, Math.max(0, afterOffers - 1));</span>
+
+<span class="fc" id="L77">    CommerceRules.Shipping s = rules.shipping();</span>
+<span class="pc bpc" id="L78" title="1 of 4 branches missed.">    int shipping = count == 0 ? 0 : itemsTotal &gt;= s.freeAbove() ? 0 : s.flat();</span>
+<span class="pc bpc" id="L79" title="1 of 4 branches missed.">    int codFee = count &gt; 0 &amp;&amp; &quot;cod&quot;.equals(payment) ? rules.codFee() : 0;</span>
+
+    // fixes are a service, not part of the clothes: offers and codes never apply to them
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">    Set&lt;String&gt; wanted = fixes == null ? Set.of() : fixes;</span>
+<span class="fc" id="L83">    int fixTotal = 0;</span>
+<span class="fc" id="L84">    int fixCount = 0;</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">    for (Piece p : items) {</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">      if (!wanted.contains(p.id())) continue;</span>
+<span class="fc" id="L87">      int f = fixPrice(p);</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">      if (f &gt; 0) {</span>
+<span class="fc" id="L89">        fixTotal += f;</span>
+<span class="fc" id="L90">        fixCount++;</span>
+      }
+<span class="fc" id="L92">    }</span>
+<span class="pc bpc" id="L93" title="1 of 2 branches missed.">    int total = count == 0 ? 0 : afterOffers - codeDiscount + shipping + codFee + fixTotal;</span>
+
+<span class="fc" id="L95">    List&lt;String&gt; nudges = new ArrayList&lt;&gt;();</span>
+<span class="pc bpc" id="L96" title="2 of 6 branches missed.">    if (mb.active() &amp;&amp; count &gt; 0 &amp;&amp; count &lt; mb.minItems()) {</span>
+<span class="fc" id="L97">      int more = mb.minItems() - count;</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">      nudges.add(&quot;Add &quot; + more + &quot; more piece&quot; + (more &gt; 1 ? &quot;s&quot; : &quot;&quot;) + &quot; to get &quot; + mb.extraPercent() + &quot;% extra off.&quot;);</span>
+    }
+<span class="pc bpc" id="L100" title="2 of 4 branches missed.">    if (count &gt; 0 &amp;&amp; shipping &gt; 0) nudges.add(&quot;Add ₹&quot; + (s.freeAbove() - itemsTotal) + &quot; more for free delivery.&quot;);</span>
+
+<span class="fc" id="L102">    return new Quote(count, mrpTotal, itemsTotal, mrpTotal - itemsTotal, multiBuy, code, codeDiscount, codeLabel, codeError,</span>
+<span class="fc" id="L103">        shipping, codFee, fixTotal, fixCount, total, mrpTotal - itemsTotal + multiBuy + codeDiscount, List.copyOf(nudges));</span>
+  }
+
+  /** Every fixable flaw on an available piece, priced together; 0 when nothing can be fixed (same as src/lib/fixes.ts). */
+  int fixPrice(Piece p) {
+<span class="pc bpc" id="L108" title="2 of 4 branches missed.">    if (!rules.fixesOn() || !p.available()) return 0;</span>
+<span class="fc" id="L109">    int sum = 0;</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">    for (Flaw f : p.defects()) {</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">      if (f.fix() == null) continue;</span>
+<span class="fc" id="L112">      Integer price = rules.fixPrices().get(f.fix());</span>
+<span class="pc bpc" id="L113" title="1 of 2 branches missed.">      if (price != null) sum += price;</span>
+<span class="fc" id="L114">    }</span>
+<span class="fc" id="L115">    return sum;</span>
+  }
+
+  private static int floor(double n) {
+<span class="fc" id="L119">    return (int) Math.max(0, Math.floor(n));</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

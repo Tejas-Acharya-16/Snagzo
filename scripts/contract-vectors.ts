@@ -43,3 +43,73 @@ write("pricing", {
   cases,
 });
 console.log("contracts/vectors written");
+
+// ---- Commerce Core (core-service): the shop rules it loads, and carts it must price exactly like quoteCart ----
+import { createHash, createHmac } from "node:crypto";
+import { offers, REFERRAL_PATTERN } from "../src/config/offers";
+import { site } from "../src/config/site";
+import { FIXES, FIXES_ON } from "../src/config/fixes";
+import { quoteCart } from "../src/lib/cart";
+import type { Product } from "../src/lib/products";
+
+writeFileSync("contracts/commerce.json", JSON.stringify({
+  note: "Written by `npm run contracts` from src/config/offers.ts, site.ts and fixes.ts. The Java Commerce Core loads this file; never edit it by hand.",
+  rules: {
+    multiBuy: { active: offers.multiBuy.active, minItems: offers.multiBuy.minItems, extraPercent: offers.multiBuy.extraPercent },
+    coupons: offers.coupons.map((c) => ({ code: c.code, kind: c.kind, value: c.value, maxDiscount: c.maxDiscount ?? null, minSubtotal: c.minSubtotal,
+      firstOrderOnly: c.firstOrderOnly, label: c.label, active: c.active, startsAt: c.startsAt ?? null, endsAt: c.endsAt ?? null })),
+    referral: { active: offers.referral.active, friendDiscount: offers.referral.friendDiscount, friendMinSubtotal: offers.referral.friendMinSubtotal,
+      pattern: REFERRAL_PATTERN.source },
+    shipping: { flat: site.shipping.flat, freeAbove: site.shipping.freeAbove },
+    codFee: site.codFee,
+    fixesOn: FIXES_ON,
+    fixPrices: Object.fromEntries(Object.entries(FIXES).map(([k, f]) => [k, f.price])),
+    maxPerSize: site.maxPerSize,
+  },
+}, null, 2) + "\n");
+
+const piece = (id: string, o: Partial<Product>): Product => ({
+  id, sample: false, title: id, brand: "Test", category: "shirt", fit: "men", size: "M", measurements: {}, material: null, origin: null,
+  mrp: 2499, grade: "small", off: 75, price: null, defects: [{ x: 50, y: 50, image: 1, note: "A small mark near the hem, about 1 cm.", side: "outside", fix: null }],
+  images: ["1.webp"], spin: null, aspect: 1.25, labelPhoto: "label.webp", status: "available", stock: "one", addedAt: "2026-12-01T00:00:00Z",
+  note: null, group: null, photosFrom: null, ...o,
+} as Product);
+const pieces = [
+  piece("v-shirt", {}),
+  piece("v-jeans", { category: "jeans", mrp: 3999, off: 80, grade: "small" }),
+  piece("v-jacket", { category: "jacket", mrp: 6999, off: 85, grade: "large", defects: [{ x: 1, y: 1, image: 1, note: "An open seam under the left arm, 3 cm.", side: "outside", fix: "stitch" }, { x: 1, y: 1, image: 1, note: "A loose thread at the cuff, 2 cm.", side: "outside", fix: "thread" }] }),
+  piece("v-set", { mrp: null, off: null, price: 799, stock: "many" }),
+  piece("v-cheap", { mrp: 999, off: 80 }),
+];
+const byId = Object.fromEntries(pieces.map((p) => [p.id, p]));
+const before = "2027-01-01T12:00:00+05:30";
+const after = "2027-01-10T12:00:00+05:30";
+type QCase = { name: string; ids: string[]; code?: string; payment?: "prepaid" | "cod"; ctx?: { firstOrder?: boolean; referralValid?: boolean }; fixes?: string[]; now: string };
+const qcases: QCase[] = [
+  { name: "one piece, no code", ids: ["v-shirt"], now: before },
+  { name: "welcome code, first order", ids: ["v-shirt", "v-jeans"], code: "welcome100", ctx: { firstOrder: true }, now: before },
+  { name: "welcome code, not first order", ids: ["v-shirt", "v-jeans"], code: "WELCOME100", ctx: { firstOrder: false }, now: before },
+  { name: "welcome code under minimum", ids: ["v-cheap"], code: "WELCOME100", ctx: { firstOrder: true }, now: before },
+  { name: "three pieces get multi-buy plus New Year code", ids: ["v-shirt", "v-jeans", "v-jacket"], code: "NEWYEAR27", now: before },
+  { name: "New Year code after it ends", ids: ["v-shirt", "v-jeans", "v-jacket"], code: "NEWYEAR27", now: after },
+  { name: "percent code capped", ids: ["v-jacket", "v-jeans", "v-shirt", "v-set"], code: "SNAG5", now: after },
+  { name: "friend's referral", ids: ["v-set"], code: "r-abc234", ctx: { firstOrder: true, referralValid: true }, now: before },
+  { name: "referral that does not exist", ids: ["v-set"], code: "R-ABC234", ctx: { firstOrder: true, referralValid: false }, now: before },
+  { name: "garbage code", ids: ["v-shirt"], code: "FREESTUFF", now: before },
+  { name: "cash on delivery with two fixes", ids: ["v-jacket", "v-shirt"], payment: "cod", fixes: ["v-jacket", "v-shirt"], now: before },
+  { name: "same size twice", ids: ["v-set", "v-set"], now: before },
+];
+write("quote", {
+  note: "Carts priced by src/lib/cart.ts quoteCart. core-service QuoteEngine must give the same quote for each.",
+  pieces,
+  cases: qcases.map((c) => ({ ...c, quote: quoteCart(c.ids.map((id) => byId[id]!), { code: c.code, payment: c.payment, ctx: c.ctx, fixes: c.fixes, now: new Date(c.now) }) })),
+});
+
+const edgeSecret = "test-edge-secret-0123456789abcdef0123456789";
+const edgeBody = JSON.stringify({ pieceId: "v-shirt", heightCm: 175, weightKg: 70, shape: "male", prefer: "regular" });
+const edgeT = 1798000000;
+write("edge", {
+  note: "x-snagzo-edge: t=<unix>,s=<hex HMAC-SHA256(secret, t\\nMETHOD\\n/path\\nsha256hex(body))>",
+  secret: edgeSecret, t: edgeT, method: "POST", path: "/api/v1/fit", body: edgeBody,
+  signature: createHmac("sha256", edgeSecret).update(`${edgeT}\nPOST\n/api/v1/fit\n${createHash("sha256").update(edgeBody).digest("hex")}`).digest("hex"),
+});

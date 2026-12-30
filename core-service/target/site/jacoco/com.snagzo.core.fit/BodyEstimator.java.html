@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BodyEstimator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-service</a> &gt; <a href="index.source.html" class="el_package">com.snagzo.core.fit</a> &gt; <span class="el_source">BodyEstimator.java</span></div><h1>BodyEstimator.java</h1><pre class="source lang-java linenums">package com.snagzo.core.fit;
+
+/**
+ * Average body measurements for a height and weight, from linear fits to Indian adult size charts (centred on
+ * 175 cm / 70 kg for a male build and 162 cm / 58 kg for a female build). Simple on purpose: a buyer types two numbers,
+ * and the answer only has to pick the right size band, which is several cm wide.
+ */
+public final class BodyEstimator {
+  private BodyEstimator() {}
+
+  public static final double MIN_HEIGHT = 140, MAX_HEIGHT = 210, MIN_WEIGHT = 35, MAX_WEIGHT = 160;
+
+  public static Body estimate(double heightCm, double weightKg, String shape) {
+<span class="fc" id="L14">    double h = clamp(heightCm, MIN_HEIGHT, MAX_HEIGHT);</span>
+<span class="fc" id="L15">    double w = clamp(weightKg, MIN_WEIGHT, MAX_WEIGHT);</span>
+<span class="fc" id="L16">    boolean female = &quot;female&quot;.equals(shape);</span>
+<span class="fc bfc" id="L17" title="All 2 branches covered.">    double dh = h - (female ? 162 : 175);</span>
+<span class="fc bfc" id="L18" title="All 2 branches covered.">    double dw = w - (female ? 58 : 70);</span>
+    double chest, waist, hip, shoulder, topLength, sleeve, thigh;
+<span class="fc bfc" id="L20" title="All 2 branches covered.">    if (female) {</span>
+<span class="fc" id="L21">      chest = 88 + 0.70 * dw - 0.20 * dh;</span>
+<span class="fc" id="L22">      waist = 72 + 0.85 * dw - 0.25 * dh;</span>
+<span class="fc" id="L23">      hip = 96 + 0.75 * dw - 0.15 * dh;</span>
+<span class="fc" id="L24">      shoulder = 39 + 0.24 * dh + 0.06 * dw;</span>
+<span class="fc" id="L25">      topLength = 0.40 * h;</span>
+<span class="fc" id="L26">      sleeve = 0.345 * h;</span>
+<span class="fc" id="L27">      thigh = 54 + 0.45 * dw - 0.10 * dh;</span>
+    } else {
+<span class="fc" id="L29">      chest = 96 + 0.62 * dw - 0.20 * dh;</span>
+<span class="fc" id="L30">      waist = 82 + 0.85 * dw - 0.25 * dh;</span>
+<span class="fc" id="L31">      hip = 96 + 0.60 * dw - 0.10 * dh;</span>
+<span class="fc" id="L32">      shoulder = 45.5 + 0.26 * dh + 0.06 * dw;</span>
+<span class="fc" id="L33">      topLength = 0.415 * h;</span>
+<span class="fc" id="L34">      sleeve = 0.355 * h;</span>
+<span class="fc" id="L35">      thigh = 56 + 0.40 * dw - 0.10 * dh;</span>
+    }
+<span class="fc bfc" id="L37" title="All 2 branches covered.">    return new Body(female ? &quot;female&quot; : &quot;male&quot;, Body.round1(h), Body.round1(w),</span>
+<span class="fc" id="L38">        Body.round1(Math.max(chest, 70)), Body.round1(Math.max(waist, 56)), Body.round1(Math.max(hip, 76)),</span>
+<span class="fc" id="L39">        Body.round1(Math.max(shoulder, 32)), Body.round1(topLength), Body.round1(sleeve), Body.round1(0.45 * h),</span>
+<span class="fc" id="L40">        Body.round1(Math.max(thigh, 42)));</span>
+  }
+
+  static double clamp(double v, double lo, double hi) {
+<span class="fc" id="L44">    return Math.max(lo, Math.min(hi, v));</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

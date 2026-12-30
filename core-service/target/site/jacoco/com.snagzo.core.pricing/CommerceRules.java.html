@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CommerceRules.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-service</a> &gt; <a href="index.source.html" class="el_package">com.snagzo.core.pricing</a> &gt; <span class="el_source">CommerceRules.java</span></div><h1>CommerceRules.java</h1><pre class="source lang-java linenums">package com.snagzo.core.pricing;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.regex.Pattern;
+
+/**
+ * The shop's offers, delivery charges and fix prices. Written by the storefront (`npm run contracts`, from
+ * src/config/offers.ts, site.ts and fixes.ts) into contracts/commerce.json, so the TypeScript config stays the one
+ * source of truth and the Core cannot drift from it: CI fails if the file is out of date.
+ */
+@JsonIgnoreProperties(ignoreUnknown = true)
+<span class="fc" id="L17">public record CommerceRules(</span>
+    MultiBuy multiBuy,
+    List&lt;Coupon&gt; coupons,
+    Referral referral,
+    Shipping shipping,
+    int codFee,
+    boolean fixesOn,
+    Map&lt;String, Integer&gt; fixPrices,
+    int maxPerSize) {
+
+<span class="fc" id="L27">  public record MultiBuy(boolean active, int minItems, int extraPercent) {}</span>
+
+  @JsonIgnoreProperties(ignoreUnknown = true)
+<span class="fc" id="L30">  public record Coupon(String code, String kind, int value, Integer maxDiscount, int minSubtotal, boolean firstOrderOnly,</span>
+                       String label, boolean active, String startsAt, String endsAt) {
+
+    boolean liveAt(Instant now) {
+<span class="pc bpc" id="L34" title="1 of 2 branches missed.">      if (!active) return false;</span>
+<span class="pc bpc" id="L35" title="3 of 4 branches missed.">      if (startsAt != null &amp;&amp; now.isBefore(OffsetDateTime.parse(startsAt).toInstant())) return false;</span>
+<span class="fc bfc" id="L36" title="All 4 branches covered.">      if (endsAt != null &amp;&amp; now.isAfter(OffsetDateTime.parse(endsAt).toInstant())) return false;</span>
+<span class="fc" id="L37">      return true;</span>
+    }
+  }
+
+  @JsonIgnoreProperties(ignoreUnknown = true)
+<span class="fc" id="L42">  public record Referral(boolean active, int friendDiscount, int friendMinSubtotal, String pattern) {</span>
+    boolean looksLikeCode(String code) {
+<span class="pc bpc" id="L44" title="1 of 4 branches missed.">      return pattern != null &amp;&amp; Pattern.compile(pattern).matcher(code).matches();</span>
+    }
+  }
+
+<span class="fc" id="L48">  public record Shipping(int flat, int freeAbove) {}</span>
+
+  public Optional&lt;Coupon&gt; findCoupon(String code, Instant now) {
+<span class="fc" id="L51">    String c = code.trim().toUpperCase();</span>
+<span class="fc bfc" id="L52" title="All 4 branches covered.">    return coupons.stream().filter(x -&gt; x.code().equals(c) &amp;&amp; x.liveAt(now)).findFirst();</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

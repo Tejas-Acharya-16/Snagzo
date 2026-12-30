@@ -1,0 +1,9 @@
+{
+  "note": "x-snagzo-edge: t=<unix>,s=<hex HMAC-SHA256(secret, t\\nMETHOD\\n/path\\nsha256hex(body))>",
+  "secret": "test-edge-secret-0123456789abcdef0123456789",
+  "t": 1798000000,
+  "method": "POST",
+  "path": "/api/v1/fit",
+  "body": "{\"pieceId\":\"v-shirt\",\"heightCm\":175,\"weightKg\":70,\"shape\":\"male\",\"prefer\":\"regular\"}",
+  "signature": "c258a1f91615ecfdc767214b38572cfd1bbc6fdd4b8b72bdf58d9e1f85f4f057"
+}

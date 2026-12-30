@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FlawOnYou.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-service</a> &gt; <a href="index.source.html" class="el_package">com.snagzo.core.fit</a> &gt; <span class="el_source">FlawOnYou.java</span></div><h1>FlawOnYou.java</h1><pre class="source lang-java linenums">package com.snagzo.core.fit;
+
+/**
+ * Where a flaw lands on the buyer's body, for the 3D figure and the words under it.
+ *
+ * @param part        torso, sleeve-left, sleeve-right, collar, waistband, leg-left or leg-right (left and right are the wearer's)
+ * @param zone        the named spot (collar, chest, hem, underarm, back, sleeve, cuff, pocket, seam, knee, ...)
+ * @param theta       degrees around the body: 0 the centre front, 90 the wearer's left side, 180 the back, -90 the right side
+ * @param h           0 to 1 along the part: hem to shoulder for the torso, cuff to shoulder for a sleeve, ankle to hip for a leg
+ * @param cmFromHem   how far above the hem of the piece it sits, when that makes sense
+ * @param visibility  hidden, partly or seen, when the piece is worn
+ * @param text        one sentence for the buyer
+ */
+<span class="fc" id="L14">public record FlawOnYou(int index, String part, String zone, double theta, double h, Double cmFromHem,</span>
+                        String visibility, String text, String note) {}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

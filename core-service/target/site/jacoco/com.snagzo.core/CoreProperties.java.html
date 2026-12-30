@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CoreProperties.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-service</a> &gt; <a href="index.source.html" class="el_package">com.snagzo.core</a> &gt; <span class="el_source">CoreProperties.java</span></div><h1>CoreProperties.java</h1><pre class="source lang-java linenums">package com.snagzo.core;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+
+/**
+ * Settings, all from the environment.
+ *
+ * @param catalogPath   products.json on disk; empty means the copy packed into the jar at build time
+ * @param catalogUrl    optional URL to refresh the catalogue from (for example the raw file on GitHub), checked with ETag
+ * @param rulesPath     commerce.json (offers, delivery, fixes) written by the storefront's `npm run contracts`; empty means the packed copy
+ * @param edgeSecret    shared secret the Worker signs every request with; empty turns the check off (local runs only)
+ * @param requireEdge   refuse to start without an edge secret (true in production)
+ * @param ratePerMinute requests per minute per buyer address, per endpoint group
+ * @param sellSamples   sample listings can be quoted (test mode only)
+ */
+@ConfigurationProperties(prefix = &quot;snagzo&quot;)
+public record CoreProperties(
+    String catalogPath,
+    String catalogUrl,
+    String rulesPath,
+    String edgeSecret,
+    boolean requireEdge,
+    int ratePerMinute,
+    boolean sellSamples) {
+
+<span class="fc" id="L26">  public CoreProperties {</span>
+<span class="pc bpc" id="L27" title="1 of 2 branches missed.">    if (ratePerMinute &lt;= 0) ratePerMinute = 60;</span>
+<span class="pc bpc" id="L28" title="3 of 6 branches missed.">    if (requireEdge &amp;&amp; (edgeSecret == null || edgeSecret.length() &lt; 32)) {</span>
+<span class="nc" id="L29">      throw new IllegalStateException(&quot;SNAGZO_EDGE_SECRET must be set (32+ characters) when SNAGZO_REQUIRE_EDGE is true&quot;);</span>
+    }
+<span class="fc" id="L31">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
