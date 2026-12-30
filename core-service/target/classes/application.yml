@@ -39,6 +39,12 @@ snagzo:
   pii-key-previous: ${PII_KEY_PREVIOUS:}
   razorpay-key-id: ${RAZORPAY_KEY_ID:}
   razorpay-key-secret: ${RAZORPAY_KEY_SECRET:}
+  tryon:
+    url: ${SNAGZO_TRYON_URL:}
+    secret: ${SNAGZO_TRYON_SECRET:}
+    hf-token: ${SNAGZO_HF_TOKEN:}
+    site-url: ${SNAGZO_SITE_URL:https://snagzo.snagzoindia.workers.dev}
+    daily-cap: ${SNAGZO_TRYON_DAILY_CAP:20}
   alerts:
     vapid-public: ${SNAGZO_VAPID_PUBLIC:}
     vapid-private: ${SNAGZO_VAPID_PRIVATE:}

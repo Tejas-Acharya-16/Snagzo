@@ -11,3 +11,4 @@ com/snagzo/core/checkout/CheckoutIT.class
 com/snagzo/core/Repo.class
 com/snagzo/core/web/ApiTest.class
 com/snagzo/core/fit/FitVectorsTest$1.class
+com/snagzo/core/tryon/TryOnServiceTest.class

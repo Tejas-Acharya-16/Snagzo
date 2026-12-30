@@ -42,8 +42,11 @@ public class RateLimitFilter extends OncePerRequestFilter {
     String ip = Boolean.TRUE.equals(req.getAttribute(EdgeFilter.EDGE_OK)) && req.getHeader("x-client-ip") != null
         ? req.getHeader("x-client-ip") : req.getRemoteAddr();
     String key = req.getRequestURI() + "|" + ip;
-    Bucket bucket = buckets.get(key, k -> Bucket.builder()
-        .addLimit(Bandwidth.builder().capacity(perMinute).refillGreedy(perMinute, Duration.ofMinutes(1)).build()).build());
+    // photo try-on uses scarce free GPU time: 3 per 10 minutes per buyer; everything else, the per-minute setting
+    boolean photo = req.getRequestURI().equals("/api/v1/tryon");
+    Bucket bucket = buckets.get(key, k -> Bucket.builder().addLimit(photo
+        ? Bandwidth.builder().capacity(3).refillGreedy(3, Duration.ofMinutes(10)).build()
+        : Bandwidth.builder().capacity(perMinute).refillGreedy(perMinute, Duration.ofMinutes(1)).build()).build());
     ConsumptionProbe probe = bucket.tryConsumeAndReturnRemaining(1);
     if (!probe.isConsumed()) {
       res.setHeader("Retry-After", String.valueOf(Math.max(1, probe.getNanosToWaitForRefill() / 1_000_000_000)));

@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TryOnService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-service</a> &gt; <a href="index.source.html" class="el_package">com.snagzo.core.tryon</a> &gt; <span class="el_source">TryOnService.java</span></div><h1>TryOnService.java</h1><pre class="source lang-java linenums">package com.snagzo.core.tryon;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.snagzo.core.catalog.CatalogService;
+import com.snagzo.core.catalog.Piece;
+import com.snagzo.core.fit.FitEngine;
+import io.micrometer.core.instrument.MeterRegistry;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Arrays;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+/**
+ * &quot;See it on me&quot;: a buyer's photo and the piece's photo in, one AI picture out. The photo is held only in memory for
+ * the one call, never written, logged or kept, and the bytes are wiped afterwards. A daily cap keeps the free GPU
+ * quota from running out; when it does, the page says so and the rest of Fit Studio still works.
+ */
+@Service
+public class TryOnService {
+<span class="fc" id="L31">  private static final Logger log = LoggerFactory.getLogger(TryOnService.class);</span>
+  static final int MAX_PHOTO = 2_500_000;
+<span class="fc" id="L33">  private static final ZoneId INDIA = ZoneId.of(&quot;Asia/Kolkata&quot;);</span>
+
+  private final TryOnProperties props;
+  private final CatalogService catalog;
+  private final Clock clock;
+  private final MeterRegistry meters;
+<span class="fc" id="L39">  private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).followRedirects(HttpClient.Redirect.NEVER).build();</span>
+<span class="fc" id="L40">  private final AtomicReference&lt;LocalDate&gt; day = new AtomicReference&lt;&gt;();</span>
+<span class="fc" id="L41">  private final AtomicInteger used = new AtomicInteger();</span>
+  volatile TryOnBackend backend;
+
+<span class="fc" id="L44">  public TryOnService(TryOnProperties props, CatalogService catalog, Clock clock, MeterRegistry meters, ObjectMapper mapper) {</span>
+<span class="fc" id="L45">    this.props = props;</span>
+<span class="fc" id="L46">    this.catalog = catalog;</span>
+<span class="fc" id="L47">    this.clock = clock;</span>
+<span class="fc" id="L48">    this.meters = meters;</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">    this.backend = props.on() ? new GradioBackend(props, mapper) : null;</span>
+<span class="fc" id="L50">  }</span>
+
+<span class="fc" id="L52">  public record Status(boolean on, int leftToday) {}</span>
+
+  public Status status() {
+<span class="fc bfc" id="L55" title="All 4 branches covered.">    return new Status(backend != null, backend == null ? 0 : Math.max(0, props.dailyCap() - usedToday()));</span>
+  }
+
+  public sealed interface Outcome permits Picture, Refused {}
+
+<span class="fc" id="L60">  public record Picture(byte[] jpeg) implements Outcome {}</span>
+
+<span class="fc" id="L62">  public record Refused(int status, String error) implements Outcome {}</span>
+
+  public Outcome tryOn(String pieceId, byte[] photo) {
+    try {
+<span class="fc bfc" id="L66" title="All 2 branches covered.">      if (backend == null) return new Refused(503, &quot;Photo try-on is not set up yet.&quot;);</span>
+<span class="fc" id="L67">      Optional&lt;Piece&gt; found = catalog.snapshot().find(pieceId);</span>
+<span class="pc bpc" id="L68" title="1 of 2 branches missed.">      if (found.isEmpty()) return new Refused(404, &quot;No such piece.&quot;);</span>
+<span class="pc bpc" id="L69" title="2 of 6 branches missed.">      if (photo.length == 0 || photo.length &gt; MAX_PHOTO || !isImage(photo)) return new Refused(400, &quot;Send a JPEG, PNG or WebP photo under 2.5 MB.&quot;);</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">      if (!take()) {</span>
+<span class="fc" id="L71">        meters.counter(&quot;snagzo.tryon&quot;, &quot;result&quot;, &quot;daily_cap&quot;).increment();</span>
+<span class="fc" id="L72">        return new Refused(429, &quot;Today's photo try-ons are used up. Try again tomorrow; the fit and flaw places above still work.&quot;);</span>
+      }
+<span class="fc" id="L74">      Piece p = found.get();</span>
+<span class="fc" id="L75">      byte[] garment = garmentPhoto(p);</span>
+<span class="pc bpc" id="L76" title="2 of 3 branches missed.">      String category = switch (FitEngine.kind(p.category())) { case &quot;bottom&quot; -&gt; &quot;bottoms&quot;; case &quot;dress&quot; -&gt; &quot;one-pieces&quot;; default -&gt; &quot;tops&quot;; };</span>
+<span class="fc" id="L77">      long t = System.nanoTime();</span>
+<span class="fc" id="L78">      byte[] out = backend.run(photo, garment, category);</span>
+<span class="fc" id="L79">      meters.timer(&quot;snagzo.tryon.time&quot;).record(Duration.ofNanos(System.nanoTime() - t));</span>
+<span class="fc" id="L80">      meters.counter(&quot;snagzo.tryon&quot;, &quot;result&quot;, &quot;made&quot;).increment();</span>
+<span class="fc" id="L81">      return new Picture(out);</span>
+<span class="nc" id="L82">    } catch (Exception e) {</span>
+<span class="nc" id="L83">      log.warn(&quot;try-on failed: {}&quot;, e.getClass().getSimpleName()); // never the image, never the buyer</span>
+<span class="nc" id="L84">      meters.counter(&quot;snagzo.tryon&quot;, &quot;result&quot;, &quot;failed&quot;).increment();</span>
+<span class="nc" id="L85">      return new Refused(502, &quot;Could not make the picture just now. Try again in a minute.&quot;);</span>
+    } finally {
+<span class="fc" id="L87">      Arrays.fill(photo, (byte) 0);</span>
+    }
+  }
+
+  private int usedToday() {
+<span class="fc" id="L92">    LocalDate today = LocalDate.now(clock.withZone(INDIA));</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">    if (!today.equals(day.get())) return 0;</span>
+<span class="fc" id="L94">    return used.get();</span>
+  }
+
+  private synchronized boolean take() {
+<span class="fc" id="L98">    LocalDate today = LocalDate.now(clock.withZone(INDIA));</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">    if (!today.equals(day.get())) {</span>
+<span class="fc" id="L100">      day.set(today);</span>
+<span class="fc" id="L101">      used.set(0);</span>
+    }
+<span class="fc bfc" id="L103" title="All 2 branches covered.">    if (used.get() &gt;= props.dailyCap()) return false;</span>
+<span class="fc" id="L104">    used.incrementAndGet();</span>
+<span class="fc" id="L105">    return true;</span>
+  }
+
+  /** The piece's first photo, read from the storefront itself (only that host). */
+  byte[] garmentPhoto(Piece p) throws Exception {
+<span class="fc" id="L110">    URI site = URI.create(props.siteUrl());</span>
+<span class="fc" id="L111">    URI uri = site.resolve(p.firstImageUrl());</span>
+<span class="pc bpc" id="L112" title="1 of 2 branches missed.">    if (!uri.getHost().equals(site.getHost())) throw new IllegalStateException(&quot;photo outside the shop&quot;);</span>
+<span class="fc" id="L113">    HttpResponse&lt;byte[]&gt; res = http.send(HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(10)).GET().build(), HttpResponse.BodyHandlers.ofByteArray());</span>
+<span class="pc bpc" id="L114" title="2 of 4 branches missed.">    if (res.statusCode() != 200 || res.body().length &gt; 4_000_000) throw new IllegalStateException(&quot;piece photo &quot; + res.statusCode());</span>
+<span class="fc" id="L115">    return res.body();</span>
+  }
+
+  static boolean isImage(byte[] b) {
+<span class="pc bpc" id="L119" title="1 of 2 branches missed.">    if (b.length &lt; 12) return false;</span>
+<span class="pc bpc" id="L120" title="1 of 4 branches missed.">    boolean jpeg = (b[0] &amp; 0xff) == 0xff &amp;&amp; (b[1] &amp; 0xff) == 0xd8;</span>
+<span class="pc bpc" id="L121" title="7 of 8 branches missed.">    boolean png = (b[0] &amp; 0xff) == 0x89 &amp;&amp; b[1] == 'P' &amp;&amp; b[2] == 'N' &amp;&amp; b[3] == 'G';</span>
+<span class="pc bpc" id="L122" title="15 of 16 branches missed.">    boolean webp = b[0] == 'R' &amp;&amp; b[1] == 'I' &amp;&amp; b[2] == 'F' &amp;&amp; b[3] == 'F' &amp;&amp; b[8] == 'W' &amp;&amp; b[9] == 'E' &amp;&amp; b[10] == 'B' &amp;&amp; b[11] == 'P';</span>
+<span class="pc bpc" id="L123" title="2 of 6 branches missed.">    return jpeg || png || webp;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -36,6 +36,7 @@ export const LIMITS = {
   view: 120,
   admin: 10,
   fit: 30,
+  tryon: 3,
 } as const;
 export type LimitKind = keyof typeof LIMITS;
 
@@ -51,6 +52,7 @@ export const LIMIT_BINDINGS: Record<LimitKind, string> = {
   view: "RL_VIEW",
   admin: "RL_ADMIN",
   fit: "RL_FIT",
+  tryon: "RL_TRYON",
 };
 
 /** Best-effort limit inside one Workers instance. */

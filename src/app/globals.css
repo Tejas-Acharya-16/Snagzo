@@ -1268,3 +1268,10 @@ body:has(.chat-panel) .install-card { display: none; }
 .drop-sizes input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .drop-sizes label:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
 .linkish { background: none; border: 0; padding: 0; font: inherit; text-decoration: underline; cursor: pointer; color: inherit; }
+
+/* Fit Studio: optional photo try-on */
+.tryon { margin-top: 16px; border-top: 1px dashed var(--line); padding-top: 12px; display: grid; gap: 10px; }
+.tryon-consent { align-items: flex-start; }
+.tryon-file { display: grid; gap: 4px; font-weight: 700; }
+.tryon-out { margin: 0; display: grid; gap: 6px; }
+.tryon-out img { width: 100%; border-radius: 14px; border: 2px solid var(--ink); }

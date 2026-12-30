@@ -26,6 +26,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class EdgeFilter extends OncePerRequestFilter {
   static final String EDGE_OK = "snagzo.edge.ok";
   static final int MAX_BODY = 16 * 1024;
+  /** a photo for try-on: 2.5 MB of image as base64 */
+  static final int MAX_PHOTO_BODY = 3_500_000;
   private static final Logger log = LoggerFactory.getLogger("access");
 
   private final CoreProperties props;
@@ -49,12 +51,13 @@ public class EdgeFilter extends OncePerRequestFilter {
     MDC.put("requestId", rid);
     res.setHeader("x-request-id", rid);
     try {
-      if (req.getContentLengthLong() > MAX_BODY) {
+      int limit = req.getRequestURI().equals("/api/v1/tryon") ? MAX_PHOTO_BODY : MAX_BODY;
+      if (req.getContentLengthLong() > limit) {
         problem(res, 413, "Request body too large.");
         return;
       }
-      byte[] body = req.getInputStream().readNBytes(MAX_BODY + 1);
-      if (body.length > MAX_BODY) {
+      byte[] body = req.getInputStream().readNBytes(limit + 1);
+      if (body.length > limit) {
         problem(res, 413, "Request body too large.");
         return;
       }

@@ -25,6 +25,14 @@ flowchart LR
 
 Everything runs on free plans: Cloudflare Workers, Queues and cron; Supabase; GitHub Actions for a public repo.
 
+## Commerce Core (Java)
+
+The buyer-facing business rules also run in `core-service/` (Spring Boot 3.5, Java 21), behind the Worker. The Worker
+signs every call (HMAC), keeps a fallback for each one, and moves traffic over in steps: quote shadowing first
+(`CORE_SHADOW`), then checkout (`CORE_CHECKOUT`). Rules shared by both languages are pinned by `contracts/`: shop
+rules (`commerce.json`), prices, quotes, encryption, event hashes, edge signatures and Fit Studio answers. Holds and
+sales stay inside Postgres functions, so either caller is safe. Details: `core-service/README.md`.
+
 ## Selling a piece exactly once
 
 | Step | What happens | Where |

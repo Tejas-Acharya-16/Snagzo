@@ -84,3 +84,16 @@ test.describe("Flaws hard to see, and Friday alerts", () => {
     expect(d.url).toBe("/shop?sort=new");
   });
 });
+
+test("photo try-on stays hidden and refuses photos until it is set up", async ({ page, request }) => {
+  expect(await (await request.get("/api/tryon")).json()).toEqual({ on: false });
+  const r = await request.post("/api/tryon", { data: { pieceId: "hoalen-overshirt-blue-m", photo: "AAAA", consent: true } });
+  expect(r.status()).toBe(503);
+  await page.goto("/p/hoalen-overshirt-blue-m");
+  await page.getByRole("button", { name: "Try it on your size" }).click();
+  await page.getByLabel("Height, cm").fill("175");
+  await page.getByLabel("Weight, kg").fill("70");
+  await page.getByRole("button", { name: "Show my fit" }).click();
+  await expect(page.locator(".fit-answer")).toBeVisible();
+  await expect(page.getByText("See it on me")).toHaveCount(0);
+});

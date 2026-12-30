@@ -38,6 +38,11 @@
 /home/user/snagzo/core-service/src/main/java/com/snagzo/core/pricing/QuoteEngine.java
 /home/user/snagzo/core-service/src/main/java/com/snagzo/core/pricing/QuoteService.java
 /home/user/snagzo/core-service/src/main/java/com/snagzo/core/pricing/RulesConfig.java
+/home/user/snagzo/core-service/src/main/java/com/snagzo/core/tryon/GradioBackend.java
+/home/user/snagzo/core-service/src/main/java/com/snagzo/core/tryon/TryOnBackend.java
+/home/user/snagzo/core-service/src/main/java/com/snagzo/core/tryon/TryOnController.java
+/home/user/snagzo/core-service/src/main/java/com/snagzo/core/tryon/TryOnProperties.java
+/home/user/snagzo/core-service/src/main/java/com/snagzo/core/tryon/TryOnService.java
 /home/user/snagzo/core-service/src/main/java/com/snagzo/core/web/ApiExceptionHandler.java
 /home/user/snagzo/core-service/src/main/java/com/snagzo/core/web/CachedBodyRequest.java
 /home/user/snagzo/core-service/src/main/java/com/snagzo/core/web/EdgeFilter.java

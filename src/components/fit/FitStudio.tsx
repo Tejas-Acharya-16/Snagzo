@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useId, useState } from "react";
 import { LIMITS, PREFERENCES, type FitResult, type Prefer, type Shape } from "@/lib/fit";
+import { PhotoTryOn } from "./PhotoTryOn";
 
 const FitView = dynamic(() => import("./FitView").then((m) => m.FitView), { ssr: false, loading: () => <div className="fit-canvas fit-loading">Drawing your figure…</div> });
 
@@ -118,6 +119,7 @@ export function FitStudio({ pieceId, defaultShape, photo, sizeHref }: { pieceId:
           <ol className="fit-flaws">
             {fit.flaws.map((f) => <li key={f.index}>{f.text}{f.cmFromHem !== null && f.visibility !== "hidden" ? ` About ${f.cmFromHem} cm above the hem.` : ""}</li>)}
           </ol>
+          <PhotoTryOn pieceId={fit.pieceId} />
         </div>
       )}
     </section>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TryOnProperties.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-service</a> &gt; <a href="index.source.html" class="el_package">com.snagzo.core.tryon</a> &gt; <span class="el_source">TryOnProperties.java</span></div><h1>TryOnProperties.java</h1><pre class="source lang-java linenums">package com.snagzo.core.tryon;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+
+/**
+ * Photo try-on (the &quot;See it on me&quot; part of Fit Studio).
+ *
+ * @param url       the try-on Space's https address (Hugging Face ZeroGPU, owner's account); empty turns the feature off
+ * @param secret    shared with the Space so only the Core can use it
+ * @param hfToken   the owner's read token, so GPU time counts on his free quota
+ * @param siteUrl   the storefront, where the piece's own photo is read from
+ * @param dailyCap  try-ons a day for the whole shop (the free GPU quota is about 5 minutes a day)
+ */
+@ConfigurationProperties(prefix = &quot;snagzo.tryon&quot;)
+public record TryOnProperties(String url, String secret, String hfToken, String siteUrl, int dailyCap) {
+<span class="fc" id="L16">  public TryOnProperties {</span>
+<span class="fc bfc" id="L17" title="All 2 branches covered.">    if (dailyCap &lt;= 0) dailyCap = 20;</span>
+<span class="pc bpc" id="L18" title="1 of 4 branches missed.">    if (siteUrl == null || siteUrl.isBlank()) siteUrl = &quot;https://snagzo.snagzoindia.workers.dev&quot;;</span>
+<span class="fc" id="L19">  }</span>
+
+  public boolean on() {
+<span class="pc bpc" id="L22" title="2 of 8 branches missed.">    return url != null &amp;&amp; url.startsWith(&quot;https://&quot;) &amp;&amp; secret != null &amp;&amp; secret.length() &gt;= 24;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
