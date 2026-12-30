@@ -27,6 +27,7 @@ const offHigh = Math.max(...GRADE_ORDER.map((g) => GRADES[g].max));
 
 export const FAQ: FaqItem[] = [
   // The pieces
+  { group: "pieces", q: "What is Snagzo?", a: "Snagzo is an online store from Bengaluru that sells original brand clothes with one small flaw, for much less than the tag price. Every flaw is shown before you buy." },
   { group: "pieces", home: true, q: "Are these original brand clothes?", a: "Yes. Every listing has a photo of the brand label. No first copies, no thrifted clothes." },
   { group: "pieces", q: "What is a small-flaw piece?", a: "A new piece that a brand's factory set aside because of a small flaw, like a snag, a slipped stitch or a faint mark. It is original and unworn, but cannot go to the brand's shelves at full price." },
   { group: "pieces", q: "Is a small-flaw piece the same as a first copy?", a: "No. A first copy is a fake made to look like a brand. A small-flaw piece is the brand's own piece with a flaw. Snagzo sells no first copies." },

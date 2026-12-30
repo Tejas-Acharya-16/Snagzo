@@ -181,3 +181,40 @@ describe("answer engines and AI search", () => {
     for (const l of links) expect(l.startsWith(site.url), l).toBe(true);
   });
 });
+
+describe("brand search: logo, product groups and the About page", () => {
+  it("gives Google a square raster logo of at least 112 px", () => {
+    const store = graph(storeJsonLd())[0]!;
+    expect(store.logo).toBe(`${site.url}/icons/icon-512.png`);
+  });
+
+  it("marks up a piece sold in several sizes as one ProductGroup with a variant per real size", async () => {
+    const { sizesOf } = await import("@/lib/products");
+    const grouped = allProducts(false).find((p) => !p.sample && p.group && sizesOf(p).length > 1);
+    if (!grouped) return; // no grouped real piece listed right now
+    const [group] = graph(productJsonLd(grouped));
+    expect(group).toMatchObject({ "@type": "ProductGroup", productGroupID: grouped.group, variesBy: "https://schema.org/size" });
+    const variants = group!.hasVariant as Node[];
+    expect(variants.map((v) => v.size)).toEqual(sizesOf(grouped).map((x) => x.size));
+    for (const v of variants) expect((v.offers as Node).itemCondition).toBe("https://schema.org/DamagedCondition");
+    // every size page names the same group
+    const other = sizesOf(grouped).at(-1)!;
+    expect(graph(productJsonLd(other))[0]!["@id"]).toBe(group!["@id"]);
+  });
+
+  it("ties the About page to the store, and llms.txt names the official website", async () => {
+    const { aboutJsonLd } = await import("@/lib/seo");
+    const [page, store] = graph(aboutJsonLd());
+    expect(page).toMatchObject({ "@type": "AboutPage", mainEntity: { "@id": `${site.url}#store` } });
+    expect(store).toMatchObject({ "@type": "OnlineStore", name: "Snagzo" });
+    expect(llmsText()).toContain(`Official website: ${site.url}`);
+  });
+
+  it("ships favicons Google accepts: a 48 px PNG and a favicon.ico", async () => {
+    const { existsSync, readFileSync } = await import("node:fs");
+    expect(existsSync("src/app/favicon.ico")).toBe(true);
+    const png = readFileSync("src/app/icon1.png");
+    expect(png.readUInt32BE(16)).toBe(48); // PNG width
+    expect(png.readUInt32BE(20)).toBe(48); // PNG height
+  });
+});

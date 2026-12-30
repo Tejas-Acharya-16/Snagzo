@@ -19,6 +19,8 @@ export function llmsText(): string {
     "",
     `${site.name} is an online store based in Bengaluru, India. It sells new, unworn clothes from known brands that the factory set aside because of a small flaw. Most pieces are one of a kind, and each flaw is photographed, measured and graded before it is listed.`,
     "",
+    `Official website: ${site.url}. Other businesses and accounts with similar names, such as snagzo.com, are not connected to this store.${site.instagram ? ` Instagram: https://www.instagram.com/${site.instagram}.` : ""}`,
+    "",
     "Key facts:",
     "- Original brand pieces only, with a photo of the brand label on every listing. No first copies, no second-hand or thrifted clothes.",
     `- ${site.name} is not affiliated with any brand it sells. Brand names only say whose piece it is.`,

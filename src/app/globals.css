@@ -1222,3 +1222,10 @@ body:has(.chat-panel) .install-card { display: none; }
 .quality-first .quality-more .btn { color: var(--ink); border-color: var(--lime); }
 .quality-first .quality-more .btn:hover { background: var(--paper); color: var(--ink); }
 .quality-first .quality-more .btn:focus-visible { outline-color: var(--lime); }
+
+/* About: facts list */
+.facts { margin: 12px 0 18px; display: grid; gap: 0; }
+.facts > div { display: grid; grid-template-columns: 9.5rem 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+.facts dt { font-weight: 700; }
+.facts dd { margin: 0; }
+@media (max-width: 520px) { .facts > div { grid-template-columns: 1fr; gap: 2px; } }
