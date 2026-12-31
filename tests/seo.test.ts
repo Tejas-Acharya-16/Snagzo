@@ -7,7 +7,7 @@ import sitemap from "@/app/sitemap";
 import robots, { AI_SEARCH_BOTS } from "@/app/robots";
 import { breadcrumbJsonLd, faqJsonLd, articleJsonLd } from "@/lib/seo";
 import { FAQ, HOME_FAQ, FAQ_GROUPS } from "@/content/faq";
-import { llmsText } from "@/lib/llms";
+import { llmsText, shopStatus } from "@/lib/llms";
 
 // A real (non-sample) piece built from a sample, since the catalogue has only samples until real stock is listed.
 const sample = getProduct("smp-overshirt-olive")!;
@@ -176,11 +176,19 @@ describe("answer engines and AI search", () => {
     expect(props[1]!.value).toContain(real.defects[0]!.note);
   });
 
+  it("says plainly whether anything can be ordered", () => {
+    expect(shopStatus(false, 3)).toBe("The shop is not taking orders yet.");
+    expect(shopStatus(true, 0)).toContain("sold out");
+    expect(shopStatus(true, 0)).not.toContain("open for orders");
+    expect(shopStatus(true, 2)).toContain("open for orders");
+  });
+
   it("writes llms.txt from config: honest about samples, links on this site only", () => {
     const t = llmsText();
     expect(t.startsWith(`# ${site.name}\n`)).toBe(true);
     expect(t).toContain(`${site.url}/small-flaw`);
-    if (site.showSamples || !site.orderingOpen) expect(t).toContain("not taking orders yet");
+    const onSale = allProducts().filter((p) => !p.sample && p.status === "available").length;
+    expect(t).toContain(shopStatus(site.orderingOpen, onSale));
     const links = [...t.matchAll(/\]\((https?:[^)]+)\)/g)].map((m) => m[1]!);
     expect(links.length).toBeGreaterThan(5);
     for (const l of links) expect(l.startsWith(site.url), l).toBe(true);

@@ -89,6 +89,11 @@ test("the owner marks a size sold out and keeps a private count", async ({ page 
   await signIn(page, "/admin/products");
   const card = page.locator(".adm-model", { hasText: "Hoalen" });
   const xl = card.getByRole("group", { name: "Size XL" });
+  // the catalogue may already have it sold out (between drops), so put it back first
+  if ((await xl.getByRole("button", { name: "Sold out" }).getAttribute("aria-pressed")) === "true") {
+    await xl.getByRole("button", { name: "In stock" }).click();
+    await expect(xl.getByRole("button", { name: "In stock" })).toHaveAttribute("aria-pressed", "true");
+  }
   await xl.getByRole("button", { name: "Sold out" }).click();
   await expect(xl.getByRole("button", { name: "Sold out" })).toHaveAttribute("aria-pressed", "true");
   await expect(card.getByRole("status").first()).toContainText("Saved. The shop is updating");

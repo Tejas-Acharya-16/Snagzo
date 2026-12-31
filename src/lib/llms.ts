@@ -4,14 +4,21 @@ import { site } from "@/config/site";
 import { GRADES, GRADE_ORDER } from "@/lib/pricing";
 import { POLICIES, POLICY_SLUGS } from "@/content/policies";
 import { SITE_DESCRIPTION } from "@/lib/seo";
+import { allProducts } from "@/lib/products";
+
+/** What llms.txt says about ordering. Only real pieces count: samples are never for sale on the live store. */
+export function shopStatus(orderingOpen: boolean, realPiecesOnSale: number): string {
+  if (!orderingOpen) return "The shop is not taking orders yet.";
+  if (realPiecesOnSale === 0) return "Every piece is sold out right now. New pieces are coming, so check the shop again soon.";
+  return "The shop is open for orders. Most pieces are one of a kind, so the piece page shows what is left.";
+}
 
 export function llmsText(): string {
   const u = (p: string) => `${site.url}${p}`;
   const ex = site.shipping.express;
   const grades = GRADE_ORDER.map((g) => `- ${GRADES[g].label}: ${GRADES[g].min} to ${GRADES[g].max}% off the tag price. ${GRADES[g].rule}`);
-  const status = site.orderingOpen && !site.showSamples
-    ? "The shop is open for orders."
-    : "The shop is not taking orders yet. Listings on the site today are sample pieces and are not for sale.";
+  const onSale = allProducts().filter((p) => !p.sample && p.status === "available").length;
+  const status = shopStatus(site.orderingOpen, onSale);
   return [
     `# ${site.name}`,
     "",
