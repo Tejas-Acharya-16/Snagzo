@@ -28,7 +28,7 @@ const Code = z.string().trim().max(24).optional().default("");
 const Fixes = z.array(z.string().regex(/^[a-z0-9-]{3,32}$/)).max(BAG_MAX).optional().default([]);
 
 export const QuoteBody = z.object({ ids: Ids, code: Code, fixes: Fixes, payment: z.enum(["prepaid", "cod"]).default("prepaid"), phone: z.string().optional() });
-export const CheckoutBody = z.object({ ids: Ids, code: Code, fixes: Fixes, payment: z.enum(["prepaid", "cod"]), address: AddressSchema });
+export const CheckoutBody = z.object({ ids: Ids, code: Code, fixes: Fixes, payment: z.enum(["prepaid", "cod"]), address: AddressSchema, waUpdates: z.boolean().optional() });
 export const VerifyBody = z.object({
   orderId: z.string().regex(/^SZ[A-Z0-9x]{8,20}$/i),
   razorpay_payment_id: z.string().max(64).optional(),
@@ -139,6 +139,7 @@ export async function placeOrder(store: Store, body: CheckoutIn): Promise<PlaceR
     }),
     quote: q, address: body.address, phone: body.address.phone, razorpayOrderId: null, paymentId: null,
     referralCode: q.code && REFERRAL_PATTERN.test(q.code) ? q.code : null,
+    ...(site.whatsappUpdates && body.waUpdates === true ? { waUpdates: true } : {}),
   };
 
   try {

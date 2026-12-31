@@ -53,6 +53,8 @@ export type Order = {
   razorpayOrderId: string | null;
   paymentId: string | null;
   referralCode: string | null;
+  /** The buyer ticked "Send my order updates on WhatsApp" (never pre-ticked). Absent on older orders. */
+  waUpdates?: boolean;
 };
 
 /** A buyer's review waiting for the owner's approval. */
@@ -97,6 +99,10 @@ export interface Store {
   idemSave(key: string, status: number, response: unknown): Promise<void>;
   /** Forget a key whose request failed on our side, so the buyer can try again with it. */
   idemDrop(key: string): Promise<void>;
+  /** WhatsApp updates (011_whatsapp.sql): claim a message kind once per order; the buyer's STOP turns updates off. */
+  waClaim(orderId: string, kind: string): Promise<boolean>;
+  waCartCandidates(limit: number): Promise<string[]>;
+  waOptOut(phone: string): Promise<number>;
 }
 
 export function newOrderId(): string {
@@ -124,6 +130,7 @@ export class MemoryStore implements Store, EventSource {
   events: StoredEvent[] = [];
   receipts = new Set<string>();
   idem = new Map<string, { route: string; hash: string; status: number | null; response: unknown; at: number }>();
+  waSent = new Set<string>();
   now = () => Date.now();
 
   /** Same as the record_order_event() trigger: one chained event per insert or status change. */
@@ -279,6 +286,25 @@ export class MemoryStore implements Store, EventSource {
   async idemDrop(key: string) {
     if (this.idem.get(key)?.status === null) this.idem.delete(key);
   }
+  /** WhatsApp dedupe, like wa_claim() in 011_whatsapp.sql. */
+  async waClaim(orderId: string, kind: string) {
+    const k = `${orderId}:${kind}`;
+    if (this.waSent.has(k)) return false;
+    this.waSent.add(k); return true;
+  }
+  async waCartCandidates(limit: number) {
+    const now = this.now();
+    return [...this.orders.values()]
+      .filter((o) => o.waUpdates && o.payment === "prepaid" && (o.status === "pending_payment" || o.status === "failed"))
+      .filter((o) => { const age = now - Date.parse(o.createdAt); return age >= 60 * 60_000 && age <= 24 * 3600_000; })
+      .filter((o) => !this.waSent.has(`${o.id}:cart_reminder`))
+      .slice(0, limit).map((o) => o.id);
+  }
+  async waOptOut(phone: string) {
+    let n = 0;
+    for (const o of this.orders.values()) if (o.phone === phone && o.waUpdates) { o.waUpdates = false; n++; }
+    return n;
+  }
 
   // EventSource, for the publisher and consumer tests
   async unpublished(limit: number) { return this.events.filter((e) => !e.published_at).slice(0, limit).map((e) => ({ ...e })); }
@@ -351,6 +377,7 @@ export class SupabaseStore implements Store {
       items: r.items as OrderItem[], quote: r.quote as CartQuote, address, phone: address.phone ?? String(r.phone),
       razorpayOrderId: (r.razorpay_order_id as string | null) ?? null, paymentId: (r.payment_id as string | null) ?? null,
       referralCode: (r.referral_code as string | null) ?? null,
+      waUpdates: r.wa_updates === true,
     };
   }
 
@@ -374,6 +401,8 @@ export class SupabaseStore implements Store {
           ? { pii: seal(o.address, `order:${o.id}`, this.pii), phone_hash: phoneHash(o.phone, this.pii), address: null, phone: null }
           : { address: o.address, phone: o.phone }),
         razorpay_order_id: o.razorpayOrderId, payment_id: o.paymentId, referral_code: o.referralCode, total: o.quote.total,
+        // only sent when ticked, so a database without migration 011 keeps working while WhatsApp updates are off
+        ...(o.waUpdates ? { wa_updates: true } : {}),
       }),
     });
   }
@@ -452,6 +481,14 @@ export class SupabaseStore implements Store {
   }
   async idemSave(key: string, status: number, response: unknown) { await this.rpc("idem_save", { p_key: key, p_status: status, p_response: response }); }
   async idemDrop(key: string) { await this.rpc("idem_drop", { p_key: key }); }
+  async waClaim(orderId: string, kind: string) { return Boolean(await this.rpc<boolean>("wa_claim", { p_order: orderId, p_kind: kind })); }
+  async waCartCandidates(limit: number) { return (await this.rpc<string[]>("wa_cart_candidates", { p_limit: limit })) ?? []; }
+  async waOptOut(phone: string) {
+    const rows = await this.call<unknown[]>(`orders?${this.phoneFilter("phone", phone)}&wa_updates=is.true&select=id`, {
+      method: "PATCH", body: JSON.stringify({ wa_updates: false }), prefer: "return=representation",
+    });
+    return rows?.length ?? 0;
+  }
 }
 
 declare global {
