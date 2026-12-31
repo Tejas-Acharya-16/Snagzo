@@ -15,6 +15,11 @@ import java.sql.DriverManager;
 import java.sql.Statement;
 import java.util.Base64;
 import java.util.List;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -179,5 +184,59 @@ public class CheckoutIT {
     var second = checkout.place(new CheckoutService.Command("SZTESTONE0002", List.of("vec-top-1"), "", List.of(), "cod", addr("560041")));
     assertThat(second.status()).isEqualTo(409);
     assertThat(second.error()).contains("cash-on-delivery order on the way");
+  }
+
+  static CheckoutService.Address buyer(int i) {
+    return new CheckoutService.Address("Buyer " + i, "9" + String.format("%09d", 100000000 + i), "", "12, 4th Cross, Jayanagar", "", "Bengaluru", "Karnataka", "560041");
+  }
+
+  /**
+   * The problem the store exists to get right: 64 buyers press Buy on the same one-of-a-kind piece at the same
+   * moment, each on its own virtual thread. Exactly one order may win; everyone else gets a clean 409.
+   * Writes the timings to target/race-results.txt so the README can quote measured numbers.
+   */
+  @Test
+  void sixtyFourBuyersRaceForOnePieceAndExactlyOneWins() throws Exception {
+    int buyers = 64;
+    var start = new CountDownLatch(1);
+    List<Long> ms = Collections.synchronizedList(new ArrayList<>());
+    List<Future<CheckoutService.Result>> results = new ArrayList<>();
+    long wall0;
+    try (var pool = Executors.newVirtualThreadPerTaskExecutor()) {
+      for (int i = 0; i < buyers; i++) {
+        int n = i;
+        results.add(pool.submit(() -> {
+          start.await();
+          long t0 = System.nanoTime();
+          try {
+            return checkout.place(new CheckoutService.Command(String.format("SZRACE%07d", n), List.of("vec-top-0"), "", List.of(), "cod", buyer(n)));
+          } finally {
+            ms.add((System.nanoTime() - t0) / 1_000_000);
+          }
+        }));
+      }
+      wall0 = System.nanoTime();
+      start.countDown();
+    }
+    long wallMs = (System.nanoTime() - wall0) / 1_000_000;
+    int won = 0, refused = 0;
+    for (var f : results) {
+      var r = f.get();
+      if (r.ok()) won++;
+      else if (r.status() == 409) refused++;
+    }
+    assertThat(won).as("orders placed").isEqualTo(1);
+    assertThat(refused).as("clean refusals").isEqualTo(buyers - 1);
+    assertThat(jdbc.sql("select count(*) from sold_pieces where piece_id = 'vec-top-0'").query(Integer.class).single()).isEqualTo(1);
+    assertThat(jdbc.sql("select count(*) from orders").query(Integer.class).single()).isEqualTo(1);
+    assertThat(jdbc.sql("select count(*) from piece_holds").query(Integer.class).single()).isZero();
+
+    List<Long> sorted = new ArrayList<>(ms);
+    Collections.sort(sorted);
+    long p50 = sorted.get(sorted.size() / 2), p95 = sorted.get((int) Math.ceil(sorted.size() * 0.95) - 1), max = sorted.getLast();
+    String line = "race: %d buyers, 1 piece, %d won, %d refused (409), 0 oversold; p50 %d ms, p95 %d ms, max %d ms, wall %d ms (Hikari pool of 4)"
+        .formatted(buyers, won, refused, p50, p95, max, wallMs);
+    System.out.println(line);
+    Files.writeString(Path.of("target", "race-results.txt"), line + System.lineSeparator());
   }
 }

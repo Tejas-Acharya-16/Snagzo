@@ -10,14 +10,26 @@ An online store for original brand clothes that each have one small flaw, sold a
 Every piece exists once, so the hard problems are selling it exactly once, never losing a paid order, keeping
 customer details safe, and running on free plans.
 
-The site runs in **preview mode** for now: stamped sample pieces, ordering closed, nothing can be bought.
+The store is live and has taken real orders since 25 Dec 2026, with Razorpay and cash on delivery. Between drops
+every piece shows as sold out.
+
+**The Java side in one minute.** Two Spring Boot services on Java 21 sit behind the store:
+- [`core-service/`](core-service), the **Commerce Core**: pricing, size fit, checkout and alerts. It only answers calls the
+  Worker signs with HMAC, runs on virtual threads, rate-limits per buyer with Bucket4j, and is brought in with the
+  strangler-fig pattern: shadow mode first, then a switch, with the old path as a working fallback.
+- [`ops-service/`](ops-service), the **back office**: packing, shipping, roles, an event-log consumer and a CQRS read model.
+
+The hard problem is selling a one-of-a-kind piece exactly once. In the Core's integration test, 64 buyers on 64
+virtual threads press Buy on the same piece at the same moment against a real Postgres: **1 order, 63 clean 409s,
+0 oversold, p95 between 125 and 200 ms** in local runs on a pool of 4 connections. CI runs it on every push. The decisions behind it are
+in [`docs/adr/`](docs/adr).
 
 <p>
   <img src="docs/screens/storefront-home.jpg" alt="Snagzo storefront home page" width="62%">
   <img src="docs/screens/ops-order-phone.png" alt="Back office order page on a phone" width="22%">
 </p>
 
-## Two apps, one database
+## Three parts, one database
 
 | | Storefront (buyers) | Back office (staff) |
 |---|---|---|
@@ -26,6 +38,10 @@ The site runs in **preview mode** for now: stamped sample pieces, ordering close
 | Runs on | Cloudflare Workers (OpenNext), Queues, cron | One container: Docker, Docker Compose or Kubernetes |
 | Database | Supabase Postgres through PostgREST | The same Postgres through JDBC; owns only its `ops_*` tables |
 | Does | Catalogue, flaw display, bag, offers, referrals, Razorpay and cash on delivery, support chat | Pack, ship and deliver orders; dashboard; review approval; referral rewards; AI listing helper; team and roles |
+
+The third part, the **Commerce Core** ([`core-service/`](core-service), Java 21, Spring Boot 3.5, JdbcClient, Bucket4j,
+Caffeine, Micrometer and OpenTelemetry), takes pricing, Fit Studio and checkout off the Worker one switch at a time.
+Its design is in [`docs/SYSTEM_DESIGN.md`](docs/SYSTEM_DESIGN.md#commerce-core-java).
 
 ```mermaid
 flowchart LR
@@ -47,7 +63,7 @@ Details and measurements in [`docs/SYSTEM_DESIGN.md`](docs/SYSTEM_DESIGN.md); AP
 [`docs/api/openapi.json`](docs/api/openapi.json) and the back office's Swagger UI.
 
 **Data and correctness**
-- **Exactly-once selling:** per-piece advisory locks taken in a fixed order, all-or-nothing holds, first payment wins. Race tests run 2,400 transactions over 8 connections with zero double sales.
+- **Exactly-once selling:** per-piece advisory locks taken in a fixed order, all-or-nothing holds, first payment wins. Race tests run 2,400 transactions over 8 connections with zero double sales, and the Java checkout's race test sends 64 buyers at one piece: one order, 63 refusals, nothing oversold.
 - **Order state machine:** `paid → packed → shipped → delivered` in Java, written as a compare-and-set, so two packers pressing the same button give one change and one 409 (tested with two threads on a real Postgres).
 - **Tamper-evident history:** every order event is SHA-256 chained to the one before, verified identically in SQL, TypeScript and Java.
 - **Events:** transactional outbox (trigger in the same transaction) to a queue with idempotent consumers and a dead-letter queue; the Java service reads the same log as a consumer group with committed offsets and builds a CQRS sales read model.
@@ -65,7 +81,8 @@ Details and measurements in [`docs/SYSTEM_DESIGN.md`](docs/SYSTEM_DESIGN.md); AP
 - AI features (support chat, listing helper, review check) are optional, fenced by rules and fall back to plain templates.
 
 **Tests and delivery**
-- Storefront: 185 unit tests, database tests, Playwright browser and accessibility tests.
+- Storefront: 275 unit tests, database tests, 76 Playwright browser and accessibility tests.
+- Commerce Core: 38 JUnit tests, including contract tests that hold the Java pricing and fit engines to the TypeScript ones case by case, ArchUnit rules, and checkout and drop-alert tests on Postgres 16 with the shop's own migrations; line coverage about 83 percent against a 75 percent gate.
 - Back office: 53 JUnit tests including ArchUnit architecture rules and Testcontainers integration tests on Postgres 16 with the storefront's own migrations; line coverage 85 percent against a 70 percent gate; Vitest and Testing Library tests for the React app.
 - CI builds the Docker image, starts the whole stack with Compose, signs in and checks the API end to end. Deploys need an approval; rollback is one click.
 
