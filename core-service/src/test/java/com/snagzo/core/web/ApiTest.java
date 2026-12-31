@@ -5,21 +5,49 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.snagzo.core.Repo;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** The real app, with the catalogue packed into the jar (the live products.json) and a signing secret set. */
+/**
+ * The real app with a signing secret set, reading a copy of the live products.json in which size M of the Hoalen
+ * overshirt is in stock, so the tests do not depend on what is on sale today. Every other piece keeps its status.
+ */
 @SpringBootTest(properties = {"snagzo.edge-secret=" + ApiTest.SECRET, "snagzo.require-edge=true", "snagzo.rate-per-minute=5"})
 @AutoConfigureMockMvc
 class ApiTest {
   static final String SECRET = "test-secret-for-the-api-test-0123456789";
   static final String FIT = "{\"pieceId\":\"hoalen-overshirt-blue-m\",\"heightCm\":175,\"weightKg\":70,\"shape\":\"male\",\"prefer\":\"regular\"}";
+
+  static final String IN_STOCK = "hoalen-overshirt-blue-m";
+  static final String SOLD = "hoalen-overshirt-blue-l";
+
+  @DynamicPropertySource
+  static void catalogue(DynamicPropertyRegistry r) throws IOException {
+    ArrayNode list = (ArrayNode) Repo.read("src/data/products.json");
+    for (var p : list) {
+      ObjectNode o = (ObjectNode) p;
+      if (o.get("id").asText().equals(IN_STOCK)) o.put("status", "available");
+      if (o.get("id").asText().equals(SOLD)) o.put("status", "sold");
+    }
+    Path file = Files.createTempFile("snagzo-catalog", ".json");
+    Repo.JSON.writeValue(file.toFile(), list);
+    file.toFile().deleteOnExit();
+    r.add("snagzo.catalog-path", file::toString);
+  }
 
   @Autowired MockMvc mvc;
 
@@ -73,6 +101,11 @@ class ApiTest {
         .andExpect(jsonPath("$.quote.itemsTotal").value(799))
         .andExpect(jsonPath("$.quote.codFee").value(49))
         .andExpect(jsonPath("$.catalogVersion").isNotEmpty());
+    String sold = "{\"ids\":[\"" + SOLD + "\"]}";
+    mvc.perform(post("/api/v1/quote").contentType(MediaType.APPLICATION_JSON).content(sold)
+            .header("x-snagzo-edge", sig("/api/v1/quote", sold)).header("x-client-ip", "10.0.0.5"))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.unavailable[0]").value(SOLD));
     String sample = "{\"ids\":[\"smp-bomber-black\"]}";
     mvc.perform(post("/api/v1/quote").contentType(MediaType.APPLICATION_JSON).content(sample)
             .header("x-snagzo-edge", sig("/api/v1/quote", sample)).header("x-client-ip", "10.0.0.5"))

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allProducts, withSampleStock } from "@/lib/products";
+import { allProducts, withSampleStock, withTestStock } from "@/lib/products";
 
 describe("sample pieces sold out once real pieces are on sale", () => {
   const list = allProducts();
@@ -10,6 +10,13 @@ describe("sample pieces sold out once real pieces are on sale", () => {
   });
   it("changes nothing when switched off", () => {
     expect(withSampleStock(list, false)).toEqual(list);
+  });
+  it("test builds count real sold pieces as in stock; the real build leaves them sold", () => {
+    const sold = list.map((p) => (p.sample ? p : { ...p, status: "sold" as const }));
+    expect(withTestStock(sold, false)).toEqual(sold);
+    const back = withTestStock(sold, true);
+    expect(back.filter((p) => !p.sample).every((p) => p.status === "available")).toBe(true);
+    expect(back.filter((p) => p.sample)).toEqual(sold.filter((p) => p.sample));
   });
   it("the first real piece is listed and in stock", () => {
     const real = list.find((p) => p.id === "hoalen-overshirt-blue-m");

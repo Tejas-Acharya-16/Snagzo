@@ -95,7 +95,14 @@ export function withSampleStock(list: Product[], soldOut: boolean): Product[] {
 const keepSampleStock = testMode || process.env.NEXT_PUBLIC_SNAGZO_KEEP_SAMPLE_STOCK === "1";
 /** True on the real store: samples are shown, labelled "Sample", and never offered for sale. */
 export const samplesNotForSale = site.samplesSoldOut && !keepSampleStock;
-const parsed = withSampleStock(z.array(ProductSchema).parse(raw), samplesNotForSale);
+/**
+ * Test builds only: real pieces the owner marked sold count as in stock again, so the buying paths stay tested
+ * while the live store is sold out between drops. The real build never sets the flag (see keepSampleStock).
+ */
+export function withTestStock(list: Product[], on: boolean): Product[] {
+  return on ? list.map((p) => (!p.sample && p.status === "sold" ? { ...p, status: "available" as const } : p)) : list;
+}
+const parsed = withSampleStock(withTestStock(z.array(ProductSchema).parse(raw), keepSampleStock), samplesNotForSale);
 
 /** A sample on the real store: shown so the rows look full, never sold, never called sold out. */
 export const isShownSample = (p: Product) => p.sample && samplesNotForSale;
