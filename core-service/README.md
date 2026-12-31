@@ -40,8 +40,8 @@ flowchart LR
 ```bash
 cd core-service
 mvn spring-boot:run                     # fit and quotes work with no settings; checkout says "not set up"
-mvn verify                              # unit, contract and API tests
-SNAGZO_TEST_DATABASE_URL='jdbc:postgresql://localhost:5432/snagzo_core_it?user=postgres' mvn verify   # adds checkout and alerts on a real Postgres
+mvn verify                              # every test; with Docker running it starts its own Postgres 16 (Testcontainers)
+SNAGZO_TEST_DATABASE_URL='jdbc:postgresql://localhost:5432/snagzo_core_it?user=postgres' mvn verify   # or use a Postgres you already have
 docker build -f core-service/Dockerfile -t snagzo-core .   # from the repository root
 ```
 

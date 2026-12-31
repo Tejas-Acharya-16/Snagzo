@@ -24,7 +24,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import com.snagzo.core.TestDatabase;
+import org.junit.jupiter.api.condition.EnabledIf;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -33,12 +34,12 @@ import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * Checkout against a real Postgres with the shop's own migrations, and a stub Razorpay.
- * Runs when SNAGZO_TEST_DATABASE_URL points at an empty database (CI starts one; locally any Postgres 15+).
+ * Runs against TestDatabase: SNAGZO_TEST_DATABASE_URL if set, otherwise a Postgres 16 that Testcontainers starts.
  */
-@EnabledIfEnvironmentVariable(named = "SNAGZO_TEST_DATABASE_URL", matches = ".+")
+@EnabledIf("com.snagzo.core.TestDatabase#available")
 @SpringBootTest
 public class CheckoutIT {
-  static final String URL = System.getenv("SNAGZO_TEST_DATABASE_URL");
+  static final String URL = TestDatabase.url();
   static final String KEY = Base64.getEncoder().encodeToString(new byte[32]).replace('A', 'B');
   static final String HASH_KEY = Base64.getEncoder().encodeToString("0123456789abcdef0123456789abcdef".getBytes(StandardCharsets.UTF_8));
   static HttpServer rzp;
