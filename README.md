@@ -21,7 +21,9 @@ every piece shows as sold out.
 
 The hard problem is selling a one-of-a-kind piece exactly once. In the Core's integration test, 64 buyers on 64
 virtual threads press Buy on the same piece at the same moment against a real Postgres: **1 order, 63 clean 409s,
-0 oversold, p95 between 125 and 200 ms** in local runs on a pool of 4 connections. CI runs it on every push. The decisions behind it are
+0 oversold, p95 between 125 and 200 ms** in local runs on a pool of 4 connections. A load test sends 2,000 signed
+requests over HTTP from 200 buyers, 64 at a time: 820 to 880 requests a second in local runs, p95 about 105 to 110 ms, no errors.
+CI runs both on every push, with their own Postgres (Testcontainers), and prints the numbers in the job summary. The decisions behind it are
 in [`docs/adr/`](docs/adr).
 
 <p>
@@ -82,7 +84,7 @@ Details and measurements in [`docs/SYSTEM_DESIGN.md`](docs/SYSTEM_DESIGN.md); AP
 
 **Tests and delivery**
 - Storefront: 275 unit tests, database tests, 76 Playwright browser and accessibility tests.
-- Commerce Core: 38 JUnit tests, including contract tests that hold the Java pricing and fit engines to the TypeScript ones case by case, ArchUnit rules, and checkout and drop-alert tests on Postgres 16 with the shop's own migrations; line coverage about 83 percent against a 75 percent gate.
+- Commerce Core: 39 JUnit tests, including a 64-buyer race and a 2,000-request load test, including contract tests that hold the Java pricing and fit engines to the TypeScript ones case by case, ArchUnit rules, and checkout and drop-alert tests on Postgres 16 with the shop's own migrations; line coverage about 83 percent against a 75 percent gate.
 - Back office: 53 JUnit tests including ArchUnit architecture rules and Testcontainers integration tests on Postgres 16 with the storefront's own migrations; line coverage 85 percent against a 70 percent gate; Vitest and Testing Library tests for the React app.
 - CI builds the Docker image, starts the whole stack with Compose, signs in and checks the API end to end. Deploys need an approval; rollback is one click.
 

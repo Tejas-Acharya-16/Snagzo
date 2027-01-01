@@ -53,7 +53,7 @@ A storefront for one-of-a-kind branded clothes with a graded flaw. Next.js App R
 - Shop rules come from the TypeScript config through `npm run contracts` (contracts/commerce.json). Change the config, run the script, commit both. Fit Studio's source is Java: change `FitEngine`/`FlawPlacer`, run `mvn test -Dsnagzo.writeFitVectors=true`, then make `src/lib/fit.ts` match.
 - Height, weight and try-on photos are never stored or logged, on either side. Try-on runs only after the buyer ticks consent; its picture always says it does not show the flaw.
 - Switches (`CORE_SHADOW`, `CORE_CHECKOUT`, `TRYON_ON`, `VAPID_PUBLIC_KEY`) are the owner's to turn on.
-- Checks: `cd core-service && mvn verify` (with `SNAGZO_TEST_DATABASE_URL` for the Postgres tests).
+- Checks: `cd core-service && mvn verify` (the Postgres tests start their own database with Testcontainers when Docker runs, or use `SNAGZO_TEST_DATABASE_URL`).
 
 ## Commands
 `npm run dev`, `npm run check`, `npm run validate`, `npm run launch-check`, `npm run photos -- <id> <files>`, `npm run spin -- <id> <photos in turn order>`.

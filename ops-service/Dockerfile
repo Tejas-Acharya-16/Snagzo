@@ -10,13 +10,16 @@ COPY ops-web/ ./
 RUN npm run build
 
 FROM maven:3.9-eclipse-temurin-21 AS build
+# Maven Central answers bursts with 429 Too Many Requests (a fresh CI runner has no cache): retry up to 8 times,
+# 10 seconds apart unless the server says how long to wait.
+ENV MAVEN_RETRY="-Daether.connector.http.retryHandler.count=8 -Daether.connector.http.retryHandler.interval=10000"
 WORKDIR /src
 COPY ops-service/pom.xml ./
-RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp dependency:go-offline
+RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp $MAVEN_RETRY dependency:go-offline
 COPY ops-service/src ./src
 COPY --from=web /web/dist ./src/main/resources/static
 # Tests run in CI (they need Docker for Testcontainers and the repo's shared contract files).
-RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -DskipTests package \
+RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp $MAVEN_RETRY -DskipTests package \
  && java -Djarmode=tools -jar target/ops-service.jar extract --layers --launcher --destination target/extracted
 
 FROM eclipse-temurin:21-jre-alpine

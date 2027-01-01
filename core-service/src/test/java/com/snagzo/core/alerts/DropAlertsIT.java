@@ -23,7 +23,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import com.snagzo.core.TestDatabase;
+import org.junit.jupiter.api.condition.EnabledIf;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -31,7 +32,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
 /** Friday alerts end to end: subscriptions in Postgres, matching by fit and size, a stub push service, gone browsers forgotten. */
-@EnabledIfEnvironmentVariable(named = "SNAGZO_TEST_DATABASE_URL", matches = ".+")
+@EnabledIf("com.snagzo.core.TestDatabase#available")
 @SpringBootTest
 class DropAlertsIT {
   static HttpServer push;
@@ -82,7 +83,7 @@ class DropAlertsIT {
     Path catalog = Files.createTempFile("catalog", ".json");
     Files.writeString(catalog, Repo.JSON.writeValueAsString(out));
     r.add("snagzo.catalog-path", catalog::toString);
-    r.add("snagzo.database-url", () -> System.getenv("SNAGZO_TEST_DATABASE_URL"));
+    r.add("snagzo.database-url", TestDatabase::url);
     r.add("snagzo.alerts.vapid-public", () -> b64.encodeToString(raw));
     r.add("snagzo.alerts.vapid-private", () -> b64.encodeToString(fixed(((ECPrivateKey) kp.getPrivate()).getS())));
     r.add("snagzo.alerts.push-hosts", () -> "127.0.0.1");

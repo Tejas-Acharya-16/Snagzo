@@ -64,15 +64,6 @@ jobs:
   core-service:
     name: Commerce Core (Java 21, contracts with the storefront, checkout on a real Postgres)
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: snagzo_core_it
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     defaults:
       run:
         working-directory: core-service
@@ -83,10 +74,20 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+      # No database service here on purpose: the tests start their own Postgres 16 with Testcontainers,
+      # exactly as `mvn verify` does on any laptop with Docker.
       - name: Build and test
-        env:
-          SNAGZO_TEST_DATABASE_URL: jdbc:postgresql://localhost:5432/snagzo_core_it?user=postgres&password=postgres
         run: mvn -B -ntp verify
+      - name: The database tests really ran
+        run: |
+          for t in checkout.CheckoutIT alerts.DropAlertsIT; do
+            grep -q 'skipped="0"' "target/surefire-reports/TEST-com.snagzo.core.$t.xml" || { echo "$t was skipped"; exit 1; }
+          done
+      - name: Race and load results
+        if: always()
+        run: |
+          echo "### Commerce Core, measured on this run" >> "$GITHUB_STEP_SUMMARY"
+          cat target/race-results.txt target/load-results.txt >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "not run" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -94,6 +95,8 @@ jobs:
           path: |
             core-service/target/site/jacoco/
             core-service/target/surefire-reports/
+            core-service/target/race-results.txt
+            core-service/target/load-results.txt
           retention-days: 7
 
   ops-web:
