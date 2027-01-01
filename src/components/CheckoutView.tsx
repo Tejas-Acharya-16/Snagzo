@@ -61,6 +61,7 @@ export function CheckoutView() {
   const items = useMemo(() => bag.ids.map((id) => getProduct(id)).filter((p): p is Product => Boolean(p)), [bag.ids]);
 
   const [addr, setAddr] = useState(EMPTY);
+  const [waUpdates, setWaUpdates] = useState(false); // never pre-ticked
   const [issues, setIssues] = useState<Issues>({});
   const [codeInput, setCodeInput] = useState("");
   const [code, setCode] = useState("");
@@ -183,7 +184,7 @@ export function CheckoutView() {
     // a code that does not apply to this cart is dropped, so it can never block paying
     const usableCode = code && !q.codeError && !quoteCart(items, { code, payment, fixes: bag.fixes }).codeError ? code : "";
     if (code && !usableCode) { setCode(""); setCodeInput(""); }
-    const checkoutBody = { ids: items.map((p) => p.id), code: usableCode, payment, fixes: bag.fixes, address: addr };
+    const checkoutBody = { ids: items.map((p) => p.id), code: usableCode, payment, fixes: bag.fixes, address: addr, ...(site.whatsappUpdates && waUpdates ? { waUpdates: true } : {}) };
     const { ok, data } = await post<{
       orderId?: string; next?: "razorpay" | "demo" | "done"; razorpay?: { keyId: string; orderId: string; amount: number };
       error?: string; issues?: { field: string; message: string }[]; unavailable?: string[];
@@ -253,6 +254,12 @@ export function CheckoutView() {
           <div className="fields">
             {field("name", "Full name", { autoComplete: "name", required: true })}
             {field("phone", "Mobile number", { autoComplete: "tel-national", inputMode: "numeric", maxLength: 10, required: true, placeholder: "10 digits" })}
+            {site.whatsappUpdates && (
+              <label className="check-row wa-optin">
+                <input type="checkbox" checked={waUpdates} onChange={(e) => setWaUpdates(e.target.checked)} />
+                <span>Send my order updates on WhatsApp to this number (packed, shipped, delivered). You can reply STOP any time.</span>
+              </label>
+            )}
             {field("email", "Email (for the receipt, optional)", { autoComplete: "email", type: "email" })}
             {field("pincode", "Pincode", { autoComplete: "postal-code", inputMode: "numeric", maxLength: 6, required: true })}
             {(() => {

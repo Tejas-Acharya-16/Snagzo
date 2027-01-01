@@ -8,7 +8,8 @@ import { FlawWhere, compareText, flawMm } from "./FlawScale";
 import { Spin360 } from "./Spin360";
 
 /**
- * Phone: swipe through the photos, one at a time. Laptop: photos in a grid.
+ * Phone: swipe through the photos, one at a time, with a "2 / 5" counter and a row of thumbnails to jump to any photo.
+ * Laptop: photos in a grid.
  * Photo 1 is the clean piece. Flaw close-ups come after it, with a red ring
  * around each flaw that the buyer can switch off to see the flaw unmarked.
  */
@@ -82,16 +83,22 @@ export function ProductGallery({ p }: { p: Product }) {
         <ZoomViewer p={p} start={zoomAt} isFlaw={(i) => flawsOn(i).length > 0} onClose={(i) => { setZoomAt(null); go(i); }} />
       )}
       {p.images.length > 1 && (
-        <div className="gallery-dots" role="group" aria-label="Choose a photo">
+        <span className="gallery-count" aria-hidden="true">{index + 1} / {p.images.length}</span>
+      )}
+      {p.images.length > 1 && (
+        <div className="gallery-thumbs" role="group" aria-label={`Choose a photo. Photo ${index + 1} of ${p.images.length} is showing.`}>
           {p.images.map((f, i) => (
             <button
               key={f}
               type="button"
-              className={flawsOn(i).length ? "dot-flaw" : undefined}
-              aria-label={`Photo ${i + 1}: ${photoName(p, i)}`}
+              className={flawsOn(i).length ? "thumb-flaw" : undefined}
+              aria-label={`Photo ${i + 1} of ${p.images.length}: ${photoName(p, i)}${flawsOn(i).length ? ", the flaw" : ""}`}
               aria-current={i === index ? "true" : undefined}
               onClick={() => go(i)}
-            />
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={imageUrl(p, f)} alt="" width={64} height={Math.round(64 * p.aspect)} loading="lazy" decoding="async" />
+            </button>
           ))}
         </div>
       )}

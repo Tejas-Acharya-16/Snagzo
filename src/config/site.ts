@@ -39,6 +39,11 @@ export const site = {
 
   /** WhatsApp number in international format without +, e.g. "919812345678". */
   whatsapp: (testMode ? "919999999999" : null) as string | null,
+  /**
+   * DRAFT, OFF: shows the "Send my order updates on WhatsApp" box at checkout. Turn on only together with the
+   * Cloudflare secrets in docs/WHATSAPP.md (WHATSAPP_ON=1 and the Meta keys), after the templates are approved.
+   */
+  whatsappUpdates: false as boolean,
   instagram: "snagzoindia" as string | null, // handle without @. The owner sent @snagzoindia on 30 Dec.
   email: "tp5063144@gmail.com" as string | null, // owner's inbox, sent 25 Dec. Switch to an @snagzo address once a domain is bought.
 
