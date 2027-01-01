@@ -9,7 +9,7 @@ RUN npm ci --no-audit --no-fund
 COPY ops-web/ ./
 RUN npm run build
 
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.10.2-eclipse-temurin-27 AS build
 # Maven Central answers bursts with 429 Too Many Requests (a fresh CI runner has no cache): retry up to 8 times,
 # 10 seconds apart unless the server says how long to wait.
 ENV MAVEN_RETRY="-Daether.connector.http.retryHandler.count=8 -Daether.connector.http.retryHandler.interval=10000"
