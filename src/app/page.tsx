@@ -95,52 +95,38 @@ export default function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
 
-      <section className="hero-band ny-hero">
-        <Confetti className="ny-hero-confetti" />
-        <Confetti className="ny-hero-confetti cf-flip" />
+      {/* one focal point (owner, 1 Jan 2027: the old hero was over-designed): the headline with one lime accent, a photo, nothing floating */}
+      <section className="hero-band">
         <div className="wrap hero3">
           <div className="hero3-copy">
             {festiveCoupon && (
               <UntilEnd endsAt={festiveCoupon.endsAt}>
-                <p className="ny-kicker"><span>New Year drop</span> <strong>&apos;27</strong></p>
-              </UntilEnd>
-            )}
-            <h1>Branded drip. <span className="hero3-stitch">Small-flaw prices.</span></h1>
-            <p className="hero2-lede">Original brands, best quality, Gen Z fits. One small flaw, shown before you pay.</p>
-            {festiveCoupon && (
-              <UntilEnd endsAt={festiveCoupon.endsAt}>
-                <a href="#ny-offer" className="ny-ticket">
-                  <span className="ny-ticket-big">Extra {festiveCoupon.kind === "percent" ? `${festiveCoupon.value}%` : `₹${festiveCoupon.value}`} off</span>
-                  <span className="ny-ticket-code">{festiveCoupon.code}</span>
-                  <span className="ny-ticket-small">{festiveCoupon.label}</span>
+                <a href="#ny-offer" className="ny-kicker">
+                  New Year drop &apos;27 · Extra {festiveCoupon.kind === "percent" ? `${festiveCoupon.value}%` : `₹${festiveCoupon.value}`} off with {festiveCoupon.code}
                 </a>
               </UntilEnd>
             )}
+            <h1>Branded drip. <span className="hero3-hi">Small-flaw prices.</span></h1>
+            <p className="hero2-lede">Original brands, best quality, Gen Z fits. One small flaw, shown before you pay.</p>
             <div className="actions">
               {heroLinks.map((l, i) => <Link key={l.href} href={l.href} className={i === 0 ? "btn" : "btn btn-light"}>{l.label}</Link>)}
             </div>
+            <ul className="hero3-facts" aria-label="What every order gets">
+              <li>{site.returns.windowDays}-day returns</li>
+              <li>Free delivery</li>
+              <li>The flaw shown first</li>
+            </ul>
           </div>
           <div className="hero3-visual">
-            <span className="ny-year" aria-hidden="true">2027</span>
             {heroImg ? (
               <figure className="hero3-photo">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={heroImg} srcSet={lookSrcSet("hero", 1024)} sizes="(min-width: 920px) 560px, calc(100vw - 40px)" alt={LOOK_ALT.hero} width={1024} height={1024} fetchPriority="high" />
+                <img src={heroImg} srcSet={lookSrcSet("hero", 1024)} sizes="(min-width: 920px) 520px, calc(100vw - 40px)" alt={LOOK_ALT.hero} width={1024} height={1024} fetchPriority="high" />
               </figure>
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
               <img className="hero2-art" src="/sample/hero-rack.svg" alt="" width={1550} height={420} />
             )}
-            <Link href="/grades" className="hero3-tag" aria-label="How pricing works">
-              <span className="hero3-tag-hole" aria-hidden="true" />
-              <span className="hero3-tag-title">Honest prices</span>
-              <span className="hero3-tag-rows">
-                <span className="hero3-tag-row"><span>Returns</span><strong>{site.returns.windowDays} days</strong></span>
-                <span className="hero3-tag-row"><span>Delivery</span><strong>Free</strong></span>
-                <span className="hero3-tag-row"><span>The flaw</span><strong>Shown first</strong></span>
-              </span>
-              <span className="hero3-tag-more">How pricing works</span>
-            </Link>
           </div>
         </div>
       </section>
