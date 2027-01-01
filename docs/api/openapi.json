@@ -393,6 +393,9 @@
                       "state",
                       "pincode"
                     ]
+                  },
+                  "waUpdates": {
+                    "type": "boolean"
                   }
                 },
                 "required": [

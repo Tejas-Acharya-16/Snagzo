@@ -10,6 +10,7 @@ import { StickyBuy } from "@/components/StickyBuy";
 import { ReviewsBand } from "@/components/Reviews";
 import { BuyerPhotos } from "@/components/BuyerPhotos";
 import { BuyHighlights } from "@/components/BuyHighlights";
+import { BuyPromise } from "@/components/BuyPromise";
 import { ProductRatings, ratingsFor } from "@/components/ProductRatings";
 import { reviewStats } from "@/components/Reviews";
 import { TrustRow } from "@/components/TrustRow";
@@ -151,6 +152,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
 
           <div className="buy">
             <ReserveButton p={p} />
+            <BuyPromise p={p} />
             {ask && <a href={ask} className="btn btn-ghost btn-wide" target="_blank" rel="noopener noreferrer">Ask about this piece on WhatsApp</a>}
           </div>
           {p.status !== "sold" && <DeliveryCheck productId={p.id} />}
