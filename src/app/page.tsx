@@ -102,7 +102,7 @@ export default function Home() {
             {festiveCoupon && (
               <UntilEnd endsAt={festiveCoupon.endsAt}>
                 <a href="#ny-offer" className="ny-kicker">
-                  New Year drop &apos;27 · Extra {festiveCoupon.kind === "percent" ? `${festiveCoupon.value}%` : `₹${festiveCoupon.value}`} off with {festiveCoupon.code}
+                  New Year: extra {festiveCoupon.kind === "percent" ? `${festiveCoupon.value}%` : `₹${festiveCoupon.value}`} off with {festiveCoupon.code}
                 </a>
               </UntilEnd>
             )}

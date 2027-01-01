@@ -93,7 +93,7 @@ test("the New Year offer sits after the first pieces until it ends, with a code 
   await expect(band.getByRole("button", { name: "Copy code NEWYEAR27" })).toBeVisible();
   // the New Year line at the top names the code and jumps to the band; the hero carries no price, confetti or ticket
   const kicker = page.locator(".ny-kicker");
-  await expect(kicker).toContainText("New Year drop");
+  await expect(kicker).toContainText("New Year");
   await expect(kicker).toContainText("NEWYEAR27");
   await expect(kicker).toHaveAttribute("href", "#ny-offer");
   const hero = page.locator(".hero-band").first();

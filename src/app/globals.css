@@ -880,8 +880,7 @@ s { color: var(--graphite); }
 .hero3-hi { color: var(--lime); }
 .hero3 .hero2-lede { margin: 20px 0 28px; }
 .hero3 .actions { margin-bottom: 0; }
-.hero3-facts { list-style: none; margin: 28px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 0; color: #a9b0a3; font-size: 0.95rem; }
-.hero3-facts li:not(:last-child)::after { content: "·"; margin: 0 10px; color: #5d645e; }
+.hero3-facts { list-style: none; margin: 28px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; color: #a9b0a3; font-size: 0.95rem; }
 .hero3-visual { position: relative; }
 .hero3-photo { margin: 0; border-radius: 20px; overflow: hidden; background: #1c211d; }
 .hero3-photo img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%; display: block; }
@@ -911,7 +910,6 @@ s { color: var(--graphite); }
 /* the one New Year line above the headline: small lime text that jumps to the offer band, no border or badge */
 .ny-kicker { display: inline-block; margin: 0 0 18px; color: var(--lime); font-weight: 700; font-size: 0.95rem; text-decoration: none; }
 .ny-kicker:hover { text-decoration: underline; text-underline-offset: 3px; }
-}
 
 /* offers row: swipe on a phone, a row on a computer */
 .ny-offers { background: var(--paper); border-bottom: 1px solid var(--line); }
