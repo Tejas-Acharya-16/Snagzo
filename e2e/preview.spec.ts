@@ -8,6 +8,12 @@ test("home: store front with men, women, budgets and new pieces, no sideways scr
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Branded drip. Small-flaw prices.");
+  // on a phone the hero opens on the photo, then the headline and both buttons fit the first screen
+  const photoBox = (await page.locator(".hero3-photo").boundingBox())!;
+  const h1Box = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+  expect(photoBox.y).toBeLessThan(h1Box.y);
+  const lastBtn = (await page.locator(".hero3 .actions .btn").last().boundingBox())!;
+  expect(lastBtn.y + lastBtn.height).toBeLessThan(844);
   await expect(page.getByRole("heading", { name: "Brand quality, checked by hand" })).toBeVisible();
   // the quality promise is the first band under the hero, above the new pieces
   const promiseTop = (await page.getByRole("heading", { name: "Brand quality, checked by hand" }).boundingBox())!.y;

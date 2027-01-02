@@ -33,6 +33,15 @@ const QUALITY: [string, string][] = [
   ["The flaw, shown first.", "Its size, its place and a close-up."],
 ];
 
+/** A small line icon for the promises under the hero buttons; decorative, the text says it all. */
+function HeroIcon({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} />
+    </svg>
+  );
+}
+
 export const metadata: Metadata = pageMeta({ description: SITE_DESCRIPTION, path: "/" });
 
 export default function Home() {
@@ -102,7 +111,9 @@ export default function Home() {
             {festiveCoupon && (
               <UntilEnd endsAt={festiveCoupon.endsAt}>
                 <a href="#ny-offer" className="ny-kicker">
-                  New Year: extra {festiveCoupon.kind === "percent" ? `${festiveCoupon.value}%` : `₹${festiveCoupon.value}`} off with {festiveCoupon.code}
+                  <span className="ny-kicker-dot" aria-hidden="true" />
+                  <span>New Year: extra {festiveCoupon.kind === "percent" ? `${festiveCoupon.value}%` : `₹${festiveCoupon.value}`} off</span>
+                  <strong>{festiveCoupon.code}</strong>
                 </a>
               </UntilEnd>
             )}
@@ -112,16 +123,17 @@ export default function Home() {
               {heroLinks.map((l, i) => <Link key={l.href} href={l.href} className={i === 0 ? "btn" : "btn btn-light"}>{l.label}</Link>)}
             </div>
             <ul className="hero3-facts" aria-label="What every order gets">
-              <li>{site.returns.windowDays}-day returns</li>
-              <li>Free delivery</li>
-              <li>The flaw shown first</li>
+              <li><HeroIcon d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" />{site.returns.windowDays}-day returns</li>
+              <li><HeroIcon d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM17.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" />Free delivery</li>
+              <li><HeroIcon d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4" />The flaw shown first</li>
             </ul>
           </div>
           <div className="hero3-visual">
             {heroImg ? (
               <figure className="hero3-photo">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={heroImg} srcSet={lookSrcSet("hero", 1024)} sizes="(min-width: 920px) 520px, calc(100vw - 40px)" alt={LOOK_ALT.hero} width={1024} height={1024} fetchPriority="high" />
+                <img src={heroImg} srcSet={lookSrcSet("hero", 1024)} sizes="(min-width: 920px) 480px, calc(100vw - 40px)" alt={LOOK_ALT.hero} width={1024} height={1024} fetchPriority="high" />
+                <span className="hero3-sticker" aria-hidden="true">New.<br />Never worn.</span>
               </figure>
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
