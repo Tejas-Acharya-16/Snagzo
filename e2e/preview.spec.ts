@@ -91,11 +91,14 @@ test("the New Year offer sits after the first pieces until it ends, with a code 
   await expect(band).toBeVisible();
   await expect(band).toContainText("Extra 10% off above ₹1,499");
   await expect(band.getByRole("button", { name: "Copy code NEWYEAR27" })).toBeVisible();
-  // the New Year look at the top: a kicker, the code as a ticket that jumps to the band, and the offers row
-  await expect(page.locator(".ny-kicker")).toContainText("New Year drop");
-  const ticket = page.locator(".ny-ticket");
-  await expect(ticket).toContainText("NEWYEAR27");
-  await expect(ticket).toHaveAttribute("href", "#ny-offer");
+  // the New Year line at the top names the code and jumps to the band; the hero carries no price, confetti or ticket
+  const kicker = page.locator(".ny-kicker");
+  await expect(kicker).toContainText("New Year");
+  await expect(kicker).toContainText("NEWYEAR27");
+  await expect(kicker).toHaveAttribute("href", "#ny-offer");
+  const hero = page.locator(".hero-band").first();
+  await expect(hero).not.toContainText("₹");
+  await expect(hero.locator(".confetti, .ny-ticket, .ny-year")).toHaveCount(0);
   const row = page.getByRole("region", { name: "Offers right now" });
   for (const t of ["NEWYEAR27", "Buy 3", "WELCOME100", "Refer a friend"]) await expect(row).toContainText(t);
   // the themed tile wall names no "from" price (prices change with each drop) and ends with a link to every piece
