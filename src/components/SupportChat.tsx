@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { previewMode, site } from "@/config/site";
 import { inr } from "@/lib/pricing";
 import { CHIPS, DEFAULT_ANSWER, faqAnswer, matchIntent, type Answer, type Intent } from "@/lib/support/faq";
@@ -20,6 +21,10 @@ function waLink(): string | null {
 
 export function SupportChat() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  // Phones only (the CSS ignores it elsewhere): the pill shrinks to its icon while the buyer scrolls down, so it stops
+  // covering photos and card text, and stays an icon on product pages, where it used to sit over the photo thumbnails.
+  const [scrolledDown, setScrolledDown] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([{ id: 0, who: "bot", text: GREETING }]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -37,6 +42,19 @@ export function SupportChat() {
   useEffect(() => {
     if (open) inputRef.current?.focus();
   }, [open]);
+
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y < 80) setScrolledDown(false);
+      else if (y - last > 8) setScrolledDown(true);
+      else if (last - y > 8) setScrolledDown(false);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     const el = logRef.current;
@@ -130,6 +148,8 @@ export function SupportChat() {
         ref={fabRef}
         type="button"
         className="chat-fab"
+        aria-label="Ask AI"
+        data-compact={!open && (scrolledDown || pathname.startsWith("/p/")) ? "" : undefined}
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}

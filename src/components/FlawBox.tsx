@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FlawMarks, flawLabel } from "./FlawMarks";
+import { FlawMarks, flawLabel, flawRest } from "./FlawMarks";
 import { FixOption } from "./FixOption";
 import { FlawWhere, SizeCompare } from "./FlawScale";
 import { GRADES, inr } from "@/lib/pricing";
@@ -40,7 +40,7 @@ export function FlawBox({ p }: { p: Product }) {
               <span className="flaw-text">
                 <span className={`side side-${d.side}`}>{d.side === "inside" ? "Inside, not seen when worn" : "Outside"}</span>
                 <strong className="flaw-what">{flawLabel(d.note)}</strong>
-                <span className="flaw-note">{d.note}</span>
+                {flawRest(d.note) && <span className="flaw-note">{flawRest(d.note)}</span>}
               </span>
               <span className="flaw-see">{open === i ? "Hide" : "See it"}</span>
             </button>

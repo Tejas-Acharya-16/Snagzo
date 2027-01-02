@@ -37,10 +37,11 @@ function readFilters(params: URLSearchParams, categories: string[], sizes: strin
   };
 }
 
-/** "3 pieces" or "2 pieces, 1 sold out": sold-out pieces show, but are not counted as ones you can buy */
+/** "3 pieces", "2 pieces, 1 sold out" or "11 sold out": sold-out pieces show, but are not counted as ones you can buy */
 function countText(list: Product[]): string {
   const sold = list.filter((p) => p.status === "sold").length;
   const open = list.length - sold;
+  if (open === 0 && sold > 0) return `${sold} sold out`;
   const main = `${open} ${open === 1 ? "piece" : "pieces"}`;
   return main + (sold ? `, ${sold} sold out` : "");
 }
