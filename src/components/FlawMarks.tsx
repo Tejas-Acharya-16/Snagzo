@@ -14,6 +14,18 @@ export function flawLabel(note: string): string {
 }
 
 /**
+ * What a note says beyond its bold label. When the label already says the whole first sentence ("Inside: a small
+ * mended spot on an inner seam, 2 cm"), the line under it only keeps the sentences after that one, minus "Not seen
+ * when worn", which the Inside chip above it says. A note with more in its first sentence ("... on the left knee") stays whole.
+ */
+export function flawRest(note: string): string {
+  const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const [first = "", ...rest] = note.trim().split(/(?<=[.!?])\s+/);
+  if (key(first.replace(/\s+about\s+/i, " ")) !== key(flawLabel(note))) return note;
+  return rest.filter((sentence) => !/^not seen when worn\.?$/i.test(sentence.trim())).join(" ");
+}
+
+/**
  * Red rings drawn over a photo, around each flaw, with a short label.
  * Drawn by the site, not burned into the photo, so a buyer can switch them off
  * and look at the flaw itself. Decorative: the same facts are in the text.

@@ -473,3 +473,22 @@ test("big-store touches: a date to expect it, a photo to zoom, and who sells it"
   await expect(viewer).toHaveCount(0);
   await expect(page.getByText(/Sold by: Tejas, Bengaluru, Karnataka/)).toBeAttached();
 });
+
+test("phones: the Ask AI pill shrinks to its icon on product pages and while scrolling down, and keeps its name", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const ask = page.getByRole("button", { name: "Ask AI" });
+  await expect(ask).not.toHaveAttribute("data-compact");
+  const pill = (await ask.boundingBox())!.width;
+  await page.mouse.wheel(0, 1400);
+  await expect(ask).toHaveAttribute("data-compact", "");
+  expect((await ask.boundingBox())!.width).toBeLessThan(pill - 40);
+  await page.mouse.wheel(0, -1600); // back toward the top: the label returns
+  await expect(ask).not.toHaveAttribute("data-compact");
+  // on a product page it is an icon from the start, clear of the photo thumbnails
+  await page.goto("/p/smp-joggers-black");
+  await expect(page.getByRole("button", { name: "Ask AI" })).toHaveAttribute("data-compact", "");
+  // and it still opens the chat
+  await page.getByRole("button", { name: "Ask AI" }).click();
+  await expect(page.getByRole("dialog", { name: "Ask Snagzo AI" })).toBeVisible();
+});
